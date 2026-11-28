@@ -848,18 +848,18 @@
       <div id="adminAuthGate" class="py-8 max-w-sm mx-auto space-y-4">
         <div class="text-center space-y-1">
           <p class="text-sm font-semibold theme-text-primary">Store Owner Sign In</p>
-          <p id="adminAuthSubtitle" class="text-xs theme-text-muted">Sign in with your Supabase Admin account for live cloud sync, or use your Local PIN.</p>
+          <p id="adminAuthSubtitle" class="text-xs theme-text-muted">Sign in with your Admin account for live cloud sync, or use your Local PIN.</p>
         </div>
         <div class="flex rounded-xl theme-elevated border theme-border p-1 gap-1">
           <button type="button" id="authModeCloudBtn" onclick="setAdminAuthMode('cloud')" class="flex-1 py-1.5 rounded-lg bg-crimson text-white text-[11px] font-bold uppercase tracking-wider transition-colors">
-            Supabase Auth
+            Admin
           </button>
           <button type="button" id="authModePinBtn" onclick="setAdminAuthMode('pin')" class="flex-1 py-1.5 rounded-lg theme-text-muted text-[11px] font-bold uppercase tracking-wider transition-colors">
             Local PIN
           </button>
         </div>
         <div class="space-y-3">
-          <input type="email" id="adminAuthEmail" placeholder="Admin Email (Supabase Auth)" autocomplete="email" class="w-full px-4 py-3 rounded-xl theme-elevated border theme-border text-sm theme-text-primary focus:outline-none focus:border-crimson" />
+          <input type="email" id="adminAuthEmail" placeholder="Admin Email (Admin Email)" autocomplete="email" class="w-full px-4 py-3 rounded-xl theme-elevated border theme-border text-sm theme-text-primary focus:outline-none focus:border-crimson" />
           <input type="password" id="adminAuthPassword" onkeydown="if (event.key === 'Enter') { event.preventDefault(); signInAdmin(); }" placeholder="Admin Password" autocomplete="current-password" class="w-full px-4 py-3 rounded-xl theme-elevated border theme-border text-sm theme-text-primary focus:outline-none focus:border-crimson" />
           <p id="adminAuthError" class="hidden text-xs font-semibold text-crimson text-center"></p>
           <button type="button" id="adminSignInBtn" onclick="signInAdmin()" class="w-full py-3 rounded-xl bg-gradient-to-r from-crimson to-burgundy text-white font-bold text-xs uppercase tracking-wider hover:brightness-110 transition-all">
@@ -2343,7 +2343,7 @@ return `
         authGate.classList.add("hidden");
         dash.classList.remove("hidden");
         if (supabaseAdminUser) {
-          if (modeEl) modeEl.textContent = "Cloud Admin (Supabase Auth)";
+          if (modeEl) modeEl.textContent = "Cloud Admin (Cloud Admin)";
           if (emailEl) emailEl.textContent = supabaseAdminUser.email || "Authenticated Admin";
           await loadAdminMessagesFromSupabase();
         } else {
@@ -2993,11 +2993,12 @@ return `
       }
     }
 
-    async function loadAdminMessagesFromSupabase() {
+        async function loadAdminMessagesFromSupabase() {
       if (!supabaseAdminUser) return;
       const client = getSupabaseClientInstance(true);
       if (!client) return;
       try {
+        await loadSubscribersFromSupabase();
         const { data, error } = await client.from("contact_messages").select("*").order("id", { ascending: false });
         if (!error && Array.isArray(data)) {
           const seen = new Set(data.map(m => Number(m.id)));
@@ -3008,6 +3009,34 @@ return `
       } catch (e) {
         console.warn("Failed to load contact_messages from Supabase:", e);
       }
+    }
+
+    let NEWSLETTER_SUBSCRIBERS = [];
+
+    async function loadSubscribersFromSupabase() {
+      const client = getSupabaseClientInstance(true);
+      if (!client) return;
+      try {
+        const { data, error } = await client
+          .from("subscribers")
+          .select("*")
+          .order("id", { ascending: false });
+        if (!error && Array.isArray(data)) {
+          NEWSLETTER_SUBSCRIBERS = data;
+        }
+      } catch (e) {
+        console.warn("Failed to load subscribers from Supabase:", e);
+      }
+    }
+
+    async function deleteSubscriber(id) {
+      NEWSLETTER_SUBSCRIBERS = NEWSLETTER_SUBSCRIBERS.filter(s => Number(s.id) !== Number(id));
+      const client = getSupabaseClientInstance(true);
+      if (client) {
+        try { await client.from("subscribers").delete().eq("id", id); } catch (e) {}
+      }
+      renderAdminPageEditor();
+      showToast("Subscriber removed");
     }
 
     async function syncCatalogTablesToSupabase(silent = true) {
@@ -4646,7 +4675,7 @@ return `
             </div>
           </div>
         `;
-      } else if (activeAdminPageKey === "contact") {
+            } else if (activeAdminPageKey === "contact") {
         extraHtml = `
           <div class="pt-2 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -4665,6 +4694,27 @@ return `
                     </div>
                     <p class="text-[10px] theme-text-muted">${m.date}</p>
                     <p class="text-xs theme-text-secondary whitespace-pre-wrap pt-1">${m.message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
+                  </div>
+                `).join("")}</div>`
+            }
+          </div>
+
+          <div class="pt-4 space-y-2 border-t theme-border">
+            <div class="flex items-center justify-between gap-2">
+              <span class="block text-[11px] font-bold uppercase tracking-wider text-crimson">Newsletter Subscribers (${NEWSLETTER_SUBSCRIBERS.length})</span>
+              <button type="button" onclick="loadSubscribersFromSupabase().then(() => renderAdminPageEditor())" class="px-2.5 py-1 rounded-lg theme-surface border theme-border hover:border-crimson text-[10px] font-bold uppercase tracking-wider theme-text-primary hover:text-crimson transition-colors">
+                Refresh Subscribers
+              </button>
+            </div>
+            ${NEWSLETTER_SUBSCRIBERS.length === 0
+              ? `<p class="text-[11px] theme-text-muted italic">No newsletter subscribers yet. Click Refresh Subscribers to load.</p>`
+              : `<div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">${NEWSLETTER_SUBSCRIBERS.map(s => `
+                  <div class="px-3 py-2 rounded-xl theme-surface border theme-border text-xs flex items-center justify-between gap-2">
+                    <div>
+                      <span class="font-bold theme-text-primary">${String(s.email || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>
+                      <span class="block text-[10px] theme-text-muted">${s.created_at ? new Date(s.created_at).toLocaleString() : ""}</span>
+                    </div>
+                    <button type="button" onclick="deleteSubscriber(${s.id})" class="text-[10px] font-bold text-crimson hover:underline">Delete</button>
                   </div>
                 `).join("")}</div>`
             }
