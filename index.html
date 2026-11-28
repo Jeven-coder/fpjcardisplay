@@ -2737,8 +2737,9 @@ return `
       renderCategoryControls();
       renderBundleSection();
       renderAdminBundleCard();
-      applyFilters();
-      renderHomeFeaturedCarousel();
+           applyOneMonthAutoMarkdown();
+     applyFilters();
+     renderHomeFeaturedCarousel();
       renderAdminProducts();
       if (supabaseAdminUser) Promise.resolve(syncCatalogTablesToSupabase(true)).catch(err => console.warn("Background sync warning:", err));
     }
@@ -4747,14 +4748,36 @@ return `
     let homeCarouselTimer = null;
 
     function getDaysSinceListed(art) {
-      if (!art || !art.listedAt) return 0;
+            if (!art || !art.listedAt) return 0;
       const listedTime = new Date(art.listedAt + "T00:00:00").getTime();
       if (Number.isNaN(listedTime)) return 0;
       return Math.floor((Date.now() - listedTime) / 86400000);
     }
 
+    function applyOneMonthAutoMarkdown() {
+      let changed = false;
+      ARTWORKS.forEach(art => {
+        if (!art || art.sold) return;
+        const days = getDaysSinceListed(art);
+        if (days >= 30 && !art.comparePrice && !art.autoMarkdownApplied && Number(art.basePrice) > 10000) {
+          art.comparePrice = Number(art.basePrice);
+          art.basePrice = Number(art.basePrice) - 10000;
+          art.autoMarkdownApplied = true;
+          changed = true;
+        }
+      });
+      if (changed) {
+        try {
+          localStorage.setItem("fpjCarDisplayProducts", JSON.stringify(ARTWORKS));
+        } catch (e) {}
+      }
+    }
+
     function getOneMonthOldVehicles() {
-      return ARTWORKS.filter(art => !art.sold && getDaysSinceListed(art) >= 30);
+      applyOneMonthAutoMarkdown();
+      return ARTWORKS
+        .filter(art => !art.sold && getDaysSinceListed(art) >= 30)
+        .sort((a, b) => getDaysSinceListed(a) - getDaysSinceListed(b));
     }
 
     function renderHomeFeaturedCarousel() {
@@ -4813,7 +4836,10 @@ return `
             <div class="pt-4 border-t theme-border flex flex-wrap items-center justify-between gap-4">
               <div>
                 <span class="block text-[10px] uppercase tracking-widest theme-text-muted font-bold">Showroom Price</span>
-                <span class="font-sans text-2xl font-extrabold text-crimson">₱${Number(art.basePrice).toLocaleString()}</span>
+                <div class="flex items-baseline gap-2.5">
+                  <span class="font-sans text-2xl font-extrabold text-crimson">₱${Number(art.basePrice).toLocaleString()}</span>
+                  ${art.comparePrice ? `<span class="text-sm theme-text-muted line-through">₱${Number(art.comparePrice).toLocaleString()}</span>` : ""}
+                </div>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <a href="https://m.me/460780050442410?text=${encodeURIComponent(`Hi FPJ Car Display! I would like to inquire about: ${art.title} (₱${Number(art.basePrice).toLocaleString()})`)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-full bg-[#0084FF] hover:bg-[#006AFF] text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
@@ -4948,6 +4974,7 @@ return `
       renderBundleSection();
       renderAllPagesContent();
       renderTestimonials();
+      applyOneMonthAutoMarkdown();
       renderHomeFeaturedCarousel();
       startHomeCarouselAuto();
       const h = window.location.hash;
