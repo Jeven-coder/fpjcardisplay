@@ -4041,7 +4041,7 @@ return `
       if (window.innerWidth >= 1024) closeMobileMenu();
     });
 
-  async function handleNewsletter(event) {
+ async function handleNewsletter(event) {
   event.preventDefault();
   const input = document.getElementById("newsletterEmail");
   const email = input.value.trim();
@@ -4058,7 +4058,8 @@ return `
         "Content-Type": "application/json",
         "apikey": key,
         "Authorization": `Bearer ${key}`,
-        "Prefer": "return=minimal"
+        "Prefer": "return=minimal",
+        "Content-Profile": "public"
       },
       body: JSON.stringify({ email })
     });
