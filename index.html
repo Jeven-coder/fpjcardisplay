@@ -4048,16 +4048,33 @@ return `
   if (!email) return;
 
   try {
-    const client = getSupabaseClientInstance(true);
-    if (!client) throw new Error("Supabase not connected");
-    const { error } = await client.from("subscribers").insert([{ email }]);
-    if (error) throw error;
+    const cfg = typeof getSupabaseConfig === "function" ? getSupabaseConfig() : {};
+    const url = cfg.url || DEFAULT_SUPABASE_URL;
+    const key = cfg.anonKey || DEFAULT_SUPABASE_ANON_KEY;
+
+    const res = await fetch(`${url}/rest/v1/subscribers`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": key,
+        "Authorization": `Bearer ${key}`,
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({ email })
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.message || `HTTP ${res.status}`);
+    }
+
     showToast(`Subscribed ${email} to FPJ Car Display updates!`);
     input.value = "";
   } catch (err) {
-    showToast("Could not subscribe right now. Please try again.");
+    showToast(`Subscribe notice: ${err.message}`);
   }
 }
+
 
     let toastTimer;
     function showToast(message) {
