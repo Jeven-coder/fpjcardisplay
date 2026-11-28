@@ -215,6 +215,17 @@
       </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                  <!-- Saved Favorites Heart Button -->
+          <div class="relative">
+            <button type="button" id="headerFavoritesBtn" onclick="openFavoritesModal()" title="Saved Favorites" aria-label="Saved Favorites" class="relative w-10 h-10 rounded-full theme-elevated border theme-border hover:border-crimson flex items-center justify-center theme-text-primary hover:text-crimson transition-all">
+              <svg id="headerFavoritesIcon" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+              <span id="headerFavoritesBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-crimson text-white text-[10px] font-extrabold flex items-center justify-center shadow">0</span>
+              <span id="headerFavoritesOfferDot" class="hidden absolute -bottom-0.5 -left-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-[#121011] animate-ping"></span>
+            </button>
+          </div>
+
         <button id="themeToggleBtn" onclick="toggleTheme()" role="switch" aria-checked="true" aria-label="Toggle Dark or Light Mode" class="relative inline-flex items-center h-9 w-16 scale-[0.85] sm:scale-100 origin-right rounded-full theme-surface border theme-border p-1 transition-all duration-300 hover:border-crimson/60 focus:outline-none" title="Switch Dark / Light Editorial Theme">
           <span class="sr-only">Toggle color theme</span>
           <span class="w-6 h-6 flex items-center justify-center text-amber-500 z-10">
@@ -1745,12 +1756,14 @@ return `
 
                 ${art.sold
                   ? `<span class="px-3 py-1.5 rounded-xl bg-crimson/15 border border-crimson/40 text-xs font-bold uppercase tracking-wider text-crimson shrink-0">Sold Out</span>`
-                  : `<button type="button" onclick="event.stopPropagation(); quickAddToCart(${art.id})" class="px-3 py-1.5 rounded-xl theme-elevated hover:bg-gradient-to-r hover:from-crimson hover:to-burgundy border theme-border hover:border-transparent text-xs font-bold uppercase tracking-wider theme-text-primary hover:text-white transition-all duration-200 flex items-center gap-1 shrink-0">
-                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                      </svg>
-                      <span>Add</span>
-                    </button>`
+                                  : `<button type="button" onclick="event.stopPropagation(); toggleFavoriteVehicle(${art.id})" title="${isFavoriteVehicle(art.id) ? 'Saved in favorites' : 'Add to favorites'}" aria-label="${isFavoriteVehicle(art.id) ? 'Saved in favorites' : 'Add to favorites'}" class="group/fav relative w-9 h-9 rounded-full theme-elevated border ${isFavoriteVehicle(art.id) ? 'border-crimson bg-crimson/10 text-crimson' : 'theme-border theme-text-primary hover:border-crimson hover:text-crimson'} transition-all duration-200 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 transition-transform duration-200 group-hover/fav:scale-110" fill="${isFavoriteVehicle(art.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    <span class="pointer-events-none opacity-0 group-hover/fav:opacity-100 transition-opacity duration-150 absolute -top-9 right-0 whitespace-nowrap px-2.5 py-1 rounded-lg bg-[#121011] text-[#F9F6F6] text-[10px] font-bold tracking-wide shadow-lg border border-white/15 z-20">
+                      ${isFavoriteVehicle(art.id) ? 'Saved in favorites' : 'Add to favorites'}
+                    </span>
+                  </button>`
                 }
               </div>
 
@@ -5080,5 +5093,186 @@ return `
     messages.scrollTop = messages.scrollHeight;
   }
 </script>
+  <!-- Saved Favorites & ₱5,000 Limited-Time Offer Modal -->
+  <div id="favoritesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md">
+    <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl theme-surface border theme-border shadow-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b theme-border">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-crimson">Saved on Your Device</span>
+          <h3 class="font-sans text-xl sm:text-2xl font-extrabold theme-text-primary uppercase mt-0.5">Your Favorite Vehicles</h3>
+        </div>
+        <button type="button" onclick="closeFavoritesModal()" aria-label="Close favorites" class="p-2 rounded-full theme-elevated hover:bg-crimson hover:text-white theme-text-primary transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="favoritesOfferBanner" class="hidden p-3.5 rounded-xl bg-gradient-to-r from-crimson/15 to-amber-500/15 border border-crimson/40 flex items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <span class="inline-block px-2 py-0.5 rounded bg-crimson text-white text-[10px] font-extrabold uppercase tracking-wider">Limited-Time Returning Buyer Offer</span>
+          <p class="text-xs sm:text-sm font-bold theme-text-primary">Welcome back! Enjoy ₱5,000 OFF your saved favorite vehicle when you inquire today.</p>
+        </div>
+      </div>
+
+      <div id="favoritesModalBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    const FAVORITES_STORAGE_KEY = "fpjCarDisplayFavorites";
+    const FAVORITES_VISIT_KEY = "fpjCarDisplayFavoritesLastSession";
+
+    function getFavoriteVehicleIds() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) || "[]");
+        return Array.isArray(raw) ? raw.map(Number) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function isFavoriteVehicle(id) {
+      return getFavoriteVehicleIds().includes(Number(id));
+    }
+
+    function hasReturningFavoriteOffer() {
+      const ids = getFavoriteVehicleIds();
+      if (ids.length === 0) return false;
+      const lastSession = localStorage.getItem(FAVORITES_VISIT_KEY);
+      const currentSession = sessionStorage.getItem(FAVORITES_VISIT_KEY);
+      return Boolean(lastSession && lastSession !== currentSession);
+    }
+
+    function syncFavoritesHeaderUI() {
+      const ids = getFavoriteVehicleIds().filter(id => ARTWORKS.some(a => Number(a.id) === id && !a.sold));
+      const badge = document.getElementById("headerFavoritesBadge");
+      const icon = document.getElementById("headerFavoritesIcon");
+      const dot = document.getElementById("headerFavoritesOfferDot");
+      if (!badge || !icon) return;
+
+      if (ids.length > 0) {
+        badge.textContent = String(ids.length);
+        badge.classList.remove("hidden");
+        icon.setAttribute("fill", "#DC143C");
+        icon.classList.add("text-crimson");
+        if (dot) dot.classList.toggle("hidden", !hasReturningFavoriteOffer());
+      } else {
+        badge.classList.add("hidden");
+        icon.setAttribute("fill", "none");
+        icon.classList.remove("text-crimson");
+        if (dot) dot.classList.add("hidden");
+      }
+    }
+
+    function toggleFavoriteVehicle(id) {
+      const numId = Number(id);
+      let ids = getFavoriteVehicleIds();
+      const exists = ids.includes(numId);
+      if (exists) {
+        ids = ids.filter(x => x !== numId);
+        if (typeof showToast === "function") showToast("Removed from favorites");
+      } else {
+        ids.push(numId);
+        const nowToken = String(Date.now());
+        if (!sessionStorage.getItem(FAVORITES_VISIT_KEY)) {
+          sessionStorage.setItem(FAVORITES_VISIT_KEY, nowToken);
+        }
+        localStorage.setItem(FAVORITES_VISIT_KEY, sessionStorage.getItem(FAVORITES_VISIT_KEY));
+        if (typeof showToast === "function") showToast("Saved to favorites on this device");
+      }
+      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(ids));
+      syncFavoritesHeaderUI();
+      if (typeof applyFilters === "function") applyFilters();
+      if (document.getElementById("favoritesModal") && !document.getElementById("favoritesModal").classList.contains("hidden")) {
+        renderFavoritesModal();
+      }
+    }
+
+       function renderFavoritesModal() {
+      const body = document.getElementById("favoritesModalBody");
+      if (!body) return;
+
+      const offerActive = hasReturningFavoriteOffer();
+
+      const savedVehicles = getFavoriteVehicleIds()
+        .map(id => ARTWORKS.find(a => Number(a.id) === id && !a.sold))
+        .filter(Boolean);
+
+      if (savedVehicles.length === 0) {
+        body.innerHTML = `
+          <div class="p-8 text-center space-y-2">
+            <p class="text-sm font-bold theme-text-primary">No saved favorites yet</p>
+            <p class="text-xs theme-text-muted">Tap the heart icon on any vehicle card to save it on your device.</p>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = savedVehicles.map(art => {
+        const regularPrice = Number(art.basePrice || 0);
+        const hasDiscount = offerActive && regularPrice > 0;
+        const percentOff = hasDiscount ? 3 : 0;
+        const displayPrice = hasDiscount ? Math.round(regularPrice * 0.97) : regularPrice;
+        const msgText = hasDiscount
+          ? `Hi FPJ Car Display! I'm returning for my saved favorite: ${art.title} at ₱${displayPrice.toLocaleString()} (${percentOff}% OFF from ₱${regularPrice.toLocaleString()}).`
+          : `Hi FPJ Car Display! I saved ${art.title} (₱${regularPrice.toLocaleString()}) in my favorites and would like to inquire.`;
+
+        return `
+          <div class="p-3.5 rounded-xl theme-elevated border theme-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${art.imageUrl}" alt="${art.title.replace(/"/g, "&quot;")}" class="w-20 h-14 rounded-lg object-cover bg-black shrink-0" />
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-crimson">${art.category}</p>
+                <h4 class="font-sans text-sm font-extrabold theme-text-primary truncate">${art.title}</h4>
+                <div class="flex flex-wrap items-baseline gap-2 mt-0.5">
+                  <span class="text-sm font-extrabold text-crimson">₱${displayPrice.toLocaleString()}</span>
+                  ${hasDiscount ? `<span class="text-xs theme-text-muted line-through">₱${regularPrice.toLocaleString()}</span><span class="px-1.5 py-0.5 rounded bg-crimson/15 text-crimson text-[10px] font-extrabold uppercase">${percentOff}% OFF</span>` : ""}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
+              <a href="https://m.me{encodeURIComponent(msgText)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-[#0084FF] hover:bg-[#006AFF] text-white text-xs font-bold transition-colors">
+                Inquire on Messenger
+              </a>
+              <button type="button" onclick="toggleFavoriteVehicle(${art.id})" class="px-2.5 py-2 rounded-lg theme-surface border theme-border hover:border-crimson text-xs font-bold theme-text-muted hover:text-crimson transition-colors">
+                Remove
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openFavoritesModal() {
+      const modal = document.getElementById("favoritesModal");
+      if (!modal) return;
+      renderFavoritesModal();
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeFavoritesModal() {
+      const modal = document.getElementById("favoritesModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!sessionStorage.getItem(FAVORITES_VISIT_KEY)) {
+        sessionStorage.setItem(FAVORITES_VISIT_KEY, String(Date.now()));
+      }
+      setTimeout(() => {
+        syncFavoritesHeaderUI();
+        if (typeof applyFilters === "function") applyFilters();
+        if (hasReturningFavoriteOffer() && typeof showToast === "function") {
+          showToast("Limited-Time Offer: ₱5,000 OFF your saved favorite! Tap the heart icon.");
+        }
+      }, 600);
+    });
+  </script>
 </body>
 </html>
+
+  
