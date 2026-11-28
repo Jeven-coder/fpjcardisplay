@@ -4041,12 +4041,22 @@ return `
       if (window.innerWidth >= 1024) closeMobileMenu();
     });
 
-    function handleNewsletter(event) {
-      event.preventDefault();
-      const input = document.getElementById("newsletterEmail");
-      showToast(`Subscribed ${input.value} to Glow Drops`);
-      input.value = "";
-    }
+    async function handleNewsletter(event) {
+  event.preventDefault();
+  const input = document.getElementById("newsletterEmail");
+  const email = input.value.trim();
+  if (!email) return;
+
+  try {
+    const client = typeof supabaseClient !== "undefined" ? supabaseClient : (typeof db !== "undefined" ? db : supabase);
+    const { error } = await client.from("subscribers").insert([{ email }]);
+    if (error) throw error;
+    showToast(`Subscribed ${email} to FPJ Car Display updates!`);
+    input.value = "";
+  } catch (err) {
+    showToast("Could not subscribe right now. Please try again.");
+  }
+}
 
     let toastTimer;
     function showToast(message) {
