@@ -3320,9 +3320,24 @@ async function runSoldVehiclesCleanup() {
   // 4. Immediately switch to Sparkling Car + Neon Super-Slow Flash Mode
   await updateSoldVehiclesCleanupIndicator();
 }
-    }
+
 window.runSoldVehiclesCleanup = runSoldVehiclesCleanup;
 window.updateSoldVehiclesCleanupIndicator = updateSoldVehiclesCleanupIndicator;
+
+    }
+async function runSoldVehiclesCleanup() {
+  const btn = document.getElementById("svCleanupBtn");
+  if (!btn || !btn.classList.contains("is-dirty")) return;
+
+  const expiredSold = getExpiredSoldVehicles();
+  const allSold = (ARTWORKS || []).filter(p => Boolean(p.sold));
+  // If triggered by 30+ day vehicles, target those; if triggered solely by full storage, offer to clear all sold archive
+  const targets = expiredSold.length > 0 ? expiredSold : allSold;
+
+  if (targets.length === 0) {
+    await updateSoldVehiclesCleanupIndicator();
+    return;
+  }
     async function loadPublicDataFromSupabase() {
       const client = getSupabaseClientInstance(true);
       if (!client) return;
