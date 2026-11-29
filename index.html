@@ -187,7 +187,116 @@
     .animate-crimson-flicker {
       animation: crimsonFlicker 7s infinite ease-in-out;
     }
+/* === SOLD VEHICLES CLEANUP WIDGET === */
+@keyframes neonSuperSlowFlash {
+  0%, 100% {
+    filter: drop-shadow(0 0 3px rgba(0, 245, 212, 0.55)) drop-shadow(0 0 8px rgba(0, 245, 212, 0.25));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 8px rgba(0, 245, 212, 0.95)) drop-shadow(0 0 18px rgba(220, 20, 60, 0.45));
+    transform: scale(1.06);
+  }
+}
 
+.sv-cleanup-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+/* CLEAN STATE: Sparkling Car + Neon Super-Slow Flash */
+.sv-cleanup-btn.is-clean {
+  border-color: rgba(0, 245, 212, 0.35);
+  background: rgba(0, 245, 212, 0.08);
+  cursor: default;
+}
+.sv-cleanup-btn.is-clean .sv-car-svg {
+  animation: neonSuperSlowFlash 4s ease-in-out infinite;
+}
+.sv-cleanup-btn.is-clean .sv-sparkle-layer {
+  opacity: 1;
+}
+.sv-cleanup-btn.is-clean .sv-dirt-layer {
+  opacity: 0;
+}
+.sv-cleanup-btn.is-clean .sv-chat-bubble {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px) scale(0.95);
+}
+
+/* DIRTY STATE: Muddy Car + Floating Chat Bubble */
+.sv-cleanup-btn.is-dirty {
+  border-color: rgba(139, 115, 85, 0.65);
+  background: rgba(107, 91, 69, 0.2);
+}
+.sv-cleanup-btn.is-dirty:hover {
+  border-color: #DC143C;
+  background: rgba(220, 20, 60, 0.18);
+  transform: translateY(-1px);
+}
+.sv-cleanup-btn.is-dirty .sv-sparkle-layer {
+  opacity: 0;
+}
+.sv-cleanup-btn.is-dirty .sv-dirt-layer {
+  opacity: 1;
+}
+.sv-cleanup-btn.is-dirty .sv-chat-bubble {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+/* Floating Chat-Bubble Pop-Up */
+.sv-chat-bubble {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  right: -8px;
+  min-width: 148px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: #171412;
+  border: 1px solid #8B7355;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  color: #F5E6D3;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  white-space: nowrap;
+  z-index: 40;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.sv-chat-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 16px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: #8B7355 transparent transparent transparent;
+}
+.sv-bubble-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.sv-bubble-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #DC143C;
+  flex-shrink: 0;
+}
   </style>
   <script>
     (function() {
@@ -1230,10 +1339,60 @@
                 <span class="px-2 py-0.5 rounded bg-crimson/15 border border-crimson/35 text-[10px] font-bold uppercase tracking-wider text-crimson">Stored Archive</span>
               </div>
               <div class="flex items-center gap-3">
-                <span id="adminSoldTotalValue" class="text-xs font-bold theme-text-muted">Total Sold Value: ₱0</span>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-crimson group-open:hidden">Show ▼</span>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-crimson hidden group-open:inline">Hide ▲</span>
-              </div>
+  <span id="adminSoldTotalValue" class="text-xs font-bold theme-text-muted">Total Sold Value: ₱0</span>
+
+  <!-- Dual-State Dirty/Sparkling Car Cleanup Button -->
+  <button
+    type="button"
+    id="svCleanupBtn"
+    class="sv-cleanup-btn is-clean"
+    onclick="event.preventDefault(); event.stopPropagation(); runSoldVehiclesCleanup();"
+    title="Sold Vehicles & Storage Status"
+  >
+    <!-- Floating Chat-Bubble Pop-Up -->
+    <div id="svChatBubble" class="sv-chat-bubble" role="status">
+      <div id="svBubbleReason30d" class="sv-bubble-line hidden">
+        <span class="sv-bubble-dot"></span>
+        <span>1-month (30+ days SV)</span>
+      </div>
+      <div id="svBubbleReasonStorage" class="sv-bubble-line hidden">
+        <span class="sv-bubble-dot"></span>
+        <span>Supabase storage</span>
+      </div>
+    </div>
+
+    <!-- Dual-State Car SVG (Sparkles vs. Mud/Dust Spots) -->
+    <svg class="sv-car-svg w-5 h-5" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Three 4-Point Sparkles (Clean State) -->
+      <g class="sv-sparkle-layer" fill="#00F5D4">
+        <path d="M8 3L9.1 5.9L12 7L9.1 8.1L8 11L6.9 8.1L4 7L6.9 5.9L8 3Z"/>
+        <path d="M16 1.5L16.8 3.7L19 4.5L16.8 5.3L16 7.5L15.2 5.3L13 4.5L15.2 3.7L16 1.5Z"/>
+        <path d="M24 3.5L24.9 5.6L27 6.5L24.9 7.4L24 9.5L23.1 7.4L21 6.5L23.1 5.6L24 3.5Z"/>
+      </g>
+
+      <!-- Car Silhouette -->
+      <path id="svCarBody" d="M6.5 17.5L9.2 12.2C9.7 11.2 10.7 10.5 11.9 10.5H20.1C21.3 10.5 22.3 11.2 22.8 12.2L25.5 17.5H27C28.1 17.5 29 18.4 29 19.5V23.5C29 24.3 28.3 25 27.5 25H26V26.5C26 27.3 25.3 28 24.5 28H23.5C22.7 28 22 27.3 22 26.5V25H10V26.5C10 27.3 9.3 28 8.5 28H7.5C6.7 28 6 27.3 6 26.5V25H4.5C3.7 25 3 24.3 3 23.5V19.5C3 18.4 3.9 17.5 5 17.5H6.5Z" fill="#00F5D4"/>
+      <!-- Windshield -->
+      <path d="M10.4 12.5H21.6L23.5 16.5H8.5L10.4 12.5Z" fill="#0F172A"/>
+      <!-- Headlights -->
+      <circle cx="7.5" cy="20.5" r="1.4" fill="#FFFFFF"/>
+      <circle cx="24.5" cy="20.5" r="1.4" fill="#FFFFFF"/>
+
+      <!-- Dusty / Muddy Smudges (Dirty State) -->
+      <g class="sv-dirt-layer">
+        <ellipse cx="11" cy="22" rx="3.2" ry="1.6" fill="#6B5B45"/>
+        <ellipse cx="20.5" cy="21.5" rx="3.8" ry="1.8" fill="#8B7355"/>
+        <circle cx="15.5" cy="18.5" r="1.7" fill="#6B5B45"/>
+        <circle cx="8" cy="24" r="1.5" fill="#8B7355"/>
+        <circle cx="24" cy="23.5" r="1.6" fill="#6B5B45"/>
+        <path d="M12 14.5C14 15.2 17 13.8 19.5 15" stroke="#8B7355" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </button>
+
+  <span class="text-[11px] font-bold uppercase tracking-wider text-crimson group-open:hidden">SHOW ▼</span>
+  <span class="text-[11px] font-bold uppercase tracking-wider text-crimson hidden group-open:inline">HIDE ▲</span>
+</div>
             </summary>
             <div class="p-4 pt-2 border-t theme-border">
               <div id="adminSoldProductsList" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
@@ -3024,6 +3183,139 @@ return `
       } catch (err) {
         console.warn("Storage cleanup warning:", err);
       }
+      const SV_THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+const SUPABASE_STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024; // 1 GB Supabase Free Tier
+const SUPABASE_STORAGE_WARN_RATIO = 0.80; // 80% threshold
+
+function getVehicleSoldTimestamp(vehicle) {
+  const raw = vehicle.soldAt || vehicle.sold_at || vehicle.updatedAt || vehicle.updated_at || vehicle.createdAt || vehicle.created_at;
+  if (!raw) return 0;
+  const parsed = typeof raw === "number" ? raw : Date.parse(raw);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function getExpiredSoldVehicles() {
+  const cutoff = Date.now() - SV_THIRTY_DAYS_MS;
+  return (ARTWORKS || []).filter(p => {
+    if (!Boolean(p.sold)) return false;
+    const ts = getVehicleSoldTimestamp(p);
+    return ts > 0 && ts <= cutoff;
+  });
+}
+
+async function checkSupabaseStorageNeedsCleanup() {
+  try {
+    const client = getSupabaseClientInstance(true);
+    if (!client || !supabaseAdminUser) return false;
+    const { bucket } = getSupabaseConfig();
+    const { data: files, error } = await client.storage.from(bucket).list("", { limit: 1000 });
+    if (error || !Array.isArray(files)) return false;
+
+    let totalBytes = 0;
+    for (const f of files) {
+      if (f && f.metadata && typeof f.metadata.size === "number") {
+        totalBytes += f.metadata.size;
+      }
+    }
+    return totalBytes >= SUPABASE_STORAGE_LIMIT_BYTES * SUPABASE_STORAGE_WARN_RATIO;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function updateSoldVehiclesCleanupIndicator() {
+  const btn = document.getElementById("svCleanupBtn");
+  const carBody = document.getElementById("svCarBody");
+  const line30d = document.getElementById("svBubbleReason30d");
+  const lineStorage = document.getElementById("svBubbleReasonStorage");
+  if (!btn || !carBody) return;
+
+  const expiredSold = getExpiredSoldVehicles();
+  const has30DaySold = expiredSold.length > 0;
+  const storageFull = await checkSupabaseStorageNeedsCleanup();
+  const needsCleanup = has30DaySold || storageFull;
+
+  if (needsCleanup) {
+    btn.classList.remove("is-clean");
+    btn.classList.add("is-dirty");
+    carBody.setAttribute("fill", "#A89070"); // Dusty muted paint
+    if (line30d) line30d.classList.toggle("hidden", !has30DaySold);
+    if (lineStorage) lineStorage.classList.toggle("hidden", !storageFull);
+    btn.title = `Cleanup needed (${expiredSold.length} vehicle(s) 30+ days sold). Click to clean.`;
+  } else {
+    btn.classList.remove("is-dirty");
+    btn.classList.add("is-clean");
+    carBody.setAttribute("fill", "#00F5D4"); // Neon cyan/emerald clean shine
+    if (line30d) line30d.classList.add("hidden");
+    if (lineStorage) lineStorage.classList.add("hidden");
+    btn.title = "All clear! Sold Vehicles & Supabase Storage are spotless.";
+  }
+}
+
+async function runSoldVehiclesCleanup() {
+  const btn = document.getElementById("svCleanupBtn");
+  if (!btn || !btn.classList.contains("is-dirty")) return;
+
+  const expiredSold = getExpiredSoldVehicles();
+  const allSold = (ARTWORKS || []).filter(p => Boolean(p.sold));
+  // If triggered by 30+ day vehicles, target those; if triggered solely by full storage, offer to clear all sold archive
+  const targets = expiredSold.length > 0 ? expiredSold : allSold;
+
+  if (targets.length === 0) {
+    await updateSoldVehiclesCleanupIndicator();
+    return;
+  }
+
+  const label = expiredSold.length > 0
+    ? `${targets.length} sold vehicle(s) older than 30 days`
+    : `${targets.length} archived sold vehicle(s) to free Supabase Storage`;
+
+  if (!confirm(`Clean up ${label} and delete their Supabase Storage photos?`)) return;
+
+  const { bucket } = getSupabaseConfig();
+  const allPaths = [];
+  const targetIds = new Set();
+
+  for (const prod of targets) {
+    targetIds.add(prod.id);
+    const media = typeof getProductMedia === "function" ? getProductMedia(prod) : [];
+    for (const m of media) {
+      const sp = m.storagePath || (typeof extractStoragePathFromUrl === "function" ? extractStoragePathFromUrl(m.url, bucket) : null);
+      if (sp) allPaths.push(sp);
+    }
+  }
+
+  // 1. Delete photos from Supabase Storage
+  if (allPaths.length > 0) {
+    await deleteStoragePathsFromSupabase(allPaths);
+  }
+
+  // 2. Delete rows from Supabase "vehicles" table
+  const client = getSupabaseClientInstance(true);
+  if (client && supabaseAdminUser) {
+    for (const id of targetIds) {
+      try {
+        await client.from("vehicles").delete().eq("id", id);
+      } catch (e) {
+        console.warn("Sold vehicle row cleanup warning:", e);
+      }
+    }
+  }
+
+  // 3. Remove from local ARTWORKS array, persist & re-render
+  for (let i = ARTWORKS.length - 1; i >= 0; i--) {
+    if (targetIds.has(ARTWORKS[i].id)) {
+      ARTWORKS.splice(i, 1);
+    }
+  }
+
+  if (typeof saveArtworksToStorage === "function") saveArtworksToStorage();
+  if (typeof renderAdminSoldProducts === "function") renderAdminSoldProducts();
+  if (typeof renderAdminProducts === "function") renderAdminProducts();
+
+  // 4. Immediately switch to Sparkling Car + Neon Super-Slow Flash Mode
+  await updateSoldVehiclesCleanupIndicator();
+}
     }
 
     async function loadPublicDataFromSupabase() {
@@ -3969,6 +4261,9 @@ return `
       if (totalEl) {
         const totalVal = soldItems.reduce((sum, p) => sum + (Number(p.basePrice) || 0), 0);
         totalEl.textContent = `Total Sold Value: ₱${totalVal.toLocaleString()}`;
+        if (typeof updateSoldVehiclesCleanupIndicator === "function") {
+  updateSoldVehiclesCleanupIndicator();
+}
       }
 
       if (soldItems.length === 0) {
