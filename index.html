@@ -3319,10 +3319,9 @@ async function runSoldVehiclesCleanup() {
   // 4. Immediately switch to Sparkling Car + Neon Super-Slow Flash Mode
   await updateSoldVehiclesCleanupIndicator();
 }
-window.runSoldVehiclesCleanup = runSoldVehiclesCleanup;
-  window.updateSoldVehiclesCleanupIndicator = updateSoldVehiclesCleanupIndicator;
     }
-
+window.runSoldVehiclesCleanup = runSoldVehiclesCleanup;
+window.updateSoldVehiclesCleanupIndicator = updateSoldVehiclesCleanupIndicator;
     async function loadPublicDataFromSupabase() {
       const client = getSupabaseClientInstance(true);
       if (!client) return;
