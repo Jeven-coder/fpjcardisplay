@@ -3146,6 +3146,7 @@ return `
     const DEFAULT_SUPABASE_URL = "https://zxkqdhxixifebyakzews.supabase.co";
     // Paste your public Supabase anon key below before deploying publicly (safe with RLS enabled):
     const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_iIHmINMI4ON0P5YdSBr2og_9VHJs94q";
+    const DEFAULT_SUPABASE_BUCKET = "vehicle_images"; 
     let cachedSupabaseClient = null;
     let cachedSupabaseKeySig = "";
 
@@ -3487,7 +3488,7 @@ window.updateSoldVehiclesCleanupIndicator = updateSoldVehiclesCleanupIndicator;
         if (btn) btn.disabled = false;
       }
     }
-    const DEFAULT_SUPABASE_BUCKET = "vehicle_images";
+    
     const MEDIA_VAULT_DB = "fpjCarDisplayMediaDB";
     const MEDIA_VAULT_STORE = "staged_media";
 
