@@ -1491,7 +1491,7 @@
         eyebrow: "Why FPJ Car Display",
         title: "Precision Curated. Built For Drivers.",
         body: "At FPJ Car Display, every vehicle on our floor is hand-selected, 150-point inspected, and presented with complete service transparency. Whether you are adding a weekend performance coupe or upgrading your daily executive SUV, we make acquisition effortless.",
-        address: "4J27+FRV, Buhangin, Davao City, Davao del Sur",
+        address: address: "Watusi Street, Buhangin, Davao City, Davao del Sur",
         highlights: [
           "150-point certified inspection",
           "Verified clean title & history",
@@ -4565,13 +4565,13 @@ return `
       const resolvedAddr = about.address || DEFAULT_PAGES.about.address;
       document.getElementById("aboutPageAddress").textContent = resolvedAddr;
       const aboutMapFrame = document.getElementById("aboutPageMapFrame");
-      if (aboutMapFrame) {
-        aboutMapFrame.src = `https://maps.google.com/maps?q=${encodeURIComponent(resolvedAddr)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
-      }
-      const aboutMapLink = document.getElementById("aboutPageMapLink");
-      if (aboutMapLink) {
-        aboutMapLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(resolvedAddr)}`;
-      }
+if (aboutMapFrame) {
+  aboutMapFrame.src = "https://google.com";
+}
+const aboutMapLink = document.getElementById("aboutPageMapLink");
+if (aboutMapLink) {
+  aboutMapLink.href = "https://goo.gl";
+}
       const hiGrid = document.getElementById("aboutHighlightsGrid");
       if (hiGrid) {
         hiGrid.innerHTML = (about.highlights || []).map(h => `
