@@ -5203,20 +5203,18 @@ return `
       const currentSession = sessionStorage.getItem(FAVORITES_VISIT_KEY);
       return Boolean(lastSession && lastSession !== currentSession);
     }
-
     function syncFavoritesHeaderUI() {
       const ids = getFavoriteVehicleIds().filter(id => ARTWORKS.some(a => Number(a.id) === id && !a.sold));
       const badge = document.getElementById("headerFavoritesBadge");
       const icon = document.getElementById("headerFavoritesIcon");
       const dot = document.getElementById("headerFavoritesOfferDot");
       if (!badge || !icon) return;
-
       if (ids.length > 0) {
         badge.textContent = String(ids.length);
         badge.classList.remove("hidden");
         icon.setAttribute("fill", "#DC143C");
         icon.classList.add("text-crimson");
-        if (dot) dot.classList.toggle("hidden", !hasReturningFavoriteOffer());
+        if (dot) dot.classList.add("hidden");
       } else {
         badge.classList.add("hidden");
         icon.setAttribute("fill", "none");
