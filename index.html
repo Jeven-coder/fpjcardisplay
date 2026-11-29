@@ -2348,9 +2348,12 @@ return `
       const bonusThreshold = 35;
 
       const badge = document.getElementById("cartCountBadge");
-      badge.textContent = totalCount;
-      badge.classList.add("scale-125");
-      setTimeout(() => badge.classList.remove("scale-125"), 200);
+      if (badge) 
+      {
+  badge.textContent = totalCount;
+  badge.classList.add("scale-125");
+  setTimeout(() => badge.classList.remove("scale-125"), 200);
+}
 
       document.getElementById("cartHeaderSubtitle").textContent = `${totalCount} ${totalCount === 1 ? 'vehicle' : 'vehicles'} ready`;
 
