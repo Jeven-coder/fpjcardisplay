@@ -5064,14 +5064,15 @@ return `
       applyOneMonthAutoMarkdown();
       renderHomeFeaturedCarousel();
       startHomeCarouselAuto();
-      const h = window.location.hash;
-      if (h === "#fpj-admin") {
-        openAdminModal();
-      } else if (h && h.startsWith("#/")) {
-        navigateToPage(h.slice(2));
-      } else {
+              const h = window.location.hash;
+        if (h === "#fpj-admin") {
+          openAdminModal();
+        }
+        if (h && h.startsWith("#/")) {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
         navigateToPage("home");
-      }
+        window.scrollTo(0, 0);
       applyFilters();
       saveAndRenderCart();
     });
