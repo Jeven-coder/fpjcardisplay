@@ -1870,7 +1870,7 @@ function renderFpjFavoritesDropdown() {
   if (!favItems.length) {
     listEl.innerHTML = `
       <div class="p-5 text-center text-xs theme-text-muted">
-        No saved vehicles yet. Click the heart on any listing to save it and unlock your 3% favorite price.
+        No saved vehicles yet.
       </div>
     `;
     return;
@@ -1904,11 +1904,11 @@ const favTimestamps = (() => {
   }
 })();
 
-const ONE_HOUR_MS = 60 * 60 * 1000;
-const OFFER_WINDOW_MS = 24 * 60 * 60 * 1000;
+const favOneHourMs = 60 * 60 * 1000;
+const favOfferWindowMs = 24 * 60 * 60 * 1000;
 const favoritedAt = Number(favTimestamps[String(item.id)]);
 const offerEndsAt = Number.isFinite(favoritedAt) && favoritedAt > 0
-  ? favoritedAt + ONE_HOUR_MS + OFFER_WINDOW_MS
+  ? favoritedAt + favOneHourMs + favOfferWindowMs
   : Date.now() + 5 * 60 * 1000; // 5-min fallback while testing without a saved timestamp
 
 const remainingMs = Math.max(0, offerEndsAt - Date.now());
