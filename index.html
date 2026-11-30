@@ -1688,7 +1688,13 @@ function toggleFpjFavorite(vehicleId, event) {
   const next = current.includes(id)
     ? current.filter((item) => item !== id)
     : [...current, id];
-
+const timestamps = JSON.parse(localStorage.getItem("fpj_fav_timestamps") || "{}");
+if (!current.includes(id)) {
+  timestamps[id] = Date.now();
+} else {
+  delete timestamps[id]; // remove if you want re-favoriting to start fresh; delete this line to keep original timestamp
+}
+localStorage.setItem("fpj_fav_timestamps", JSON.stringify(timestamps));
   saveFpjFavorites(next);
 
   if (typeof applyFilters === "function") {
@@ -1721,10 +1727,19 @@ function getFpjDiscountedPrice(basePrice) {
 function formatFpjPeso(amount) {
   return "₱" + (Number(amount) || 0).toLocaleString("en-PH");
 }
-
+function isFpjFavoriteOfferActive(vehicleId) {
+  if (!isFpjFavorite(vehicleId)) return false;
+  const ONE_HOUR_MS = 60 * 60 * 1000;
+  const OFFER_WINDOW_MS = 24 * 60 * 60 * 1000;
+  const timestamps = JSON.parse(localStorage.getItem("fpj_fav_timestamps") || "{}");
+  const favoritedAt = timestamps[String(vehicleId)];
+  if (typeof favoritedAt !== "number") return false;
+  const elapsed = Date.now() - favoritedAt;
+  return elapsed >= ONE_HOUR_MS && elapsed < ONE_HOUR_MS + OFFER_WINDOW_MS;
+}
 function renderFpjPriceDisplay(vehicleId, basePrice, sizeClass = "text-lg") {
   const rawPrice = Number(basePrice) || 0;
-  const fav = isFpjFavorite(vehicleId);
+  const fav = isFpjFavoriteOfferActive(vehicleId);
   const showDiscount = rawPrice > 0 && (!ONLY_DISCOUNT_FAVORITES || fav);
 
   if (!showDiscount) {
@@ -1830,10 +1845,26 @@ function renderFpjFavoritesDropdown() {
   const listEl = document.getElementById("fpjFavoritesDropdownList");
   if (!listEl) return;
 
+  const ONE_HOUR_MS = 60 * 60 * 1000;
+  const OFFER_WINDOW_MS = 24 * 60 * 60 * 1000; // adjust to your desired active window
+  const favTimestamps = JSON.parse(localStorage.getItem("fpj_fav_timestamps") || "{}");
   const favIds = getFpjFavorites();
   const catalog = getFpjCatalogItems();
+
   const favItems = favIds
-    .map((id) => catalog.find((item) => String(item.id) === String(id)))
+    .map((id) => {
+      const item = catalog.find((entry) => String(entry.id) === String(id));
+      if (!item) return null;
+
+      const favoritedAt = favTimestamps[String(id)];
+      const elapsed = typeof favoritedAt === "number" ? Date.now() - favoritedAt : 0;
+      const isOfferActive =
+        typeof favoritedAt === "number" &&
+        elapsed >= ONE_HOUR_MS &&
+        elapsed < ONE_HOUR_MS + OFFER_WINDOW_MS;
+
+      return { ...item, favoritedAt, isOfferActive };
+    })
     .filter(Boolean);
 
   if (!favItems.length) {
@@ -1853,22 +1884,35 @@ function renderFpjFavoritesDropdown() {
         item.img ||
         (Array.isArray(item.images) && item.images[0]) ||
         "";
-      const priceHtml =
-        typeof renderFpjPriceDisplay === "function"
-          ? renderFpjPriceDisplay(item.id, item.basePrice ?? item.price, "text-sm")
-          : `<span class="text-sm font-bold text-crimson">${typeof formatFpjPeso === "function" ? formatFpjPeso(getFpjDiscountedPrice(item.basePrice ?? item.price)) : (item.basePrice ?? item.price)}</span>`;
+      const basePrice = Number(item.basePrice ?? item.price ?? 0);
+        const discountedPrice = Number((basePrice * 0.97).toFixed(2));
+        const effectivePrice = item.isOfferActive ? discountedPrice : basePrice;
 
-      return `
-        <div class="flex items-center gap-3 p-3 hover:bg-white/5 transition">
-          ${
-            imgSrc
-              ? `<img src="${imgSrc}" alt="${title}" class="w-14 h-14 rounded-lg object-cover shrink-0 bg-white/5" />`
-              : `<div class="w-14 h-14 rounded-lg shrink-0 bg-white/10"></div>`
-          }
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-bold text-white truncate">${title}</div>
-            <div class="mt-0.5">${priceHtml}</div>
-          </div>
+        const priceHtml =
+          typeof renderFpjPriceDisplay === "function"
+            ? renderFpjPriceDisplay(item.id, basePrice, "text-sm")
+            : `<span class="text-sm font-bold text-crimson">${
+                typeof formatFpjPeso === "function"
+                  ? formatFpjPeso(effectivePrice)
+                  : effectivePrice
+              }</span>`;
+
+        const offerStatusHtml = item.isOfferActive
+          ? `<div class="text-[11px] text-emerald-400 mt-0.5">3% favorite offer active</div>`
+          : `<div class="text-[11px] theme-text-muted mt-0.5">3% offer unlocks 1 hr after favoriting</div>`;
+
+        return `
+          <div class="flex items-center gap-3 p-3 hover:bg-white/5 transition">
+            ${
+              imgSrc
+                ? `<img src="${imgSrc}" alt="${title}" class="w-14 h-14 rounded-lg object-cover shrink-0 bg-white/10" />`
+                : `<div class="w-14 h-14 rounded-lg shrink-0 bg-white/10"></div>`
+            }
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-white truncate">${title}</div>
+              <div class="mt-0.5">${priceHtml}</div>
+              ${offerStatusHtml}
+            </div>
           <button
             type="button"
             onclick="toggleFpjFavorite('${item.id}', event);"
