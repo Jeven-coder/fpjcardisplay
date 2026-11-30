@@ -5212,22 +5212,38 @@ if (aboutMapLink) {
       saveAndRenderCart();
     });
   
-  function syncFpjAiVisibility() {
-    const aiWidget = document.getElementById('fpjAiWidget');
-    const aiBox = document.getElementById('fpjAiBox');
-    if (!aiWidget) return;
+let fpjAiHiddenByTap = false;
 
-    // Update selectors below to match your vehicle card modal & calculator open state
-    const isModalOrCalcOpen = Boolean(
-      document.querySelector('[data-vehicle-modal-open="true"], [data-calculator-open="true"], .modal-open, .calculator-open')
-    );
+function syncFpjAiVisibility() {
+  const aiWidget = document.getElementById('fpjAiWidget');
+  const aiBox = document.getElementById('fpjAiBox');
+  if (!aiWidget) return;
 
-    if (isModalOrCalcOpen && aiBox && !aiBox.classList.contains('hidden')) {
-      aiBox.classList.add('hidden');
-    }
+  // Replace these placeholder selectors with your vehicle modal & loan calculator open selectors
+  const isModalOrCalcOpen = Boolean(
+    document.querySelector('[data-vehicle-modal-open="true"], [data-calculator-open="true"], .modal-open, .calculator-open')
+  );
 
-    aiWidget.classList.toggle('hidden', isModalOrCalcOpen);
+  const shouldHide = isModalOrCalcOpen || fpjAiHiddenByTap;
+
+  if (shouldHide && aiBox && !aiBox.classList.contains('hidden')) {
+    aiBox.classList.add('hidden');
   }
+
+  aiWidget.classList.toggle('hidden', shouldHide);
+}
+
+document.addEventListener('click', (event) => {
+  const aiWidget = document.getElementById('fpjAiWidget');
+  if (!aiWidget) return;
+
+  if (aiWidget.contains(event.target)) {
+    return;
+  }
+
+  fpjAiHiddenByTap = true;
+  syncFpjAiVisibility();
+});
 </script>
   <!-- FPJ CAR DISPLAY AI SHOWROOM CONCIERGE -->
 <div id="fpjAiWidget" class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
