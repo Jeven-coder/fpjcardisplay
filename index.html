@@ -1896,10 +1896,31 @@ function renderFpjFavoritesDropdown() {
                   ? formatFpjPeso(effectivePrice)
                   : effectivePrice
               }</span>`;
+const favTimestamps = (() => {
+  try {
+    return JSON.parse(localStorage.getItem("fpj_fav_timestamps") || "{}");
+  } catch {
+    return {};
+  }
+})();
+
+const ONE_HOUR_MS = 60 * 60 * 1000;
+const OFFER_WINDOW_MS = 24 * 60 * 60 * 1000;
+const favoritedAt = Number(favTimestamps[String(item.id)]);
+const offerEndsAt = Number.isFinite(favoritedAt) && favoritedAt > 0
+  ? favoritedAt + ONE_HOUR_MS + OFFER_WINDOW_MS
+  : Date.now() + 5 * 60 * 1000; // 5-min fallback while testing without a saved timestamp
+
+const remainingMs = Math.max(0, offerEndsAt - Date.now());
+const totalSeconds = Math.floor(remainingMs / 1000);
+const hrs = Math.floor(totalSeconds / 3600);
+const mins = Math.floor((totalSeconds % 3600) / 60);
+const secs = totalSeconds % 60;
+const countdownText = `${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s left`;
 
         const offerStatusHtml = item.isOfferActive
-          ? `<div class="text-[11px] text-emerald-400 mt-0.5">3% favorite offer active</div>`
-          : ``;
+  ? `<div class="text-[11px] text-emerald-400 mt-0.5">3% favorite offer active · ${countdownText}</div>`
+  : ``;
         return `
           <div class="flex items-center gap-3 p-3 hover:bg-white/5 transition">
             ${
