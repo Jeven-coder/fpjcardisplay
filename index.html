@@ -5193,15 +5193,13 @@ if (aboutMapLink) {
       startHomeCarouselAuto();
       const h = window.location.hash;
       if (h === "#fpj-admin") {
-        openAdminModal();
-      } else if (h && h.startsWith("#/")) {
-        navigateToPage(h.slice(2));
-      } else {
-        navigateToPage("home");
-      }
-      applyFilters();
-      saveAndRenderCart();
-    });
+  openAdminModal();
+} else {
+  navigateToPage("home");
+}
+applyFilters();
+saveAndRenderCart();
+});
   
 </script>
 </body>
