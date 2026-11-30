@@ -215,17 +215,38 @@
       </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+  <div class="relative inline-flex items-center" data-fpj-fav-dropdown-wrap>
   <button
-  type="button"
-  onclick="toggleFpjFavoritesFilter(event); return false;"
-  aria-label="Saved Favorites"
-  class="relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/15 bg-transparent hover:border-crimson/40 hover:bg-crimson/10 transition"
->
-  <svg class="w-4 h-4 text-crimson" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-  </svg>
-  <span data-fpj-fav-badge class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-crimson text-white text-[10px] font-bold flex items-center justify-center">0</span>
-</button>
+    type="button"
+    onclick="toggleFpjFavoritesDropdown(event); return false;"
+    aria-label="Saved Favorites"
+    aria-expanded="false"
+    aria-controls="fpjFavoritesDropdown"
+    class="relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/15 bg-transparent hover:border-crimson/40 hover:bg-crimson/10 transition"
+  >
+    <svg class="w-4 h-4 text-crimson" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+    </svg>
+    <span data-fpj-fav-badge class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-crimson text-white text-[10px] font-bold flex items-center justify-center">0</span>
+  </button>
+
+  <div
+    id="fpjFavoritesDropdown"
+    class="hidden absolute right-0 top-full mt-2 w-80 sm:w-96 rounded-2xl border border-white/15 bg-[#141416] shadow-2xl z-50 overflow-hidden"
+  >
+    <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
+      <div class="text-sm font-bold text-white">Saved Favorites</div>
+      <button
+        type="button"
+        onclick="toggleFpjFavoritesFilter(event); closeFpjFavoritesDropdown();"
+        class="text-xs font-semibold text-crimson hover:underline"
+      >
+        Filter gallery
+      </button>
+    </div>
+    <div id="fpjFavoritesDropdownList" class="max-h-80 overflow-y-auto divide-y divide-white/10"></div>
+  </div>
+</div>
         <button id="themeToggleBtn" onclick="toggleTheme()" role="switch" aria-checked="true" aria-label="Toggle Dark or Light Mode" class="relative inline-flex items-center h-9 w-16 scale-[0.85] sm:scale-100 origin-right rounded-full theme-surface border theme-border p-1 transition-all duration-300 hover:border-crimson/60 focus:outline-none" title="Switch Dark / Light Editorial Theme">
           <span class="sr-only">Toggle color theme</span>
           <span class="w-6 h-6 flex items-center justify-center text-amber-500 z-10">
@@ -1744,8 +1765,11 @@ function syncFpjFavoriteUI() {
     badge.textContent = String(count);
     badge.classList.toggle("hidden", count === 0);
   });
+  if (typeof FPJ_FAV_DROPDOWN_OPEN !== "undefined" && FPJ_FAV_DROPDOWN_OPEN && typeof renderFpjFavoritesDropdown === "function") {
+    renderFpjFavoritesDropdown();
+  }
 }
-
+let FPJ_FAV_DROPDOWN_OPEN = false;
 document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
        function renderGallery(items) {
       const grid = document.getElementById("galleryGrid");
