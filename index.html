@@ -1649,17 +1649,41 @@ function isFpjFavorite(vehicleId) {
   return getFpjFavorites().includes(String(vehicleId));
 }
 
+let FPJ_SHOW_ONLY_FAVORITES = false;
+
 function toggleFpjFavorite(vehicleId, event) {
-  if (event) event.stopPropagation();
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
   const id = String(vehicleId);
   const current = getFpjFavorites();
   const next = current.includes(id)
     ? current.filter((item) => item !== id)
     : [...current, id];
+
   saveFpjFavorites(next);
-  if (typeof renderGallery === "function") {
-    renderGallery(typeof filteredItems !== "undefined" ? filteredItems : undefined);
+
+  if (typeof applyFilters === "function") {
+    applyFilters();
+  } else if (typeof renderGallery === "function") {
+    renderGallery();
   }
+  syncFpjFavoriteUI();
+}
+
+function toggleFpjFavoritesFilter(event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  FPJ_SHOW_ONLY_FAVORITES = !FPJ_SHOW_ONLY_FAVORITES;
+  if (typeof applyFilters === "function") {
+    applyFilters();
+  } else if (typeof renderGallery === "function") {
+    renderGallery();
+  }
+  syncFpjFavoriteUI();
 }
 
 function getFpjDiscountedPrice(basePrice) {
@@ -1671,21 +1695,27 @@ function formatFpjPeso(amount) {
   return "₱" + (Number(amount) || 0).toLocaleString("en-PH");
 }
 
-function renderFpjPriceDisplay(vehicleId, basePrice, sizeClass = "text-xl") {
+function renderFpjPriceDisplay(vehicleId, basePrice, sizeClass = "text-lg") {
   const rawPrice = Number(basePrice) || 0;
   const fav = isFpjFavorite(vehicleId);
   const showDiscount = rawPrice > 0 && (!ONLY_DISCOUNT_FAVORITES || fav);
 
   if (!showDiscount) {
-    return `<span class="font-sans ${sizeClass} font-extrabold text-crimson">${formatFpjPeso(rawPrice)}</span>`;
+    return `
+      <div class="leading-tight">
+        <span class="font-sans ${sizeClass} font-extrabold text-crimson">${formatFpjPeso(rawPrice)}</span>
+      </div>
+    `;
   }
 
   const discounted = getFpjDiscountedPrice(rawPrice);
   return `
-    <div class="flex flex-wrap items-baseline gap-2">
-      <span class="font-sans ${sizeClass} font-extrabold text-crimson">${formatFpjPeso(discounted)}</span>
-      <span class="text-xs line-through theme-text-muted">${formatFpjPeso(rawPrice)}</span>
-      <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-crimson/15 text-crimson">3% OFF</span>
+    <div class="leading-tight space-y-0.5">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="font-sans ${sizeClass} font-extrabold text-crimson">${formatFpjPeso(discounted)}</span>
+        <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-crimson/15 text-crimson">3% OFF</span>
+      </div>
+      <div class="text-xs line-through theme-text-muted">${formatFpjPeso(rawPrice)}</div>
     </div>
   `;
 }
@@ -1710,7 +1740,6 @@ function renderFavoriteHeartButton(vehicleId) {
     </button>
   `;
 }
- 
 
 function syncFpjFavoriteUI() {
   const count = getFpjFavorites().length;
