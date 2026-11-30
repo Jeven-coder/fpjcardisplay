@@ -1768,7 +1768,40 @@ function syncFpjFavoriteUI() {
   if (typeof FPJ_FAV_DROPDOWN_OPEN !== "undefined" && FPJ_FAV_DROPDOWN_OPEN && typeof renderFpjFavoritesDropdown === "function") {
     renderFpjFavoritesDropdown();
   }
+const FPJ_SHOWROOM_ADDRESS = "Watusi Street, Buhangin, Davao City, Davao del Sur";
+
+function enforceFpjShowroomAddress() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.nodeValue && node.nodeValue.includes("4J27+FRV")) {
+      node.nodeValue = node.nodeValue.replace(
+        /4J27\+FRV,\s*Buhangin,\s*Davao City,\s*Davao del Sur|4J27\+FRV/g,
+        FPJ_SHOWROOM_ADDRESS
+      );
+    }
+  }
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  enforceFpjShowroomAddress();
+  setTimeout(enforceFpjShowroomAddress, 600);
+  setTimeout(enforceFpjShowroomAddress, 1800);
+});
+
+const fpjAddressObserver = new MutationObserver(() => {
+  enforceFpjShowroomAddress();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (document.body) {
+    fpjAddressObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+  }
+});
 let FPJ_FAV_DROPDOWN_OPEN = false;
 function getFpjCatalogItems() {
   if (typeof ARTWORKS !== "undefined" && Array.isArray(ARTWORKS)) return ARTWORKS;
