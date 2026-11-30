@@ -269,31 +269,7 @@
           </span>
           <span id="themeToggleThumb" class="absolute top-1 left-1 w-7 h-7 rounded-full bg-gradient-to-br from-crimson to-burgundy shadow-md transform translate-x-7 transition-transform duration-300 ease-out"></span>
         </button>
-<!-- FPJ CAR DISPLAY AI SHOWROOM CONCIERGE DROPDOWN -->
-<div id="fpjAiWidget" class="fixed top-28 right-4 sm:right-6 z-50 flex flex-col items-end">
-  <div id="fpjAiBox" class="hidden w-[90vw] sm:w-96 rounded-2xl theme-surface border border-crimson/40 shadow-[0_20px_50px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col">
-    <div class="px-4 py-3 bg-gradient-to-r from-[#121011] via-[#6E232B] to-[#121011] text-[#F9F6F6] border-b border-crimson/30 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-crimson animate-pulse"></span>
-        <span class="text-xs font-bold uppercase tracking-[0.14em]">FPJ AI Concierge</span>
-      </div>
-      <button type="button" onclick="toggleFpjAiChat()" class="text-xs text-[#E3DCDE] hover:text-white px-1.5 py-0.5">✕</button>
-    </div>
 
-    <div id="fpjAiMessages" class="p-4 h-72 overflow-y-auto space-y-3 text-xs sm:text-sm theme-text-primary">
-      <div class="p-3 rounded-xl theme-elevated border theme-border">
-        Welcome to <strong>FPJ Car Display</strong>! Ask me about our available vehicles, prices, or financing options.
-      </div>
-    </div>
-
-    <form onsubmit="sendFpjAiMessage(event)" class="p-2.5 border-t theme-border theme-surface flex items-center gap-2">
-      <input id="fpjAiInput" type="text" required placeholder="Ask about a car or price..." class="flex-1 px-3 py-2 rounded-xl theme-elevated border theme-border text-xs sm:text-sm theme-text-primary focus:outline-none focus:border-crimson" />
-      <button type="submit" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-burgundy to-crimson text-white text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity">
-        Send
-      </button>
-    </form>
-  </div>
-</div>
 
         <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="lg:hidden p-2 sm:p-2.5 rounded-xl theme-surface border theme-border theme-text-primary hover:border-crimson" aria-label="Toggle Menu">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2437,21 +2413,36 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
       const bonusThreshold = 35;
 
       const badge = document.getElementById("cartCountBadge");
-      badge.textContent = totalCount;
-      badge.classList.add("scale-125");
-      setTimeout(() => badge.classList.remove("scale-125"), 200);
+      if (badge) {
+        badge.textContent = totalCount;
+        badge.classList.add("scale-125");
+        setTimeout(() => badge.classList.remove("scale-125"), 200);
+      }
 
-      document.getElementById("cartHeaderSubtitle").textContent = `${totalCount} ${totalCount === 1 ? 'vehicle' : 'vehicles'} ready`;
+      const cartSubtitleEl = document.getElementById("cartHeaderSubtitle");
+      if (cartSubtitleEl) {
+        cartSubtitleEl.textContent = `${totalCount} ${totalCount === 1 ? 'vehicle' : 'vehicles'} selected`;
+      }
 
       const pct = Math.min(100, Math.round((rawSubtotal / bonusThreshold) * 100));
-      document.getElementById("shippingProgressBar").style.width = `${pct}%`;
-      document.getElementById("shippingProgressPct").textContent = `${pct}%`;
+      const progressBarEl = document.getElementById("shippingProgressBar");
+      if (progressBarEl) {
+        progressBarEl.style.width = `${pct}%`;
+      }
 
-      if (rawSubtotal >= bonusThreshold) {
-        document.getElementById("shippingProgressText").innerHTML = `<span class="text-crimson font-bold">VIP Creator Bonus Pack unlocked!</span>`;
-      } else {
-        const remaining = bonusThreshold - rawSubtotal;
-        document.getElementById("shippingProgressText").textContent = `Add ₱${remaining} more to unlock VIP Creator Bonus Pack`;
+      const progressPctEl = document.getElementById("shippingProgressPct");
+      if (progressPctEl) {
+        progressPctEl.textContent = `${pct}%`;
+      }
+
+      const progressTextEl = document.getElementById("shippingProgressText");
+      if (progressTextEl) {
+        if (rawSubtotal >= bonusThreshold) {
+          progressTextEl.innerHTML = `<span class="text-crimson font-bold">VIP</span> unlocked`;
+        } else {
+          const remaining = bonusThreshold - rawSubtotal;
+          progressTextEl.textContent = `Add ₱${remaining} more to unlock VIP`;
+        }
       }
 
       const container = document.getElementById("cartItemsContainer");
@@ -5212,115 +5203,6 @@ if (aboutMapLink) {
       saveAndRenderCart();
     });
   
-let fpjAiHiddenByTap = false;
-
-function syncFpjAiVisibility() {
-  const aiWidget = document.getElementById('fpjAiWidget');
-  const aiBox = document.getElementById('fpjAiBox');
-  if (!aiWidget) return;
-
-  // Replace these placeholder selectors with your vehicle modal & loan calculator open selectors
-  const isModalOrCalcOpen = Boolean(
-    document.querySelector('[data-vehicle-modal-open="true"], [data-calculator-open="true"], .modal-open, .calculator-open')
-  );
-
-  const shouldHide = isModalOrCalcOpen || fpjAiHiddenByTap;
-
-  if (shouldHide && aiBox && !aiBox.classList.contains('hidden')) {
-    aiBox.classList.add('hidden');
-  }
-
-  aiWidget.classList.toggle('hidden', shouldHide);
-}
-
-document.addEventListener('click', (event) => {
-  const aiWidget = document.getElementById('fpjAiWidget');
-  if (!aiWidget) return;
-
-  if (aiWidget.contains(event.target)) {
-    return;
-  }
-
-  fpjAiHiddenByTap = true;
-  syncFpjAiVisibility();
-});
-</script>
-  <!-- FPJ CAR DISPLAY AI SHOWROOM CONCIERGE -->
-<div id="fpjAiWidget" class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
-  <div id="fpjAiBox" class="hidden mb-3 w-[88vw] sm:w-96 rounded-2xl theme-surface border border-crimson/40 shadow-[0_20px_50px_rgba(0,0,0,0.75)] overflow-hidden flex flex-col">
-    <div class="px-4 py-3 bg-gradient-to-r from-[#121011] via-[#6E232B] to-[#121011] text-[#F9F6F6] border-b border-crimson/30 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-crimson animate-pulse"></span>
-        <span class="text-xs font-bold uppercase tracking-[0.14em]">FPJ AI Concierge</span>
-      </div>
-      <button type="button" onclick="toggleFpjAiChat()" class="text-xs text-[#E3DCDE] hover:text-white px-1.5 py-0.5">✕</button>
-    </div>
-
-    <div id="fpjAiMessages" class="p-4 h-72 overflow-y-auto space-y-3 text-xs sm:text-sm theme-text-primary">
-      <div class="p-3 rounded-xl theme-elevated border theme-border">
-        Welcome to <strong>FPJ Car Display</strong>! Ask me about our available vehicles, prices, or financing options.
-      </div>
-    </div>
-
-    <form onsubmit="sendFpjAiMessage(event)" class="p-2.5 border-t theme-border theme-surface flex items-center gap-2">
-      <input id="fpjAiInput" type="text" required placeholder="Ask about a car or price..." class="flex-1 px-3 py-2 rounded-xl theme-elevated border theme-border text-xs sm:text-sm theme-text-primary focus:outline-none focus:border-crimson" />
-      <button type="submit" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-burgundy to-crimson text-white text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity">
-        Send
-      </button>
-    </form>
-  </div>
-
-  <button type="button" onclick="toggleFpjAiChat()" aria-label="Open AI Assistant" class="flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-burgundy to-crimson text-white shadow-[0_0_24px_rgba(224,62,62,0.5)] hover:scale-105 transition-transform">
-    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-    </svg>
-    <span class="text-xs font-bold uppercase tracking-wider">Ask AI</span>
-  </button>
-</div>
-
-<script>
-  function toggleFpjAiChat() {
-    const box = document.getElementById("fpjAiBox");
-    if (box) box.classList.toggle("hidden");
-  }
-
-  async function sendFpjAiMessage(e) {
-    e.preventDefault();
-    const input = document.getElementById("fpjAiInput");
-    const messages = document.getElementById("fpjAiMessages");
-    const userText = input.value.trim();
-    if (!userText) return;
-
-    messages.innerHTML += `<div class="ml-auto max-w-[82%] p-3 rounded-xl bg-crimson text-white">${userText.replace(/</g, "&lt;")}</div>`;
-    input.value = "";
-    messages.scrollTop = messages.scrollHeight;
-
-    const loadingId = "ai-loading-" + Date.now();
-    messages.innerHTML += `<div id="${loadingId}" class="p-3 rounded-xl theme-elevated border theme-border theme-text-muted italic">Checking showroom inventory...</div>`;
-    messages.scrollTop = messages.scrollHeight;
-
-    const liveList = (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS))
-      ? PRODUCTS.map(p => `- ${p.title} | Category: ${p.category || "Vehicle"} | Price: ₱${Number(p.price || 0).toLocaleString()} | Status: ${p.sold ? "SOLD" : "Available"}`).join("\n")
-      : "";
-
-    try {
-          const workerUrl = ["https:/", "fpj-ai-chat" + "." + "cardisplayfpj" + "." + "workers.dev"].join("/");
-      const res = await fetch(workerUrl, {
-
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userText, inventory: liveList }),
-      });
-      const data = await res.json();
-      document.getElementById(loadingId)?.remove();
-      messages.innerHTML += `<div class="p-3 rounded-xl theme-elevated border theme-border whitespace-pre-line">${(data.reply || "").replace(/</g, "&lt;")}</div>`;
-    } catch (err) {
-      document.getElementById(loadingId)?.remove();
-      messages.innerHTML += `<div class="p-3 rounded-xl theme-elevated border border-crimson/50 text-crimson">Unable to reach AI right now. Please try again.</div>`;
-    }
-
-    messages.scrollTop = messages.scrollHeight;
-  }
 </script>
 </body>
 </html>
