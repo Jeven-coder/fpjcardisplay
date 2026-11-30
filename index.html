@@ -5211,7 +5211,24 @@ if (aboutMapLink) {
       applyFilters();
       saveAndRenderCart();
     });
-  </script>
+  
+  function syncFpjAiVisibility() {
+    const aiWidget = document.getElementById('fpjAiWidget');
+    const aiBox = document.getElementById('fpjAiBox');
+    if (!aiWidget) return;
+
+    // Update selectors below to match your vehicle card modal & calculator open state
+    const isModalOrCalcOpen = Boolean(
+      document.querySelector('[data-vehicle-modal-open="true"], [data-calculator-open="true"], .modal-open, .calculator-open')
+    );
+
+    if (isModalOrCalcOpen && aiBox && !aiBox.classList.contains('hidden')) {
+      aiBox.classList.add('hidden');
+    }
+
+    aiWidget.classList.toggle('hidden', isModalOrCalcOpen);
+  }
+</script>
   <!-- FPJ CAR DISPLAY AI SHOWROOM CONCIERGE -->
 <div id="fpjAiWidget" class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
   <div id="fpjAiBox" class="hidden mb-3 w-[88vw] sm:w-96 rounded-2xl theme-surface border border-crimson/40 shadow-[0_20px_50px_rgba(0,0,0,0.75)] overflow-hidden flex flex-col">
