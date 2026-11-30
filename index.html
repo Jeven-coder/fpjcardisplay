@@ -516,7 +516,7 @@
             </div>
           </div>
           <div class="rounded-xl overflow-hidden border theme-border bg-[#121011]">
-            <iframe id="aboutPageMapFrame" title="FPJ Car Display Showroom Map" src="https://maps.google.com/maps?q=4J27%2BFRV%2C%20Buhangin%2C%20Davao%20City%2C%20Davao%20del%20Sur&amp;t=&amp;z=16&amp;ie=UTF8&amp;iwloc=&amp;output=embed" class="w-full h-64 sm:h-72 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <iframe id="aboutPageMapFrame" title="FPJ Car Display Showroom Map" src="https://maps.google.com/maps?q=Watusi%20Street%2C%20Buhangin%2C%20Davao%20City%2C%20Davao%20del%20Sur&t=&z=16&ie=UTF8&iwloc=&output=embed"></iframe>
           </div>
         </div>
 
@@ -4716,12 +4716,12 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
       document.getElementById("aboutPageAddress").textContent = resolvedAddr;
       const aboutMapFrame = document.getElementById("aboutPageMapFrame");
       if (aboutMapFrame) {
-        aboutMapFrame.src = `https://maps.google.com/maps?q=${encodeURIComponent(resolvedAddr)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+      aboutMapFrame.src = `https://maps.google.com/maps?q=${encodeURIComponent("Watusi Street, Buhangin, Davao City, Davao del Sur")}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
       }
       const aboutMapLink = document.getElementById("aboutPageMapLink");
-      if (aboutMapLink) {
-        aboutMapLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(resolvedAddr)}`;
-      }
+if (aboutMapLink) {
+  aboutMapLink.href = "https://maps.app.goo.gl/sXebCjVxdatYCGjW8";
+}
       const hiGrid = document.getElementById("aboutHighlightsGrid");
       if (hiGrid) {
         hiGrid.innerHTML = (about.highlights || []).map(h => `
