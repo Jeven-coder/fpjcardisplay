@@ -1623,7 +1623,103 @@
       slideIndices[groupKey] = idx;
       applyFilters();
     }
+const FPJ_FAV_KEY = "fpj_favorite_vehicles_v1";
+const FPJ_FAV_DISCOUNT = 0.03; // 3% off
+const ONLY_DISCOUNT_FAVORITES = true;
 
+function getFpjFavorites() {
+  try {
+    const raw = localStorage.getItem(FPJ_FAV_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveFpjFavorites(ids) {
+  const unique = [...new Set(ids.map(String))];
+  try {
+    localStorage.setItem(FPJ_FAV_KEY, JSON.stringify(unique));
+  } catch {}
+  syncFpjFavoriteUI();
+}
+
+function isFpjFavorite(vehicleId) {
+  return getFpjFavorites().includes(String(vehicleId));
+}
+
+function toggleFpjFavorite(vehicleId, event) {
+  if (event) event.stopPropagation();
+  const id = String(vehicleId);
+  const current = getFpjFavorites();
+  const next = current.includes(id)
+    ? current.filter((item) => item !== id)
+    : [...current, id];
+  saveFpjFavorites(next);
+  if (typeof renderGallery === "function") {
+    renderGallery(typeof filteredItems !== "undefined" ? filteredItems : undefined);
+  }
+}
+
+function getFpjDiscountedPrice(basePrice) {
+  const num = Number(basePrice) || 0;
+  return Math.round(num * (1 - FPJ_FAV_DISCOUNT));
+}
+
+function formatFpjPeso(amount) {
+  return "₱" + (Number(amount) || 0).toLocaleString("en-PH");
+}
+
+function renderFpjPriceDisplay(vehicleId, basePrice, sizeClass = "text-xl") {
+  const rawPrice = Number(basePrice) || 0;
+  const fav = isFpjFavorite(vehicleId);
+  const showDiscount = rawPrice > 0 && (!ONLY_DISCOUNT_FAVORITES || fav);
+
+  if (!showDiscount) {
+    return `<span class="font-sans ${sizeClass} font-extrabold text-crimson">${formatFpjPeso(rawPrice)}</span>`;
+  }
+
+  const discounted = getFpjDiscountedPrice(rawPrice);
+  return `
+    <div class="flex flex-wrap items-baseline gap-2">
+      <span class="font-sans ${sizeClass} font-extrabold text-crimson">${formatFpjPeso(discounted)}</span>
+      <span class="text-xs line-through theme-text-muted">${formatFpjPeso(rawPrice)}</span>
+      <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-crimson/15 text-crimson">3% OFF</span>
+    </div>
+  `;
+}
+
+function renderFavoriteHeartButton(vehicleId) {
+  const active = isFpjFavorite(vehicleId);
+  return `
+    <button
+      type="button"
+      onclick="toggleFpjFavorite('${vehicleId}', event)"
+      aria-label="${active ? "Remove from favorites" : "Save to favorites"}"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${
+        active
+          ? "bg-crimson text-white border-crimson"
+          : "border-crimson/40 text-crimson hover:bg-crimson/10"
+      }"
+    >
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${active ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+      </svg>
+      <span>${active ? "Saved" : "Favorite"}</span>
+    </button>
+  `;
+}
+
+function syncFpjFavoriteUI() {
+  const count = getFpjFavorites().length;
+  document.querySelectorAll("[data-fpj-fav-badge]").forEach((badge) => {
+    badge.textContent = String(count);
+    badge.classList.toggle("hidden", count === 0);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
        function renderGallery(items) {
       const grid = document.getElementById("galleryGrid");
       const viewport = document.getElementById("galleryPanViewport");
