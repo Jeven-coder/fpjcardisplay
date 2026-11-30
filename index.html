@@ -1768,8 +1768,8 @@ function syncFpjFavoriteUI() {
   if (typeof FPJ_FAV_DROPDOWN_OPEN !== "undefined" && FPJ_FAV_DROPDOWN_OPEN && typeof renderFpjFavoritesDropdown === "function") {
     renderFpjFavoritesDropdown();
   }
+}
 const FPJ_SHOWROOM_ADDRESS = "Watusi Street, Buhangin, Davao City, Davao del Sur";
-
 function enforceFpjShowroomAddress() {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let node;
