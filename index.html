@@ -1770,6 +1770,113 @@ function syncFpjFavoriteUI() {
   }
 }
 let FPJ_FAV_DROPDOWN_OPEN = false;
+function getFpjCatalogItems() {
+  if (typeof ARTWORKS !== "undefined" && Array.isArray(ARTWORKS)) return ARTWORKS;
+  if (typeof vehicles !== "undefined" && Array.isArray(vehicles)) return vehicles;
+  return [];
+}
+
+function closeFpjFavoritesDropdown() {
+  FPJ_FAV_DROPDOWN_OPEN = false;
+  const menu = document.getElementById("fpjFavoritesDropdown");
+  if (menu) menu.classList.add("hidden");
+  const btn = document.querySelector('[aria-controls="fpjFavoritesDropdown"]');
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+
+function renderFpjFavoritesDropdown() {
+  const listEl = document.getElementById("fpjFavoritesDropdownList");
+  if (!listEl) return;
+
+  const favIds = getFpjFavorites();
+  const catalog = getFpjCatalogItems();
+  const favItems = favIds
+    .map((id) => catalog.find((item) => String(item.id) === String(id)))
+    .filter(Boolean);
+
+  if (!favItems.length) {
+    listEl.innerHTML = `
+      <div class="p-5 text-center text-xs theme-text-muted">
+        No saved vehicles yet. Click the heart on any listing to save it and unlock your 3% favorite price.
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = favItems
+    .map((item) => {
+      const title = item.title || item.name || "Vehicle";
+      const imgSrc =
+        item.image ||
+        item.img ||
+        (Array.isArray(item.images) && item.images[0]) ||
+        "";
+      const priceHtml =
+        typeof renderFpjPriceDisplay === "function"
+          ? renderFpjPriceDisplay(item.id, item.basePrice ?? item.price, "text-sm")
+          : `<span class="text-sm font-bold text-crimson">${typeof formatFpjPeso === "function" ? formatFpjPeso(getFpjDiscountedPrice(item.basePrice ?? item.price)) : (item.basePrice ?? item.price)}</span>`;
+
+      return `
+        <div class="flex items-center gap-3 p-3 hover:bg-white/5 transition">
+          ${
+            imgSrc
+              ? `<img src="${imgSrc}" alt="${title}" class="w-14 h-14 rounded-lg object-cover shrink-0 bg-white/5" />`
+              : `<div class="w-14 h-14 rounded-lg shrink-0 bg-white/10"></div>`
+          }
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-white truncate">${title}</div>
+            <div class="mt-0.5">${priceHtml}</div>
+          </div>
+          <button
+            type="button"
+            onclick="toggleFpjFavorite('${item.id}', event);"
+            aria-label="Remove from favorites"
+            class="p-1.5 rounded-lg text-crimson hover:bg-crimson/15 shrink-0"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          </button>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function toggleFpjFavoritesDropdown(event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const menu = document.getElementById("fpjFavoritesDropdown");
+  if (!menu) return;
+
+  FPJ_FAV_DROPDOWN_OPEN = !FPJ_FAV_DROPDOWN_OPEN;
+  menu.classList.toggle("hidden", !FPJ_FAV_DROPDOWN_OPEN);
+
+  const btn = document.querySelector('[aria-controls="fpjFavoritesDropdown"]');
+  if (btn) btn.setAttribute("aria-expanded", String(FPJ_FAV_DROPDOWN_OPEN));
+
+  if (FPJ_FAV_DROPDOWN_OPEN) {
+    renderFpjFavoritesDropdown();
+  }
+}
+
+window.toggleFpjFavoritesDropdown = toggleFpjFavoritesDropdown;
+window.closeFpjFavoritesDropdown = closeFpjFavoritesDropdown;
+
+document.addEventListener("click", (event) => {
+  if (!FPJ_FAV_DROPDOWN_OPEN) return;
+  if (!event.target.closest("[data-fpj-fav-dropdown-wrap]")) {
+    closeFpjFavoritesDropdown();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && FPJ_FAV_DROPDOWN_OPEN) {
+    closeFpjFavoritesDropdown();
+  }
+});
 document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
        function renderGallery(items) {
       const grid = document.getElementById("galleryGrid");
