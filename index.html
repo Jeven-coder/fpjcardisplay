@@ -1023,13 +1023,30 @@
         </div>
         <!-- Collections & Categories Manager (Rename & Add Specific Collection) -->
         <div class="p-4 sm:p-5 rounded-2xl theme-elevated border border-crimson/35 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 class="text-sm font-extrabold uppercase tracking-wider text-crimson">Collections &amp; Categories</h4>
-              <p class="text-[11px] theme-text-muted">Rename existing categories or add a new specific collection using a command or the controls below.</p>
-            </div>
-          </div>
-
+          <button
+    type="button"
+    id="collectionsToggleBtn"
+    onclick="toggleCollectionsSection()"
+    aria-expanded="false"
+    aria-controls="collectionsBody"
+    class="w-full flex items-center gap-2 text-left text-crimson hover:opacity-90 transition cursor-pointer"
+  >
+    <svg
+      id="collectionsChevron"
+      class="w-4 h-4 shrink-0 transition-transform duration-200"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+    <span class="text-sm font-extrabold uppercase tracking-wider">Collections &amp; Categories</span>
+  </button>
+<div id="collectionsBody" class="hidden space-y-3 pt-1">
+    <p class="text-[11px] theme-text-muted">Rename existing categories or add a new specific collection using a command or the controls below.</p>
           <div class="flex gap-2">
             <input
               id="adminCollectionCmdInput"
@@ -1051,6 +1068,7 @@
               + Add Collection
             </button>
           </div>
+         </div>
         </div>
 
         <!-- Client Stories Manager (with Buyer Photo Command & Upload) -->
@@ -3228,10 +3246,20 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
       }
 
       showToast("Use: /rename Old => New, /add Name, or /delete Name");
-    }
+}
 
-    function persistState() {
-      try {
+function toggleCollectionsSection() {
+  const body = document.getElementById("collectionsBody");
+  const chevron = document.getElementById("collectionsChevron");
+  const btn = document.getElementById("collectionsToggleBtn");
+
+  const isHidden = body.classList.toggle("hidden");
+  btn.setAttribute("aria-expanded", String(!isHidden));
+  chevron.classList.toggle("rotate-90", !isHidden);
+}
+
+function persistState() {
+  try {
         localStorage.setItem("fpjCarDisplayProducts", JSON.stringify(ARTWORKS));
         localStorage.setItem("fpjCarDisplayBundles", JSON.stringify(BUNDLES));
         localStorage.setItem("fpjCarDisplayCategories", JSON.stringify(CATEGORIES));
