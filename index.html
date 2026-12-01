@@ -1017,6 +1017,29 @@ header nav + nav,
             </label>
           </div>
         </div>
+
+                <!-- Newsletter Subscribers & Capacity Warning -->
+        <div class="p-4 rounded-2xl theme-elevated border theme-border space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider theme-text-primary">Newsletter Subscribers</h4>
+                <span id="subscriberCountBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">0 / 200</span>
+                <span id="subscriberWarningBubble" class="hidden px-2.5 py-0.5 rounded-full bg-crimson/20 text-crimson text-[10px] font-bold animate-pulse">
+                  ⚠️ Near 200 Email Limit — Remove Inactive
+                </span>
+              </div>
+              <p class="text-[11px] theme-text-muted">Manage subscriber emails receiving automatic new arrival alerts (200 free emails/month).</p>
+            </div>
+            <button type="button" onclick="loadAdminSubscribers()" class="px-3 py-1.5 rounded-xl theme-surface border theme-border hover:border-crimson text-[11px] font-bold uppercase tracking-wider theme-text-primary hover:text-crimson transition-colors shrink-0">
+              Refresh List
+            </button>
+          </div>
+          <div id="adminSubscribersList" class="max-h-48 overflow-y-auto divide-y divide-white/10 rounded-xl theme-surface border theme-border px-3">
+            <p class="py-3 text-[11px] theme-text-muted text-center">Click "Refresh List" or open Admin to load subscribers.</p>
+          </div>
+        </div>
+
         <!-- Local Photo Vault & Supabase Storage Sync -->
         <div class="p-4 rounded-2xl theme-elevated border border-crimson/35 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2954,6 +2977,7 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
         renderAdminPageEditor();
         renderAdminTestimonials();
         renderAdminProducts();
+        loadAdminSubscribers();
         populateSupabaseConfigUI();
         return true;
       } else {
@@ -4649,6 +4673,88 @@ function persistState() {
       } catch (err) {
         console.error("Subscriber notification error:", err);
       }
+    }
+    async function loadAdminSubscribers() {
+      const listEl = document.getElementById("adminSubscribersList");
+      const badgeEl = document.getElementById("subscriberCountBadge");
+      const warnEl = document.getElementById("subscriberWarningBubble");
+      if (!listEl) return;
+
+      const client = getSupabaseClientInstance(true);
+      if (!client) return;
+
+      listEl.innerHTML = `<p class="py-3 text-[11px] theme-text-muted text-center">Loading subscribers...</p>`;
+
+      const { data: subs, error } = await client
+        .from("subscribers")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        listEl.innerHTML = `<p class="py-3 text-[11px] text-crimson text-center">Could not load subscribers.</p>`;
+        return;
+      }
+
+      const count = subs ? subs.length : 0;
+      const limit = 200;
+
+      if (badgeEl) {
+        badgeEl.textContent = `${count} / ${limit}`;
+        badgeEl.className = count >= 180
+          ? "px-2.5 py-0.5 rounded-full bg-crimson/20 text-crimson text-[10px] font-bold"
+          : count >= 150
+            ? "px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[10px] font-bold"
+            : "px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold";
+      }
+
+      if (warnEl) {
+        if (count >= 150) {
+          warnEl.classList.remove("hidden");
+          warnEl.textContent = count >= 190
+            ? "🚨 Storage Full Soon — Delete Old Subscribers!"
+            : "⚠️ Near 200 Email Limit — Clean Up List";
+        } else {
+          warnEl.classList.add("hidden");
+        }
+      }
+
+      if (!subs || subs.length === 0) {
+        listEl.innerHTML = `<p class="py-3 text-[11px] theme-text-muted text-center">No subscribers yet.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = subs.map(sub => {
+        const identifier = sub.id !== undefined ? `'${sub.id}'` : `'${sub.email}'`;
+        const colName = sub.id !== undefined ? "id" : "email";
+        return `
+          <div class="py-2 flex items-center justify-between gap-2">
+            <span class="text-xs theme-text-primary truncate">${sub.email || "Unknown"}</span>
+            <button type="button" onclick="deleteAdminSubscriber(${identifier}, '${colName}')" class="px-2.5 py-1 rounded-lg bg-crimson/15 hover:bg-crimson text-crimson hover:text-white text-[10px] font-bold uppercase tracking-wider transition-colors shrink-0">
+              Delete
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function deleteAdminSubscriber(value, column) {
+      if (!(await requireLocalAdminSession())) return;
+      const client = getSupabaseClientInstance(true);
+      if (!client) return;
+
+      const { error } = await client
+        .from("subscribers")
+        .delete()
+        .eq(column, value);
+
+      if (error) {
+        console.error("Delete subscriber error:", error);
+        showToast("Could not delete subscriber.");
+        return;
+      }
+
+      showToast("Subscriber removed.");
+      loadAdminSubscribers();
     }
 
     async function adminDeleteProduct(id) {
