@@ -1073,16 +1073,36 @@
 
         <!-- Client Stories Manager (with Buyer Photo Command & Upload) -->
         <div class="p-4 sm:p-5 rounded-2xl theme-elevated border border-crimson/35 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 class="text-sm font-extrabold uppercase tracking-wider text-crimson">Client Stories (<span id="adminTestimonialCount">0</span>)</h4>
-              <p class="text-[11px] theme-text-muted">Manage buyer stories, upload or command buyer photos, and display them on your Client Stories page.</p>
-            </div>
-            <button type="button" onclick="resetTestimonialsToDefault()" class="px-2.5 py-1 rounded-lg theme-surface border theme-border hover:border-crimson text-[11px] font-bold theme-text-secondary hover:text-crimson transition-colors">
-              Reset Stories
-            </button>
-          </div>
+          <button
+    type="button"
+    id="clientStoriesToggleBtn"
+    onclick="toggleClientStoriesSection()"
+    aria-expanded="false"
+    aria-controls="clientStoriesBody"
+    class="w-full flex items-center gap-2 text-left text-crimson hover:opacity-90 transition cursor-pointer"
+  >
+    <svg
+      id="clientStoriesChevron"
+      class="w-4 h-4 shrink-0 transition-transform duration-200"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+    <span class="text-sm font-extrabold uppercase tracking-wider">Client Stories (<span id="adminTestimonialCount">0</span>)</span>
+  </button>
 
+  <div id="clientStoriesBody" class="hidden space-y-3 pt-1">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="text-[11px] theme-text-muted">Manage buyer stories, upload or command buyer photos, and display them on your Client Stories page.</p>
+      <button type="button" onclick="resetTestimonialsToDefault()" class="px-2.5 py-1 rounded-lg theme-surface border theme-border hover:border-crimson/50 text-[11px] font-bold theme-text-secondary transition cursor-pointer">
+        Reset Stories
+      </button>
+    </div>
           <div class="flex gap-2">
             <input
               id="adminStoryCmdInput"
@@ -1116,6 +1136,7 @@
           </div>
 
           <div id="adminTestimonialsList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        
         </div>
 
         <!-- Individual Page Content Editor & Connect Inbox -->
@@ -3257,7 +3278,25 @@ function toggleCollectionsSection() {
   btn.setAttribute("aria-expanded", String(!isHidden));
   chevron.classList.toggle("rotate-90", !isHidden);
 }
+function toggleCollectionsSection() {
+  const body = document.getElementById("collectionsBody");
+  const chevron = document.getElementById("collectionsChevron");
+  const btn = document.getElementById("collectionsToggleBtn");
 
+  const isHidden = body.classList.toggle("hidden");
+  btn.setAttribute("aria-expanded", String(!isHidden));
+  chevron.classList.toggle("rotate-90", !isHidden);
+}
+
+function toggleClientStoriesSection() {
+  const body = document.getElementById("clientStoriesBody");
+  const chevron = document.getElementById("clientStoriesChevron");
+  const btn = document.getElementById("clientStoriesToggleBtn");
+
+  const isHidden = body.classList.toggle("hidden");
+  btn.setAttribute("aria-expanded", String(!isHidden));
+  chevron.classList.toggle("rotate-90", !isHidden);
+}
 function persistState() {
   try {
         localStorage.setItem("fpjCarDisplayProducts", JSON.stringify(ARTWORKS));
