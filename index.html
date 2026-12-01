@@ -199,7 +199,8 @@
 #storageCleanIndicator .storage-bubble {
   display: none;
   position: absolute;
-  bottom: calc(100% + 8px);
+  top: calc(100% + 8px);
+  bottom: auto;
   right: 0;
   white-space: nowrap;
   padding: 5px 10px;
@@ -211,18 +212,19 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-  z-index: 30;
+  z-index: 50;
   pointer-events: none;
 }
 
 #storageCleanIndicator .storage-bubble::after {
   content: "";
   position: absolute;
-  top: 100%;
+  bottom: 100%;
+  top: auto;
   right: 9px;
   border-width: 5px;
   border-style: solid;
-  border-color: #b89614 transparent transparent transparent;
+  border-color: transparent transparent #b89614 transparent;
 }
 
 #storageCleanIndicator.is-dirty .storage-bubble {
