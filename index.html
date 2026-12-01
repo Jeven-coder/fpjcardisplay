@@ -238,17 +238,11 @@ h1, h2, h3, .font-serif {
   line-height: 1.1 !important;
 }
 
-/* 2. Modernize Buttons & Interactive Pills (Keep Thumbnails Square-Rounded) */
-button:not(:has(img)), a[class*="rounded"]:not(:has(img)) {
+/* 2. Modernize Buttons & Interactive Pills */
+button, a[class*="rounded"] {
   border-radius: 9999px !important;
   font-weight: 600 !important;
   letter-spacing: 0.02em !important;
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-
-button:has(img) {
-  border-radius: 0.75rem !important;
-  overflow: hidden !important;
   transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
@@ -4671,12 +4665,31 @@ function persistState() {
       if (window.innerWidth >= 1024) closeMobileMenu();
     });
 
-    function handleNewsletter(event) {
-      event.preventDefault();
-      const input = document.getElementById("newsletterEmail");
-      showToast(`Subscribed ${input.value} to FPJ`);
-      input.value = "";
-    }
+    async function handleNewsletter(event) {
+  event.preventDefault();
+  const input = document.getElementById("newsletterEmail");
+  const email = input.value.trim();
+  if (!email) return;
+
+  const client = getSupabaseClientInstance(true);
+  if (!client) {
+    showToast("Database connection unavailable.");
+    return;
+  }
+
+  const { error } = await client
+    .from("subscribers")
+    .insert([{ email: email }]);
+
+  if (error) {
+    console.error("Subscriber error:", error);
+    showToast("Could not subscribe. Please try again.");
+    return;
+  }
+
+  showToast(`Subscribed ${email} to FPJ`);
+  input.value = "";
+}
 
     let toastTimer;
     function showToast(message) {
