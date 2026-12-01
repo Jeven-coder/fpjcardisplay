@@ -1264,21 +1264,27 @@
   </div>
 
   <details id="adminSoldCatalogDropdown" class="group rounded-2xl theme-elevated border theme-border">
-    <summary class="list-none cursor-pointer px-3 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-1.5 sm:gap-3 hover:bg-crimson/5 transition-colors select-none">
-      <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-crimson transition-transform duration-200 group-open:rotate-90" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-        </svg>
-        <h4 class="text-[10px] sm:text-sm font-extrabold uppercase tracking-wider text-crimson whitespace-nowrap">Sold Vehicles Catalog (<span id="adminSoldCount">0</span>)</h4>
-        <span class="px-1.5 sm:px-2 py-0.5 rounded bg-crimson/15 border border-crimson/35 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-crimson shrink-0 whitespace-nowrap">Archive</span>
-      </div>
-      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0 whitespace-nowrap">
-        <span id="adminSoldTotalValue" class="text-[10px] sm:text-xs font-bold theme-text-muted whitespace-nowrap">Total Sold Value: ₱0</span>
-        <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-crimson whitespace-nowrap">
-          <span class="group-open:hidden">Show ▼</span>
-          <span class="hidden group-open:inline">Hide ▲</span>
-        </span>
-      </div>
+    <summary class="list-none cursor-pointer px-3.5 py-3 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3 hover:bg-crimson/5 transition-colors select-none">
+   <div class="flex items-center justify-between gap-2 w-full sm:w-auto min-w-0">
+     <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+       <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-crimson transition-transform duration-200 group-open:rotate-90" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+       </svg>
+       <h4 class="text-[11px] sm:text-sm font-extrabold uppercase tracking-wider text-crimson truncate">Sold Vehicles Catalog (<span id="adminSoldCount">0</span>)</h4>
+       <span class="px-1.5 sm:px-2 py-0.5 rounded bg-crimson/15 border border-crimson/35 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-crimson shrink-0 whitespace-nowrap">Archive</span>
+     </div>
+     <span class="sm:hidden text-[11px] font-bold uppercase tracking-wider text-crimson shrink-0 whitespace-nowrap">
+       <span class="group-open:hidden">Show ▼</span>
+       <span class="hidden group-open:inline">Hide ▲</span>
+     </span>
+   </div>
+   <div class="flex items-center justify-between sm:justify-end gap-3 pl-5 sm:pl-0 shrink-0 whitespace-nowrap">
+     <span id="adminSoldTotalValue" class="text-[11px] sm:text-xs font-bold theme-text-muted whitespace-nowrap">Total Sold Value: ₱0</span>
+     <span class="hidden sm:inline text-xs font-bold uppercase tracking-wider text-crimson whitespace-nowrap">
+       <span class="group-open:hidden">Show ▼</span>
+       <span class="hidden group-open:inline">Hide ▲</span>
+     </span>
+   </div>
     </summary>
     <div class="p-4 pt-0 border-t theme-border/60">
   <div id="adminSoldList" class="mt-4 space-y-3 max-h-96 overflow-y-auto pr-1">
