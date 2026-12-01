@@ -238,11 +238,17 @@ h1, h2, h3, .font-serif {
   line-height: 1.1 !important;
 }
 
-/* 2. Modernize Buttons & Interactive Pills */
-button, a[class*="rounded"] {
+/* 2. Modernize Buttons & Interactive Pills (Keep Thumbnails Square-Rounded) */
+button:not(:has(img)), a[class*="rounded"]:not(:has(img)) {
   border-radius: 9999px !important;
   font-weight: 600 !important;
   letter-spacing: 0.02em !important;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+button:has(img) {
+  border-radius: 0.75rem !important;
+  overflow: hidden !important;
   transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
