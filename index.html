@@ -1058,16 +1058,23 @@
 </details>
 
         <!-- Client Stories Manager (with Buyer Photo Command & Upload) -->
-        <div class="p-4 sm:p-5 rounded-2xl theme-elevated border border-crimson/35 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 class="text-sm font-extrabold uppercase tracking-wider text-crimson">Client Stories (<span id="adminTestimonialCount">0</span>)</h4>
-              <p class="text-[11px] theme-text-muted">Manage buyer stories, upload or command buyer photos, and display them on your Client Stories page.</p>
-            </div>
-            <button type="button" onclick="resetTestimonialsToDefault()" class="px-2.5 py-1 rounded-lg theme-surface border theme-border hover:border-crimson text-[11px] font-bold theme-text-secondary hover:text-crimson transition-colors">
-              Reset Stories
-            </button>
-          </div>
+        <details class="group rounded-2xl theme-elevated border border-crimson/35">
+  <summary class="list-none cursor-pointer px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-2 hover:bg-crimson/5 transition-colors select-none">
+    <div class="flex items-center gap-2 min-w-0">
+      <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-crimson transition-transform duration-200 group-open:rotate-90" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+      <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-crimson truncate">Client Stories (<span id="adminStoriesCount">0</span>)</h4>
+    </div>
+  </summary>
+
+  <div class="p-4 pt-3 sm:p-5 sm:pt-4 border-t border-crimson/20 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="text-[11px] theme-text-muted">Manage buyer stories, upload or command buyer photos, and display them on your Client Stories page.</p>
+      <button type="button" onclick="resetTestimonialsToDefault()" class="px-2.5 py-1 rounded-lg theme-surface border theme-border text-[11px] font-bold hover:border-crimson transition-colors">
+        Reset Stories
+      </button>
+    </div>
 
           <div class="flex gap-2">
             <input
@@ -1105,34 +1112,52 @@
         </div>
 
         <!-- Individual Page Content Editor & Connect Inbox -->
-        <div class="p-4 sm:p-5 rounded-2xl theme-elevated border border-crimson/35 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 class="text-sm font-extrabold uppercase tracking-wider text-crimson">Page Content Editor</h4>
-              <p class="text-[11px] theme-text-muted">Edit the headings, descriptions, About highlights, FAQ items, and Connect details for each page.</p>
-            </div>
-            <button type="button" onclick="resetPagesToDefault()" class="px-2.5 py-1 rounded-lg theme-surface border theme-border hover:border-crimson text-[11px] font-bold theme-text-secondary hover:text-crimson transition-colors">
-              Reset Pages
-            </button>
-          </div>
+            <details class="group rounded-2xl theme-elevated border border-crimson/35">
+  <summary class="list-none cursor-pointer px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-2 hover:bg-crimson/5 transition-colors select-none">
+    <div class="flex items-center gap-2 min-w-0">
+      <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-crimson transition-transform duration-200 group-open:rotate-90" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+      <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-crimson truncate">Page Content Editor</h4>
+    </div>
+  </summary>
+
+  <div class="p-4 pt-3 sm:p-5 sm:pt-4 border-t border-crimson/20 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="text-[11px] theme-text-muted">Edit the headings, descriptions, About highlights, FAQ items, and Connect details for each page.</p>
+      <button type="button" onclick="resetPagesToDefault()" class="px-2.5 py-1 rounded-lg theme-surface border theme-border hover:border-crimson text-[11px] font-bold theme-text-secondary hover:text-crimson transition-colors">
+        Reset Pages
+      </button>
+    </div>
 
           <div id="adminPageTabs" class="flex flex-wrap gap-2"></div>
 
           <div id="adminPageEditorBody" class="space-y-2.5 pt-1"></div>
         </div>
+</details>
 
         <!-- Quick Add Product Form -->
-        <form onsubmit="adminAddProduct(event)" class="p-4 sm:p-5 rounded-2xl theme-elevated border theme-border space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-sm font-extrabold uppercase tracking-wider text-crimson">+ Add New Vehicle</h4>
-            <div class="flex items-center gap-2">
-              <label for="newProdSortPlacement" class="text-[11px] font-semibold theme-text-muted">Sort on Publish:</label>
-              <select id="newProdSortPlacement" aria-label="Sort placement when publishing new vehicle" class="w-full sm:w-auto max-w-full px-3 py-1.5 rounded-lg theme-surface border theme-border text-xs theme-text-primary focus:outline-none focus:border-crimson cursor-pointer">
-                <option value="category">Organize into Category</option>
-                <option value="top">Newest First (Top)</option>
-                <option value="bottom">Bottom of Catalog</option>
-              </select>
-            </div>
+        <details class="group rounded-2xl theme-elevated border border-crimson/35">
+  <summary class="list-none cursor-pointer px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-2 hover:bg-crimson/5 transition-colors select-none">
+    <div class="flex items-center gap-2 min-w-0">
+      <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-crimson transition-transform duration-200 group-open:rotate-90" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+      <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-crimson truncate">+ Add New Vehicle</h4>
+    </div>
+  </summary>
+
+  <form onsubmit="adminAddProduct(event)" class="p-4 pt-3 sm:p-5 sm:pt-4 border-t border-crimson/20 space-y-4">
+    <div class="flex flex-wrap items-center justify-end gap-2">
+      <div class="flex items-center gap-2">
+        <label for="newProdSortPlacement" class="text-[11px] font-semibold theme-text-muted">Sort on Publish:</label>
+        <select id="newProdSortPlacement" aria-label="Sort placement when publishing new vehicle" class="w-full sm:w-auto px-2.5 py-1 rounded-lg theme-surface border theme-border text-[11px] font-semibold">
+          <option value="category">Organize into Category</option>
+          <option value="top">Newest First (Top)</option>
+          <option value="bottom">Bottom of Catalog</option>
+        </select>
+      </div>
+    </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
@@ -1208,6 +1233,7 @@
             <input type="file" id="newPhotoFileInput" accept="image/*,video/*" multiple class="hidden" onchange="handlePhotoFilesSelected(event, 'new')" />
           </div>
         </form>
+        </details>
 
         <!-- Active Catalog List -->
         <div>
