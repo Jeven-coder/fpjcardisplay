@@ -1246,33 +1246,64 @@
               <div class="flex items-center gap-3">
           <span id="adminSoldTotalValue" class="text-xs font-bold theme-text-muted">Total Sold Value: ₱0</span>
 
-          <!-- Paste storageCleanIndicator right here between Total Sold Value and Show ▼ -->
-          <div id="storageCleanIndicator" class="storage-indicator is-clean" title="Storage status">
-            <span class="storage-bubble" id="storageCleanBubble">Clean Storage :(</span>
-            <svg class="car-icon car-icon--clean" viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M10 9.5 L11.2 12.3 L14 13.5 L11.2 14.7 L10 17.5 L8.8 14.7 L6 13.5 L8.8 12.3 Z" />
-              <path d="M18.5 3.5 L19.5 6 L22 7 L19.5 8 L18.5 10.5 L17.5 8 L15 7 L17.5 6 Z" />
-              <path d="M27.5 7 L28.6 9.6 L31.2 10.7 L28.6 11.8 L27.5 14.4 L26.4 11.8 L23.8 10.7 L26.4 9.6 Z" />
-              <path d="M12.5 15.5 H20.5 L24 19.5 H28.5 C29.8 19.5 30.8 20.5 30.8 21.8 V25.5 H27.8" />
-              <path d="M15.5 15.5 V19.5 H23.5" />
-              <path d="M11 25.5 H7.2 V21.5 C7.2 20.2 8.2 19.2 9.5 19.2" />
-              <path d="M17.5 25.5 H22.8" />
-              <circle cx="14.2" cy="25.5" r="3.3" />
-              <circle cx="25.3" cy="25.5" r="3.3" />
-            </svg>
-            <svg class="car-icon car-icon--dirty" viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12.5 15.5 H20.5 L24 19.5 H28.5 C29.8 19.5 30.8 20.5 30.8 21.8 V25.5 H27.8" />
-              <path d="M15.5 15.5 V19.5 H23.5" />
-              <path d="M11 25.5 H7.2 V21.5 C7.2 20.2 8.2 19.2 9.5 19.2" />
-              <path d="M17.5 25.5 H22.8" />
-              <circle cx="14.2" cy="25.5" r="3.3" />
-              <circle cx="25.3" cy="25.5" r="3.3" />
-              <circle cx="11" cy="22.5" r="1.4" fill="currentColor" stroke="none" />
-              <circle cx="20.5" cy="22.2" r="1.6" fill="currentColor" stroke="none" />
-              <circle cx="29" cy="23.2" r="1.3" fill="currentColor" stroke="none" />
-              <path d="M16 12.5 C16.8 11.2 18.2 11.2 19 12.5 C18.5 13.8 16.5 13.8 16 12.5 Z" fill="currentColor" stroke="none" />
-            </svg>
-        </div>
+          <!-- Sold Vehicles Catalog (Drop-Down Mode) -->
+<div class="pt-6 border-t theme-border">
+  <div class="flex justify-end mb-2.5">
+    <div id="storageCleanIndicator" class="storage-indicator is-clean" title="Storage status">
+      <span class="storage-bubble" id="storageCleanBubble">Clean Storage :(</span>
+      <svg class="car-icon car-icon--clean" viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 9.5 L11.2 12.3 L14 13.5 L11.2 14.7 L10 17.5 L8.8 14.7 L6 13.5 L8.8 12.3 Z" />
+        <path d="M18.5 3.5 L19.5 6 L22 7 L19.5 8 L18.5 10.5 L17.5 8 L15 7 L17.5 6 Z" />
+        <path d="M27.5 7 L28.6 9.6 L31.2 10.7 L28.6 11.8 L27.5 14.4 L26.4 11.8 L23.8 10.7 L26.4 9.6 Z" />
+        <path d="M12.5 15.5 H20.5 L24 19.5 H28.5 C29.8 19.5 30.8 20.5 30.8 21.8 V25.5 H27.8" />
+        <path d="M15.5 15.5 V19.5 H23.5" />
+        <path d="M11 25.5 H7.2 V21.5 C7.2 20.2 8.2 19.2 9.5 19.2" />
+        <path d="M17.5 25.5 H22.8" />
+        <circle cx="14.2" cy="25.5" r="3.3" />
+        <circle cx="25.3" cy="25.5" r="3.3" />
+      </svg>
+      <svg class="car-icon car-icon--dirty" viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.5 15.5 H20.5 L24 19.5 H28.5 C29.8 19.5 30.8 20.5 30.8 21.8 V25.5 H27.8" />
+        <path d="M15.5 15.5 V19.5 H23.5" />
+        <path d="M11 25.5 H7.2 V21.5 C7.2 20.2 8.2 19.2 9.5 19.2" />
+        <path d="M17.5 25.5 H22.8" />
+        <circle cx="14.2" cy="25.5" r="3.3" />
+        <circle cx="25.3" cy="25.5" r="3.3" />
+        <circle cx="11" cy="22.5" r="1.4" fill="currentColor" stroke="none" />
+        <circle cx="20.5" cy="22.2" r="1.6" fill="currentColor" stroke="none" />
+        <circle cx="29" cy="23.2" r="1.3" fill="currentColor" stroke="none" />
+        <path d="M16 12.5 C16.8 11.2 18.2 11.2 19 12.5 C18.5 13.8 16.5 13.8 16 12.5 Z" fill="currentColor" stroke="none" />
+      </svg>
+    </div>
+  </div>
+
+  <details id="adminSoldCatalogDropdown" class="group rounded-2xl theme-elevated border theme-border">
+    <summary class="list-none cursor-pointer p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-crimson/5 transition-colors select-none">
+      <div class="flex items-center gap-2.5">
+        <svg class="w-4 h-4 text-crimson transition-transform duration-200 group-open:rotate-90" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+        <h4 class="text-sm font-extrabold uppercase tracking-wider text-crimson">Sold Vehicles Catalog (<span id="adminSoldCount">0</span>)</h4>
+        <span class="px-2 py-0.5 rounded bg-crimson/15 border border-crimson/35 text-[10px] font-bold uppercase tracking-wider text-crimson">Stored Archive</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="adminSoldTotalValue" class="text-xs font-bold theme-text-muted">Total Sold Value: ₱0</span>
+         <span class="text-xs font-bold uppercase tracking-wider text-crimson">
+  <span class="group-open:hidden">Show ▼</span>
+  <span class="hidden group-open:inline">Hide ▲</span>
+</span>
+      </div>
+    </summary>
+
+   <div class="p-4 pt-0 border-t theme-border/60">
+  <div id="adminSoldList" class="mt-4 space-y-3 max-h-96 overflow-y-auto pr-1">
+    <div class="rounded-xl border theme-border p-4 text-center text-xs theme-text-muted">
+      No sold vehicles stored yet. Click "Mark Sold" on any vehicle above to archive it here.
+    </div>
+  </div>
+</div>
+  </details>
+</div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-crimson group-open:hidden">Show ▼</span>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-crimson hidden group-open:inline">Hide ▲</span>
               </div>
