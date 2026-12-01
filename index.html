@@ -300,7 +300,7 @@
 
   <div
     id="fpjFavoritesDropdown"
-    class="hidden absolute right-0 top-full mt-2 w-80 sm:w-96 rounded-2xl border border-white/15 bg-[#141416] shadow-2xl z-50 overflow-hidden"
+    class="hidden absolute right-0 top-full mt-2 w-[calc(100vw-1.5rem)] max-w-80 sm:max-w-none sm:w-96 rounded-2xl border border-white/15 bg-[#141416] shadow-2xl z-50 overflow-hidden"
   >
     <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
       <div class="text-sm font-bold text-white">Saved Favorites</div>
@@ -915,7 +915,7 @@
       <div class="flex flex-wrap items-start sm:items-center justify-between gap-3 pb-4 border-b theme-border">
         <div class="min-w-0 flex-1">
           <span class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-crimson">Store Owner Console</span>
-          <h3 class="font-sans text-lg sm:text-2xl font-extrabold theme-text-primary uppercase leading-tight">Catalog &amp; Bundle Management</h3>
+          <h3 class="font-sans text-lg sm:text-2xl font-extrabold theme-text-primary uppercase leading-tight">Catalog &amp; Management</h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button onclick="resetCatalogToDefault()" class="px-2.5 sm:px-3 py-1.5 rounded-lg theme-elevated border theme-border hover:border-crimson text-[10px] sm:text-[11px] font-bold uppercase tracking-wider theme-text-secondary hover:text-crimson transition-colors whitespace-nowrap">
@@ -1270,7 +1270,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
         </svg>
         <h4 class="text-sm font-extrabold uppercase tracking-wider text-crimson">Sold Vehicles Catalog (<span id="adminSoldCount">0</span>)</h4>
-        <span class="px-2 py-0.5 rounded bg-crimson/15 border border-crimson/35 text-[10px] font-bold uppercase tracking-wider text-crimson">Stored Archive</span>
+        <span class="px-2 py-0.5 rounded bg-crimson/15 border border-crimson/35 text-[10px] font-bold uppercase tracking-wider text-crimson">Archive</span>
       </div>
       <div class="flex items-center gap-3">
         <span id="adminSoldTotalValue" class="text-xs font-bold theme-text-muted">Total Sold Value: ₱0</span>
