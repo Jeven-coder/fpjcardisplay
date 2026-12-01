@@ -6,6 +6,8 @@
   <title>FPJ CAR DISPLAY | Curated Performance & Executive Vehicles</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>emailjs.init({ publicKey: "y0xbS0dRL95creJfE" });</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -4565,7 +4567,6 @@ function persistState() {
       };
 
       const savedProd = { ...newProdDraft, id: Date.now() };
-
       if (placement === "category") {
         let lastCatIndex = -1;
         for (let i = 0; i < ARTWORKS.length; i++) {
@@ -4599,13 +4600,59 @@ function persistState() {
       const placementEl = document.getElementById("newProdSortPlacement");
       if (placementEl) placementEl.value = placement;
       showToast(`Published "${title}"`);
+      notifySubscribersNewVehicle(savedProd);
       } catch (err) {
         console.error("Publish vehicle error:", err);
         showToast("Could not publish vehicle: " + (err && err.message ? err.message : "unknown error"));
       }
     }
 
+    async function notifySubscribersNewVehicle(vehicle) {
+      if (typeof emailjs === "undefined") return;
+      const client = getSupabaseClientInstance(true);
+      if (!client) return;
+
+      try {
+        const { data: subs, error } = await client
+          .from("subscribers")
+          .select("*");
+
+        if (error || !subs || subs.length === 0) return;
+
+        const rawPrice = Number(vehicle.basePrice || vehicle.price || 0);
+        const formattedPrice = rawPrice > 0
+          ? "₱" + rawPrice.toLocaleString("en-PH")
+          : "Contact for Pricing";
+
+        let sentCount = 0;
+        for (const sub of subs) {
+          if (!sub.email) continue;
+          const emailPrefix = sub.email.split("@")[0];
+          const rawName = (sub.name || emailPrefix || "Valued Client")
+            .replace(/[._-]+/g, " ")
+            .trim();
+          const subscriberName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+
+          await emailjs.send("service_z4lc89h", "template_mvytqcl", {
+            to_email: sub.email,
+            subscriber_name: subscriberName,
+            vehicle_name: vehicle.title || "New Showroom Vehicle",
+            vehicle_category: vehicle.category || "Curated Collection",
+            vehicle_price: formattedPrice
+          });
+          sentCount++;
+        }
+
+        if (sentCount > 0) {
+          showToast(`Sent new arrival alert to ${sentCount} subscriber${sentCount === 1 ? "" : "s"}!`);
+        }
+      } catch (err) {
+        console.error("Subscriber notification error:", err);
+      }
+    }
+
     async function adminDeleteProduct(id) {
+
       if (!(await requireLocalAdminSession())) return;
 
       const targetProd = ARTWORKS.find(p => p.id === id);
