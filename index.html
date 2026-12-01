@@ -230,6 +230,40 @@
 #storageCleanIndicator.is-dirty .storage-bubble {
   display: block;
 }
+/* === MODERN SHOWROOM UPGRADE OVERRIDES === */
+
+/* 1. Sleeker Typography & Luxury Spacing */
+h1, h2, h3, .font-serif {
+  letter-spacing: -0.025em !important;
+  line-height: 1.1 !important;
+}
+
+/* 2. Modernize Buttons & Interactive Pills */
+button, a[class*="rounded"] {
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -6px rgba(224, 62, 62, 0.45) !important;
+}
+
+/* 3. Frosted Glass & Refined Card Depth */
+.art-card {
+  border-radius: 1.25rem !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* 4. Hide Duplicated Secondary Nav Bar (if rendered twice) */
+header nav + nav,
+.glass-nav + .glass-nav {
+  display: none !important;
+}
+
 </style>
   <script>
     (function() {
