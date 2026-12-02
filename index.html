@@ -5848,8 +5848,7 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
 }
 </script>
   </div> <!-- Closes #page-wrapper -->
-
-      <script>
+    <script>
     const overlay = document.getElementById('welcome-overlay');
     const skipBtn = document.getElementById('skip-btn');
     const pageWrapper = document.getElementById('page-wrapper');
@@ -5862,29 +5861,35 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
       video.volume = 0;
     }
 
+    let hasCaptured = false;
     let hasTransitioned = false;
 
-    // Captures the exact final video frame (cropped by 8% to erase the watermark)
-    // and locks it onto your homepage hero car photo
-    function syncFinalFrameToHero() {
-      if (!video || !heroImg || video.videoWidth === 0) return;
+    // Captures the exact 4-second video frame at an optimized resolution (1280px, 78% quality)
+    // so there is zero lag and no watermark
+    function syncFrameAtFourSeconds() {
+      if (hasCaptured || !video || !heroImg || video.videoWidth === 0) return;
+      hasCaptured = true;
 
       try {
-        const canvas = document.createElement('canvas');
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const ctx = canvas.getContext('2d');
-
-                const cropRatio = 0.18;
+        const cropRatio = 0.18;
         const sx = video.videoWidth * (cropRatio / 2);
         const sy = video.videoHeight * (cropRatio * 0.25);
         const sWidth = video.videoWidth * (1 - cropRatio);
         const sHeight = video.videoHeight * (1 - cropRatio);
 
-        ctx.drawImage(video, sx, sy, sWidth, sHeight, 0, 0, canvas.width, canvas.height);
-        heroImg.src = canvas.toDataURL('image/jpeg', 0.95);
+        // Cap width at 1280px to keep memory usage low and prevent lag
+        const targetWidth = Math.min(1280, Math.round(sWidth));
+        const targetHeight = Math.round(targetWidth * (sHeight / sWidth));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+        const ctx = canvas.getContext('2d');
+
+        ctx.drawImage(video, sx, sy, sWidth, sHeight, 0, 0, targetWidth, targetHeight);
+        heroImg.src = canvas.toDataURL('image/jpeg', 0.78);
       } catch (e) {
-        console.warn('Frame capture skipped on local file protocol:', e);
+        console.warn('Frame capture skipped:', e);
       }
     }
 
@@ -5892,7 +5897,9 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
       if (hasTransitioned) return;
       hasTransitioned = true;
 
-      syncFinalFrameToHero();
+      // Ensure the 4-second frame is locked onto the hero image before fading
+      syncFrameAtFourSeconds();
+
       overlay.classList.add('fade-out');
       pageWrapper.classList.add('ui-revealed');
 
@@ -5902,21 +5909,25 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
     }
 
     if (video) {
+      // Lock the exact 4-second pose (the red Veloster hero frame) and start smooth fade
       video.addEventListener('timeupdate', () => {
-        if (video.duration && (video.duration - video.currentTime <= 0.8)) {
+        if (video.currentTime >= 4.0) {
           revealHomepage();
         }
       });
+
       video.addEventListener('ended', revealHomepage);
     }
 
-    setTimeout(revealHomepage, 4200);
+    // Fallback timer right at 4.0 seconds
+    setTimeout(revealHomepage, 4000);
 
+    // If user clicks "Enter Showroom" early, jump to the 4.0s pose first
     skipBtn.addEventListener('click', () => {
       if (video && video.duration) {
-        video.currentTime = Math.max(0, video.duration - 0.3);
+        video.currentTime = Math.min(4.0, video.duration - 0.1);
       }
-      setTimeout(revealHomepage, 80);
+      setTimeout(revealHomepage, 60);
     });
   </script>
 </body>
