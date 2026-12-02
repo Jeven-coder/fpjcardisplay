@@ -953,9 +953,8 @@ header nav + nav,
   </div>
 
   <!-- 5. SLIDE-OVER SHOPPING CART DRAWER -->
-  <div id="cartDrawerBackdrop" onclick="toggleCart(false)" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm transition-opacity duration-300"></div>
-  
-  <aside id="cartDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md theme-surface border-l theme-border shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+    <div id="cartDrawerBackdrop" style="display: none !important;" onclick="toggleCart(false)" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm transition-opacity"></div>
+    <aside id="cartDrawer" style="display: none !important;" class="fixed top-0 right-0 z-50 h-full w-full max-w-md theme-surface border-l theme-border shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
     <div class="px-6 py-5 border-b theme-border flex items-center justify-between">
       <div>
         <h3 class="font-sans text-lg theme-text-primary font-extrabold uppercase tracking-wide">Your Showroom Bag</h3>
