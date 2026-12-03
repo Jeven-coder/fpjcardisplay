@@ -4785,17 +4785,32 @@ function persistState() {
       }
     }
 
-    async function notifySubscribersNewVehicle(vehicle) {
-      if (typeof emailjs === "undefined") return;
+        async function notifySubscribersNewVehicle(vehicle) {
+      if (typeof emailjs === "undefined") {
+        showToast("Email alert skipped: EmailJS SDK not loaded.");
+        console.warn("EmailJS SDK not loaded.");
+        return;
+      }
       const client = getSupabaseClientInstance(true);
-      if (!client) return;
+      if (!client) {
+        showToast("Email alert skipped: Supabase not connected.");
+        return;
+      }
 
       try {
         const { data: subs, error } = await client
           .from("subscribers")
           .select("*");
 
-        if (error || !subs || subs.length === 0) return;
+        if (error) {
+          showToast("Email alert error: " + error.message);
+          console.error("Supabase subscribers error:", error);
+          return;
+        }
+        if (!subs || subs.length === 0) {
+          showToast("Email alert skipped: 0 subscribers found.");
+          return;
+        }
 
         const rawPrice = Number(vehicle.basePrice || vehicle.price || 0);
         const formattedPrice = rawPrice > 0
@@ -4826,8 +4841,10 @@ function persistState() {
         }
       } catch (err) {
         console.error("Subscriber notification error:", err);
+        showToast("EmailJS failed: " + (err && (err.text || err.message) ? (err.text || err.message) : "Check console"));
       }
     }
+    
     async function loadAdminSubscribers() {
       const listEl = document.getElementById("adminSubscribersList");
       const badgeEl = document.getElementById("subscriberCountBadge");
