@@ -6017,5 +6017,40 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
     car.style.transform = `translateX(${progress > 2 ? '0px' : '38px'})`;
   }, { passive: true });
 </script>
+<script>
+  function updateScrollCar() {
+    const track = document.getElementById('scroll-track');
+    const bar = document.getElementById('scroll-car-bar');
+    const car = document.getElementById('scroll-car-icon');
+    const adminModal = document.getElementById('adminModal');
+    if (!track || !bar || !car) return;
+
+    // Hide the scroll bar whenever #adminModal is open (does not have the 'hidden' class)
+    if (adminModal && !adminModal.classList.contains('hidden')) {
+      track.style.display = 'none';
+      return;
+    } else {
+      track.style.display = 'block';
+    }
+
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const progress = scrollHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100)) : 0;
+
+    bar.style.width = progress + '%';
+    car.style.transform = `translateX(${progress > 2 ? '0px' : '38px'})`;
+  }
+
+  window.addEventListener('scroll', updateScrollCar, { passive: true });
+
+  // Instantly watch #adminModal so the scroll bar hides/shows the exact moment the modal opens or closes
+  const adminModalEl = document.getElementById('adminModal');
+  if (adminModalEl) {
+    new MutationObserver(updateScrollCar).observe(adminModalEl, {
+      attributes: true,
+      attributeFilter: ['class', 'style']
+    });
+  }
+</script>
 </body>
 </html>
