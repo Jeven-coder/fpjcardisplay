@@ -919,7 +919,7 @@ header nav + nav,
             <button type="button" id="lbPrevPhotoBtn" onclick="stepLightboxPhoto(-1)" aria-label="Previous photo" class="hidden absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#121011]/80 hover:bg-crimson text-white flex items-center justify-center border border-white/15 transition-colors">‹</button>
             <button type="button" id="lbNextPhotoBtn" onclick="stepLightboxPhoto(1)" aria-label="Next photo" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#121011]/80 hover:bg-crimson text-white flex items-center justify-center border border-white/15 transition-colors">›</button>
           </div>
-          <div id="lbThumbStrip" class="hidden flex flex-wrap justify-center gap-2 mt-3 w-full"></div>
+          <div id="lbThumbStrip" class="hidden grid grid-cols-4 sm:grid-cols-8 gap-2 mt-3 w-full"></div>
           <p id="lbGlowHint" class="text-xs text-[#E3DCDE]/75 mt-4 text-center">
             Tip: Toggle <span class="text-crimson font-semibold">Crimson Darkroom Preview</span> above to inspect contrast.
           </p>
@@ -2723,7 +2723,7 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
         nextBtn.classList.remove("hidden");
         strip.classList.remove("hidden");
         strip.innerHTML = media.map((m, idx) => `
-          <button type="button" onclick="selectLightboxPhoto(${idx})" class="relative w-12 h-14 rounded-md overflow-hidden border-2 transition-all bg-[#121011] ${idx === currentLightboxPhotoIdx ? 'border-crimson scale-105' : 'border-white/15 opacity-60 hover:opacity-100'}">
+          <button type="button" onclick="selectLightboxPhoto(${idx})" class="relative aspect-square w-full rounded-lg overflow-hidden border-2 transition-all ${idx === currentLightboxPhotoIdx ? 'border-crimson opacity-100 scale-105' : 'border-transparent opacity-60 hover:opacity-100'}">
             ${m.type === "video"
               ? (toEmbedVideoUrl(m.url)
                   ? `<div class="w-full h-full flex items-center justify-center text-crimson font-bold text-xs">▶</div>`
