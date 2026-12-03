@@ -1144,7 +1144,6 @@ header nav + nav,
     </div>
   </div>
 
-  <!-- STORE OWNER ADMIN PORTAL MODAL (PIN: 10102329) -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-xl">
     <div class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto overflow-x-hidden rounded-2xl theme-surface border theme-border shadow-2xl p-4 sm:p-8">
       <div class="flex flex-wrap items-start sm:items-center justify-between gap-3 pb-4 border-b theme-border">
@@ -1174,8 +1173,7 @@ header nav + nav,
           <button type="button" id="authModeCloudBtn" onclick="setAdminAuthMode('cloud')" class="flex-1 py-1.5 rounded-lg bg-crimson text-white text-[11px] font-bold uppercase tracking-wider transition-colors">
             Supabase Auth
           </button>
-          <button type="button" id="authModePinBtn" onclick="setAdminAuthMode('pin')" class="flex-1 py-1.5 rounded-lg theme-text-muted text-[11px] font-bold uppercase tracking-wider transition-colors">
-            Local PIN
+          <button type="button" id="authModePinBtn" onclick="setAdminAuthMode('pin')" class="hidden flex-1 py-1.5 rounded-lg theme-text-muted text-[11px] font-bold uppercase tracking-wider transition-colors">
           </button>
         </div>
         <div class="space-y-3">
@@ -3109,7 +3107,6 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
       document.getElementById("checkoutConfirmationView").classList.remove("hidden");
     }
 
-    // Store Owner Admin Console (PIN: 10102329)
     let supabaseAdminUser = null;
     let adminAuthMode = "cloud";
 
@@ -3287,46 +3284,6 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
         }
         return;
       }
-
-      if (Date.now() < adminLockUntil) {
-        const secs = Math.ceil((adminLockUntil - Date.now()) / 1000);
-        if (errEl) {
-          errEl.textContent = `Too many attempts. Try again in ${secs}s.`;
-          errEl.classList.remove("hidden");
-        }
-        return;
-      }
-      if (!password) {
-        if (errEl) {
-          errEl.textContent = "Please enter your Admin PIN.";
-          errEl.classList.remove("hidden");
-        }
-        return;
-      }
-
-      if (btn) btn.disabled = true;
-      const hash = await sha256Hex(password);
-      if (btn) btn.disabled = false;
-
-      if (hash !== ADMIN_PIN_HASH) {
-        adminFailedAttempts += 1;
-        if (adminFailedAttempts >= 5) {
-          adminLockUntil = Date.now() + 30000;
-          adminFailedAttempts = 0;
-        }
-        if (errEl) {
-          errEl.textContent = "Incorrect Admin PIN.";
-          errEl.classList.remove("hidden");
-        }
-        showToast("Incorrect Admin PIN");
-        return;
-      }
-
-      adminFailedAttempts = 0;
-      try { sessionStorage.setItem("fpjAdminUnlocked", "1"); } catch (e) {}
-      document.getElementById("adminAuthPassword").value = "";
-      await syncAdminAuthUI();
-      showToast("Store Admin unlocked");
     }
 
     async function signOutAdmin() {
