@@ -3760,6 +3760,7 @@ function persistState() {
             bestseller: Boolean(row.bestseller),
             sold: Boolean(row.sold),
             listedAt: row.listed_at || "",
+            adminNote: row.admin_note || "",
             imageUrl: row.image_url || "",
             images: Array.isArray(row.images) ? row.images : [],
             media: Array.isArray(row.media) ? row.media : [],
@@ -3811,26 +3812,27 @@ function persistState() {
       if (!client) return false;
       try {
         const vehicleRows = ARTWORKS.map((p, idx) => ({
-          id: Number(p.id),
-          title: p.title || "",
-          category: p.category || "Sedans & Coupes",
-          base_price: Number(p.basePrice || 0),
-          year: String(p.year || ""),
-          transmission: p.transmission || "",
-          mileage: String(p.mileage || ""),
-          fuel_type: p.fuel_type || "",
-          brand: p.brand || "",
-          edition: p.edition || "New Release",
-          bestseller: Boolean(p.bestseller),
-          sold: Boolean(p.sold),
-          listed_at: p.listedAt || "",
-          image_url: p.imageUrl || "",
-          images: Array.isArray(p.images) ? p.images : [],
-          media: Array.isArray(p.media) ? p.media : [],
-          description: p.description || "",
-          sort_order: idx,
-          updated_at: new Date().toISOString()
-        }));
+              id: Number(p.id),
+    title: p.title || "",
+    category: p.category || "Sedans & Coupes",
+    base_price: Number(p.basePrice || 0),
+    year: String(p.year || ""),
+    transmission: p.transmission || "",
+    mileage: String(p.mileage || ""),
+    fuel_type: p.fuel_type || "",
+    brand: p.brand || "",
+    edition: p.edition || "New Release",
+    bestseller: Boolean(p.bestseller),
+    sold: Boolean(p.sold),
+    listed_at: p.listedAt || "",
+    image_url: p.imageUrl || "",
+    images: Array.isArray(p.images) ? p.images : [],
+    media: Array.isArray(p.media) ? p.media : [],
+    description: p.description || "",
+    admin_note: p.adminNote || "",
+    sort_order: idx,
+    updated_at: new Date().toISOString()
+  }));
 
         if (vehicleRows.length > 0) {
           const { error: vErr } = await client.from("vehicles").upsert(vehicleRows, { onConflict: "id" });
@@ -4844,7 +4846,7 @@ function persistState() {
         showToast("EmailJS failed: " + (err && (err.text || err.message) ? (err.text || err.message) : "Check console"));
       }
     }
-    
+
     async function loadAdminSubscribers() {
       const listEl = document.getElementById("adminSubscribersList");
       const badgeEl = document.getElementById("subscriberCountBadge");
