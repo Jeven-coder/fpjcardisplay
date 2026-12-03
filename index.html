@@ -4493,6 +4493,8 @@ function persistState() {
       const priceVal = parseFloat(document.getElementById(`edit-price-${id}`).value);
       const listedInput = document.getElementById(`edit-listed-${id}`);
       const listedVal = listedInput ? listedInput.value.trim() : "";
+      const noteInput = document.getElementById(`edit-note-${id}`);
+      const noteVal = noteInput ? noteInput.value.trim() : "";
       const descRaw = document.getElementById(`edit-desc-${id}`).value.replace(/\r\n/g, "\n");
       const descVal = descRaw.trim().length > 0 ? descRaw : "";
       const bestsellerVal = document.getElementById(`edit-best-${id}`).checked;
@@ -4510,6 +4512,7 @@ function persistState() {
         basePrice: (!Number.isNaN(priceVal) && priceVal >= 0) ? priceVal : prod.basePrice,
         etsyUrl: null,
         listedAt: listedVal || prod.listedAt,
+        adminNote: noteVal,
         description: descVal || prod.description,
         bestseller: bestsellerVal,
         edition: bestsellerVal ? "Bestseller" : "Showroom Unit",
@@ -4596,10 +4599,16 @@ function persistState() {
                   </select>
                   <input id="edit-price-${p.id}" type="number" min="0" step="0.01" value="${p.basePrice}" class="px-3 py-2 rounded-lg theme-elevated border theme-border theme-text-primary text-xs" />
                 </div>
-                <div>
-                  <label for="edit-listed-${p.id}" class="block text-[10px] font-bold uppercase tracking-wider theme-text-muted mb-1">Listed Date</label>
-                  <input id="edit-listed-${p.id}" type="date" value="${(p.listedAt || new Date().toISOString().slice(0, 10)).replace(/"/g, "&quot;")}" aria-label="Listed Date" title="Listed Date" class="w-full px-3 py-2 rounded-lg theme-elevated border theme-border theme-text-primary text-xs" />
-                </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="edit-listed-${p.id}" class="block text-[10px] font-bold uppercase tracking-wider theme-text-muted mb-1">Listed Date</label>
+              <input id="edit-listed-${p.id}" type="date" value="${(p.listedAt || new Date().toISOString().slice(0, 10)).replace(/"/g, "&quot;")}" class="w-full px-3 py-2 rounded-lg theme-elevated border theme-border theme-text-primary text-xs" />
+            </div>
+            <div>
+              <label for="edit-note-${p.id}" class="block text-[10px] font-bold uppercase tracking-wider text-crimson mb-1">Note</label>
+              <input id="edit-note-${p.id}" type="text" value="${(p.adminNote || "").replace(/"/g, "&quot;")}" placeholder="Private note (owner, lowest price, papers)..." class="w-full px-3 py-2 rounded-lg theme-elevated border border-crimson/40 theme-text-primary text-xs" />
+            </div>
+          </div>
                 <div class="p-3 rounded-xl theme-elevated border border-dashed theme-border space-y-2" ondragover="event.preventDefault()" ondrop="handlePhotoDrop(event, ${p.id})">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[11px] font-bold uppercase tracking-wider theme-text-primary">Vehicle Photos &amp; Videos (<span id="editPhotoCount-${p.id}">0</span>/9)</span>
