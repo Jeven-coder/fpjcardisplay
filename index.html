@@ -1171,9 +1171,9 @@ header nav + nav,
         </div>
         <div class="flex rounded-xl theme-elevated border theme-border p-1 gap-1">
           <button type="button" id="authModeCloudBtn" onclick="setAdminAuthMode('cloud')" class="flex-1 py-1.5 rounded-lg bg-crimson text-white text-[11px] font-bold uppercase tracking-wider transition-colors">
-            Supabase Auth
+            Admin
           </button>
-          <button type="button" id="authModePinBtn" onclick="setAdminAuthMode('pin')" class="hidden flex-1 py-1.5 rounded-lg theme-text-muted text-[11px] font-bold uppercase tracking-wider transition-colors">
+          <button type="button" id="authModePinBtn" onclick="setAdminAuthMode('pin')" class="flex-1 py-1.5 rounded-lg theme-text-muted text-[11px] font-bold uppercase tracking-wider transition-colors">PIN</button>
           </button>
         </div>
         <div class="space-y-3">
@@ -3283,7 +3283,48 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
           if (btn) btn.disabled = false;
         }
         return;
+        }
+
+  // Verify PIN securely via Supabase RPC
+  const client = getSupabaseClientInstance(false);
+  if (!client) {
+    if (errEl) {
+      errEl.textContent = "Supabase Anon Key not configured yet.";
+      errEl.classList.remove("hidden");
+    }
+    return;
+  }
+
+  if (!password) {
+    if (errEl) {
+      errEl.textContent = "Enter your Admin PIN.";
+      errEl.classList.remove("hidden");
+    }
+    return;
+  }
+
+  if (btn) btn.disabled = true;
+  try {
+    const { data: isValid, error: pinErr } = await client.rpc("verify_admin_pin", {
+      input_pin: password
+    });
+
+    if (pinErr || !isValid) {
+      if (errEl) {
+        errEl.textContent = "Invalid Admin PIN.";
+        errEl.classList.remove("hidden");
       }
+      return;
+    }
+
+    // PIN matched on Supabase -> unlock Store Admin console
+    try { sessionStorage.setItem("fpjAdminUnlocked", "1"); } catch (e) {}
+    document.getElementById("adminAuthPassword").value = "";
+    await syncAdminAuthUI();
+    showToast("Store Admin unlocked");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
     }
 
     async function signOutAdmin() {
