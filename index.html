@@ -46,6 +46,39 @@
     }
   </script>
   <style>
+    
+    /* Sports-car scroll progress bar with car at the front */
+#scroll-track {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  z-index: 9999;
+  pointer-events: none;
+}
+
+#scroll-car-bar {
+  position: relative;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #6E232B 0%, #E03E3E 70%, #FFFFFF 100%);
+  box-shadow: 0 0 12px rgba(224, 62, 62, 0.85);
+  transition: width 0.08s ease-out;
+}
+
+/* Sports car positioned at the front tip of the bar */
+#scroll-car-icon {
+  position: absolute;
+  right: -4px;
+  bottom: 2px;
+  width: 44px;
+  height: auto;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.7)) drop-shadow(-6px 0 8px rgba(224, 62, 62, 0.9));
+  transform: translateX(0);
+}
+
     :root {
       --bg-primary: #F9F6F6;
       --bg-surface: #FFFFFF;
@@ -64,27 +97,6 @@
       --card-shadow: 0 12px 32px -12px rgba(18, 16, 17, 0.08), 0 4px 12px -4px rgba(110, 35, 43, 0.05);
       --card-shadow-hover: 0 22px 44px -14px rgba(110, 35, 43, 0.18), 0 0 26px -6px rgba(224, 62, 62, 0.22);
     }
-
-    /* Smooth full-page fade-in */
-html {
-  background-color: #0d0d0d; /* Dark background to match your showroom theme */
-}
-
-body {
-  opacity: 0;
-  transition: opacity 0.8s ease-in-out;
-}
-
-body.loaded {
-  opacity: 1;
-}
-
-/* Fallback if JavaScript is disabled */
-@media (scripting: none) {
-  body {
-    opacity: 1;
-  }
-}
 
     html.dark {
       --bg-primary: #121011;
@@ -410,6 +422,23 @@ header nav + nav,
 </style>
 </head>
 <body class="antialiased selection:bg-crimson/30 selection:text-crimson">
+
+<div id="scroll-track">
+  <div id="scroll-car-bar">
+    <!-- Sleek Sports Car Silhouette facing right -->
+    <svg id="scroll-car-icon" viewBox="0 0 64 22" fill="none" xmlns="http://w3.org">
+      <!-- Car Body -->
+      <path d="M2 15.5C2 14.2 3.2 12.8 5.5 12.2L15.5 9.8C19.5 6.2 25.5 4.5 32.5 4.5C39.5 4.5 45.2 6.8 49.5 10.2L58.5 11.8C61.2 12.3 62.5 13.8 62.5 15.5C62.5 16.8 61.5 17.5 60 17.5H54.5C54.5 14.5 52 12 49 12C46 12 43.5 14.5 43.5 17.5H20.5C20.5 14.5 18 12 15 12C12 12 9.5 14.5 9.5 17.5H4C2.8 17.5 2 16.8 2 15.5Z" fill="#FFFFFF"/>
+      <!-- Window Cabin -->
+      <path d="M19 10L25.5 6.2C29.5 5.8 34.5 5.8 38.5 6.4L45.5 10.2L19 10Z" fill="#121011"/>
+      <!-- Wheels -->
+      <circle cx="15" cy="17.5" r="3.8" fill="#121011" stroke="#E03E3E" stroke-width="1.5"/>
+      <circle cx="49" cy="17.5" r="3.8" fill="#121011" stroke="#E03E3E" stroke-width="1.5"/>
+      <!-- Headlight beam -->
+      <ellipse cx="61.5" cy="14" rx="2.5" ry="1.2" fill="#FFFFFF"/>
+    </svg>
+  </div>
+</div>
 
 <div id="page-loader">
   <div class="loader-container">
@@ -6003,10 +6032,18 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
       setTimeout(revealHomepage, 60);
     });
   </script>
-  <script>
-  window.addEventListener('DOMContentLoaded', () => {
-    document.body.classList.add('loaded');
-  });
+<script>
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const progress = scrollHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100)) : 0;
+    
+    const bar = document.getElementById('scroll-car-bar');
+    const car = document.getElementById('scroll-car-icon');
+    
+    bar.style.width = progress + '%';
+    car.style.transform = `translateX(${progress > 2 ? '0px' : '38px'})`;
+  }, { passive: true });
 </script>
 </body>
 </html>
