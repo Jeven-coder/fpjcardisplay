@@ -65,6 +65,27 @@
       --card-shadow-hover: 0 22px 44px -14px rgba(110, 35, 43, 0.18), 0 0 26px -6px rgba(224, 62, 62, 0.22);
     }
 
+    /* Smooth full-page fade-in */
+html {
+  background-color: #0d0d0d; /* Dark background to match your showroom theme */
+}
+
+body {
+  opacity: 0;
+  transition: opacity 0.8s ease-in-out;
+}
+
+body.loaded {
+  opacity: 1;
+}
+
+/* Fallback if JavaScript is disabled */
+@media (scripting: none) {
+  body {
+    opacity: 1;
+  }
+}
+
     html.dark {
       --bg-primary: #121011;
       --bg-surface: #221D1F;
@@ -389,6 +410,37 @@ header nav + nav,
 </style>
 </head>
 <body class="antialiased selection:bg-crimson/30 selection:text-crimson">
+
+<div id="page-loader">
+  <div class="loader-container">
+    <svg class="circular-loader" viewBox="0 0 100 100">
+      <defs>
+        <!-- Creates the fading trail effect seen in your example -->
+        <linearGradient id="trail-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#facc15" stop-opacity="0" />
+          <stop offset="100%" stop-color="#facc15" stop-opacity="1" />
+        </linearGradient>
+      </defs>
+
+      <!-- Circular fading trail -->
+      <circle 
+        cx="50" cy="50" r="38" 
+        fill="none" 
+        stroke="url(#trail-gradient)" 
+        stroke-width="4" 
+        stroke-linecap="round"
+        stroke-dasharray="180 240" 
+      />
+
+      <!-- Top-down car icon positioned at the head of the trail -->
+      <g transform="translate(88, 50)">
+        <rect x="-6" y="-10" width="12" height="20" rx="3" fill="#facc15" />
+        <rect x="-4" y="-5" width="8" height="4" rx="1" fill="#ffffff" />
+        <rect x="-4" y="3" width="8" height="3" rx="1" fill="#ffffff" />
+      </g>
+    </svg>
+  </div>
+</div>
 
     <!-- PHOTOREALISTIC SHOWROOM REVEAL -->
   <div id="welcome-overlay">
@@ -5951,5 +6003,10 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
       setTimeout(revealHomepage, 60);
     });
   </script>
+  <script>
+  window.addEventListener('DOMContentLoaded', () => {
+    document.body.classList.add('loaded');
+  });
+</script>
 </body>
 </html>
