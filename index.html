@@ -5975,15 +5975,22 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
   }, { passive: true });
 </script>
 <script>
-  function updateScrollCar() {
+    function updateScrollCar() {
     const track = document.getElementById('scroll-track');
     const bar = document.getElementById('scroll-car-bar');
     const car = document.getElementById('scroll-car-icon');
-    const adminModal = document.getElementById('adminModal');
     if (!track || !bar || !car) return;
 
-    // Hide the scroll bar whenever #adminModal is open (does not have the 'hidden' class)
-    if (adminModal && !adminModal.classList.contains('hidden')) {
+    // Check if ANY modal, card preview, loan calculator, or drawer is open
+    const modals = document.querySelectorAll('[id*="Modal"], [id*="modal"], [id*="Drawer"], [id*="drawer"], [role="dialog"]');
+    let anyOpen = false;
+    modals.forEach(el => {
+      if (!el.classList.contains('hidden') && window.getComputedStyle(el).display !== 'none') {
+        anyOpen = true;
+      }
+    });
+
+    if (anyOpen) {
       track.style.display = 'none';
       return;
     } else {
@@ -6000,14 +6007,12 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
 
   window.addEventListener('scroll', updateScrollCar, { passive: true });
 
-  // Instantly watch #adminModal so the scroll bar hides/shows the exact moment the modal opens or closes
-  const adminModalEl = document.getElementById('adminModal');
-  if (adminModalEl) {
-    new MutationObserver(updateScrollCar).observe(adminModalEl, {
-      attributes: true,
-      attributeFilter: ['class', 'style']
-    });
-  }
+  // Instantly watch the page for any modal or overlay opening/closing
+  new MutationObserver(updateScrollCar).observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class', 'style']
+  });
 </script>
 </body>
 </html>
