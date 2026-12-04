@@ -486,6 +486,43 @@ html:not(.dark) .fpj-glass-card button:not(.bg-crimson) span {
 html:not(.dark) .fpj-glass-card button:not(.bg-crimson):hover {
   background-color: rgba(17, 24, 39, 0.12) !important;
 }
+/* Showroom Lobby Background - Client Stories Only (Dark Mode Default) */
+.fpj-lobby-bg {
+  background-image:
+    linear-gradient(to bottom, rgba(10, 10, 12, 0.78), rgba(10, 10, 12, 0.90)),
+    url('./showroom-lobby.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* Showroom Lobby Background - Client Stories Only (Light Mode) */
+html:not(.dark) .fpj-lobby-bg {
+  background-image:
+    linear-gradient(to bottom, rgba(244, 244, 246, 0.78), rgba(235, 236, 240, 0.88)),
+    url('./showroom-lobby.jpg');
+}
+
+/* Frosted Glass Cards for Client Stories (#testimonialsGrid) */
+#testimonialsGrid > * {
+  background: rgba(24, 24, 27, 0.58) !important;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.42);
+}
+
+html:not(.dark) #testimonialsGrid > * {
+  background: rgba(255, 255, 255, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.10);
+}
+
+html:not(.dark) #testimonialsGrid > * p,
+html:not(.dark) #testimonialsGrid > * h3,
+html:not(.dark) #testimonialsGrid > * h4 {
+  color: #111827 !important;
+}
 </style>
 </head>
 
@@ -772,7 +809,7 @@ html:not(.dark) .fpj-glass-card button:not(.bg-crimson):hover {
   </section>
 
   <!-- CLIENT STORIES PAGE -->
-  <section id="stories" data-page="stories" class="page-section hidden pt-36 pb-20 border-t theme-border min-h-[75vh]">
+  <section id="stories" data-page="stories" class="fpj-lobby-bg page-section hidden pt-36 pb-20 border-t theme-border min-h-[75vh]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
         <div>
