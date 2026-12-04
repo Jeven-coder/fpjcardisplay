@@ -2448,8 +2448,8 @@ const countdownText = `${String(hrs).padStart(2, "0")}h ${String(mins).padStart(
           <div class="flex items-center gap-3 p-3 hover:bg-white/5 transition">
             ${
               imgSrc
-                ? `<img src="${imgSrc}" alt="${title}" class="w-14 h-14 rounded-lg object-cover shrink-0 bg-white/10" />`
-                : `<div class="w-14 h-14 rounded-lg shrink-0 bg-white/10"></div>`
+                            ? `<img src="${imgSrc}" alt="${title}" class="w-20 h-14 sm:w-24 sm:h-16 rounded-lg object-contain shrink-0 bg-white/10 p-1" />`
+            : `<div class="w-20 h-14 sm:w-24 sm:h-16 rounded-lg shrink-0 bg-white/10"></div>`
             }
             <div class="min-w-0 flex-1">
               <div class="min-w-0 flex-1">
