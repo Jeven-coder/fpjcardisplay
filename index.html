@@ -420,146 +420,6 @@ header nav + nav,
     transition-delay: 1.05s;
   }
 
-  /* =========================================
-   RESPONSIVE DUAL-LAYOUT NAVIGATION
-   ========================================= */
-:root {
-  --nav-bg: #1c1d21;
-  --nav-border: rgba(255, 255, 255, 0.08);
-  --nav-text: #a1a1aa;
-  --nav-accent: #d4f833;
-  --nav-accent-text: #111214;
-}
-
-.app-nav {
-  position: fixed;
-  z-index: 900;
-  background: var(--nav-bg);
-  border: 1px solid var(--nav-border);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  transition: all 0.25s ease;
-}
-
-.nav-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  background: transparent;
-  border: none;
-  color: var(--nav-text);
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
-}
-
-.nav-item svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.nav-item:hover {
-  color: #ffffff;
-}
-
-.nav-item.active {
-  background: var(--nav-accent);
-  color: var(--nav-accent-text);
-  font-weight: 600;
-}
-
-.nav-badge {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #111214;
-  font-size: 11px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* MOBILE VIEW (< 768px) — Bottom Floating Pill Bar */
-@media (max-width: 767px) {
-  body {
-    padding-bottom: 92px;
-  }
-
-  .desktop-only {
-    display: none !important;
-  }
-
-  .app-nav {
-    left: 12px;
-    right: 12px;
-    bottom: 14px;
-    height: 68px;
-    border-radius: 26px;
-    padding: 6px 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-  }
-
-  .nav-item {
-    flex: 1;
-    height: 54px;
-    flex-direction: column;
-    gap: 4px;
-    border-radius: 20px;
-    font-size: 11px;
-  }
-
-  .nav-badge {
-    top: 4px;
-    right: 14px;
-  }
-}
-
-/* DESKTOP VIEW (>= 768px) — Vertical Left Icon Sidebar */
-@media (min-width: 768px) {
-  body {
-    padding-left: 88px;
-  }
-
-  .mobile-only {
-    display: none !important;
-  }
-
-  .app-nav {
-    top: 100px;
-    left: 16px;
-    width: 60px;
-    padding: 10px 0;
-    border-radius: 32px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .nav-label {
-    display: none;
-  }
-
-  .nav-item {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-  }
-
-  .nav-item:not(.active) {
-    background: rgba(255, 255, 255, 0.04);
-  }
-}
 </style>
 </head>
 
@@ -655,6 +515,15 @@ header nav + nav,
           </span>
         </div>
       </a>
+              <!-- Desktop Top Navigation -->
+        <nav class="hidden lg:flex items-center gap-7" aria-label="Primary Navigation">
+          <a href="#/home" data-nav-page="home" onclick="navigateToPage('home'); return false;" class="nav-page-link text-xs font-bold uppercase tracking-wider theme-text-secondary hover:text-crimson transition-colors">Home</a>
+          <a href="#/shop" data-nav-page="shop" onclick="navigateToPage('shop'); return false;" class="nav-page-link text-xs font-bold uppercase tracking-wider theme-text-secondary hover:text-crimson transition-colors">Shop All</a>
+          <a href="#/stories" data-nav-page="stories" onclick="navigateToPage('stories'); return false;" class="nav-page-link text-xs font-bold uppercase tracking-wider theme-text-secondary hover:text-crimson transition-colors">Client Stories</a>
+          <a href="#/about" data-nav-page="about" onclick="navigateToPage('about'); return false;" class="nav-page-link text-xs font-bold uppercase tracking-wider theme-text-secondary hover:text-crimson transition-colors">About</a>
+          <a href="#/faq" data-nav-page="faq" onclick="navigateToPage('faq'); return false;" class="nav-page-link text-xs font-bold uppercase tracking-wider theme-text-secondary hover:text-crimson transition-colors">FAQ</a>
+          <a href="#/contact" data-nav-page="contact" onclick="navigateToPage('contact'); return false;" class="nav-page-link text-xs font-bold uppercase tracking-wider theme-text-secondary hover:text-crimson transition-colors">Connect</a>
+        </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
   <div class="relative inline-flex items-center" data-fpj-fav-dropdown-wrap>
