@@ -2409,47 +2409,25 @@ document.addEventListener("keydown", (event) => {
   }
 });
 document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
-       function renderGallery(items) {
+        function renderGallery(items) {
       const grid = document.getElementById("galleryGrid");
       const viewport = document.getElementById("galleryPanViewport");
       const panControls = document.getElementById("galleryPanControls");
       const emptyState = document.getElementById("emptyGalleryState");
-      const sourceList = Array.isArray(items)
-  ? items
-  : (typeof ARTWORKS !== "undefined" ? ARTWORKS : []);
-items = FPJ_SHOW_ONLY_FAVORITES
-  ? sourceList.filter((item) => isFpjFavorite(item.id))
-  : sourceList;
-            const isPanMode = true;
-
-      if (viewport) {
-        viewport.className = isPanMode
-          ? "relative overflow-x-auto snap-x snap-mandatory scroll-smooth cursor-grab active:cursor-grabbing select-none pb-4"
-          : "relative";
-      }
-      if (panControls) {
-        panControls.classList.toggle("hidden", !isPanMode || items.length === 0);
-      }
-
       const swipeHint = document.getElementById("shopAllSwipeHint");
-      if (swipeHint) {
-        const shouldShowHint = isPanMode && items.length > 1;
-        swipeHint.classList.toggle("hidden", !shouldShowHint);
-        swipeHint.classList.toggle("flex", shouldShowHint);
 
-        if (viewport && !viewport.dataset.swipeHintBound) {
-          viewport.dataset.swipeHintBound = "true";
-          viewport.addEventListener("scroll", () => {
-            if (viewport.scrollLeft > 25) {
-              swipeHint.classList.add("opacity-0", "pointer-events-none", "transition-opacity", "duration-500");
-            }
-          }, { passive: true });
-        }
-      }
+      const sourceList = Array.isArray(items)
+        ? items
+        : (typeof ARTWORKS !== "undefined" ? ARTWORKS : []);
+      items = (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES)
+        ? sourceList.filter((item) => isFpjFavorite(item.id))
+        : sourceList;
 
-      grid.className = isPanMode
-        ? "flex items-stretch gap-6 w-max"
-        : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6";
+      if (viewport) viewport.className = "relative";
+      if (panControls) panControls.classList.add("hidden");
+      if (swipeHint) swipeHint.classList.add("hidden");
+
+      grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5";
 
       if (items.length === 0) {
         grid.innerHTML = "";
@@ -2464,98 +2442,61 @@ items = FPJ_SHOW_ONLY_FAVORITES
         const slides = group.items;
         const idx = (slideIndices[group.groupKey] || 0) % slides.length;
         const art = slides[idx];
-        const hasGroupSlides = slides.length > 1;
-        const artImages = getProductImages(art);
-        const photoIdx = (photoSlideIndices[art.id] || 0) % artImages.length;
-        const hasPhotoSlides = !hasGroupSlides && artImages.length > 1;
-        const encodedKey = encodeURIComponent(group.groupKey);
 
-return `
-          <article class="art-card ${isPanMode ? 'w-[78vw] sm:w-[300px] lg:w-[310px] shrink-0 snap-start' : ''} rounded-2xl overflow-hidden flex flex-col justify-between group">
-            <div>
-              <div class="relative aspect-square w-full overflow-hidden bg-[#121011]">
-                <div onclick="if (window.__galleryDragged) return; openLightbox(${art.id}, false)" class="w-full h-full cursor-pointer transform group-hover:scale-105 transition-transform duration-700 ease-out">
-                                    ${(photoIdx === 0 && art.studioCoverUrl)
-                    ? `<img src="${art.studioCoverUrl}" alt="${art.title}" class="w-full h-full object-contain p-3 bg-[#121011]" />`
-                    : renderThumbnail(art, photoIdx)
-                  }
-                </div>
+        const condLabel = art.sold ? "SOLD" : (art.edition && art.edition !== "Showroom Unit" ? art.edition : "Used");
+        const metaLine = [art.year, art.mileage ? `${art.mileage} km` : "", art.transmission].filter(Boolean).join(" • ") || (art.category || "Showroom Unit");
+        const rightSubLabel = art.fuel_type || art.brand || art.artist || "";
+        const isFav = typeof isFpjFavorite === "function" ? isFpjFavorite(art.id) : false;
+        const isCompared = Array.isArray(window.fpjCompareIds) && window.fpjCompareIds.includes(art.id);
 
-                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md ${art.sold ? 'bg-black/90 text-crimson border border-crimson' : (art.bestseller ? 'bg-crimson text-white' : 'bg-[#121011]/85 text-[#E3DCDE] border border-white/15')} text-[10px] font-bold uppercase tracking-wider pointer-events-none">
-                  ${art.sold ? 'SOLD' : art.edition}
-                </span>
+        return `
+          <article onclick="openLightbox(${art.id}, false)" class="art-card w-full rounded-2xl bg-[#161415] border border-white/10 hover:border-crimson/50 p-4 flex flex-col justify-between cursor-pointer transition-all duration-300 group">
+            <!-- Top Row: Status Pill + Compare + Heart -->
+            <div class="flex items-center justify-between gap-2 z-10">
+              <span class="px-2.5 py-1 rounded-full ${art.sold ? 'bg-crimson/20 text-crimson border border-crimson/40' : 'bg-white/[0.06] text-[#E3DCDE] border border-white/10'} text-[11px] font-semibold tracking-wide">
+                ${condLabel}
+              </span>
 
-                ${hasGroupSlides ? `
-                  <span class="absolute top-3 right-3 px-2 py-0.5 rounded bg-[#121011]/85 border border-crimson/40 text-[10px] font-mono font-bold text-[#F9F6F6] pointer-events-none">
-                    ${idx + 1}/${slides.length}
-                  </span>
-                  <button type="button" onclick="event.stopPropagation(); changeSlide(decodeURIComponent('${encodedKey}'), -1, ${slides.length})" aria-label="Previous slide" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#121011]/80 hover:bg-crimson text-white flex items-center justify-center border border-white/15 transition-colors">
-                    ‹
-                  </button>
-                  <button type="button" onclick="event.stopPropagation(); changeSlide(decodeURIComponent('${encodedKey}'), 1, ${slides.length})" aria-label="Next slide" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#121011]/80 hover:bg-crimson text-white flex items-center justify-center border border-white/15 transition-colors">
-                    ›
-                  </button>
-                  <div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-1.5">
-                    ${slides.map((_, sIdx) => `
-                      <button type="button" onclick="event.stopPropagation(); setSlideIndex(decodeURIComponent('${encodedKey}'), ${sIdx})" aria-label="Slide ${sIdx + 1}" class="w-2 h-2 rounded-full transition-all ${sIdx === idx ? 'bg-crimson w-4' : 'bg-white/50 hover:bg-white'}"></button>
-                    `).join("")}
-                  </div>
-                ` : hasPhotoSlides ? `
-                  <span class="absolute top-3 right-3 px-2 py-0.5 rounded bg-[#121011]/85 border border-crimson/40 text-[10px] font-mono font-bold text-[#F9F6F6] pointer-events-none">
-                    ${photoIdx + 1}/${artImages.length}
-                  </span>
-                  <button type="button" onclick="event.stopPropagation(); changeProductPhoto(${art.id}, -1, ${artImages.length})" aria-label="Previous photo" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#121011]/80 hover:bg-crimson text-white flex items-center justify-center border border-white/15 transition-colors">
-                    ‹
-                  </button>
-                  <button type="button" onclick="event.stopPropagation(); changeProductPhoto(${art.id}, 1, ${artImages.length})" aria-label="Next photo" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#121011]/80 hover:bg-crimson text-white flex items-center justify-center border border-white/15 transition-colors">
-                    ›
-                  </button>
-                  <div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-1.5">
-                    ${artImages.map((_, pIdx) => `
-                      <button type="button" onclick="event.stopPropagation(); setProductPhotoIndex(${art.id}, ${pIdx})" aria-label="Photo ${pIdx + 1}" class="w-2 h-2 rounded-full transition-all ${pIdx === photoIdx ? 'bg-crimson w-4' : 'bg-white/50 hover:bg-white'}"></button>
-                    `).join("")}
-                  </div>
-                ` : ""}
-              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="event.stopPropagation(); toggleFpjCompare(${art.id})" class="px-2.5 py-1 rounded-full border text-[11px] font-semibold flex items-center gap-1.5 transition-colors ${isCompared ? 'bg-crimson text-white border-crimson' : 'bg-white/[0.05] hover:bg-white/10 text-[#E3DCDE] border-white/10'}">
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 012 2m0 10V7"/></svg>
+                  <span>Compare</span>
+                </button>
 
-              <div class="p-5 pb-2">
-                <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-crimson mb-1">
-                  <span>${art.category}</span>
-                  ${art.etsyUrl ? `<a href="${art.etsyUrl}" target="_blank" rel="noopener noreferrer" class="hover:underline">Etsy ↗</a>` : ''}
-                </div>
-                <h3 onclick="if (window.__galleryDragged) return; openLightbox(${art.id}, false)" class="font-sans text-lg theme-text-primary font-extrabold cursor-pointer hover:text-crimson transition-colors leading-snug">
-                  ${art.title}
-                </h3>
-                <p class="text-xs theme-text-muted mt-1 truncate">${art.artist || art.brand || art.edition || "Showroom Unit"}</p>
+                <button type="button" onclick="event.stopPropagation(); toggleFpjFavorite(${art.id})" aria-label="Save favorite" class="w-7 h-7 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/10 flex items-center justify-center transition-colors ${isFav ? 'text-crimson border-crimson/40' : 'text-[#E3DCDE] hover:text-crimson'}">
+                  <svg class="w-3.5 h-3.5" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                </button>
               </div>
             </div>
 
-            <div class="px-5 pb-5 pt-3 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
+            <!-- Center Vehicle Side-Profile Image (No Cropping) -->
+            <div class="relative w-full aspect-[16/10] my-3 flex items-center justify-center overflow-hidden">
+              <img src="${art.imageUrl}" alt="${art.title}" class="w-full h-full object-contain transform group-hover:scale-105 transition-transform duration-500 ease-out" />
+            </div>
 
-                ${renderFpjPriceDisplay(art.id, art.basePrice, "text-xl")}
-
-              ${art.sold
-                ? `<span class="px-3 py-1.5 rounded-xl bg-crimson/15 border border-crimson/40 text-xs font-bold text-crimson">Sold</span>`
-                : renderFavoriteHeartButton(art.id)
-              }
+            <!-- Bottom 2-Column Spec & Price Footer -->
+            <div class="flex items-end justify-between gap-3 pt-1">
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm font-bold text-[#F9F6F6] group-hover:text-crimson transition-colors truncate">
+                  ${art.title}
+                </h3>
+                <p class="text-[11px] text-[#9E9597] truncate mt-0.5">
+                  ${metaLine}
+                </p>
               </div>
 
-              <div class="grid grid-cols-2 gap-2">
-                <a href="https://m.me/460780050442410?text=${encodeURIComponent(`Hi FPJ Car Display! I would like to inquire about: ${art.title} (₱${Number(art.basePrice).toLocaleString()})`)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="col-span-2 py-2 px-3 rounded-xl bg-[#0084FF] hover:bg-[#006AFF] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors">
-                  <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.913 1.454 5.512 3.726 7.21V22l3.405-1.869c.909.252 1.871.387 2.869.387 5.523 0 10-4.145 10-9.258S17.523 2 12 2zm1.008 12.466l-2.548-2.718-4.97 2.718 5.467-5.804 2.61 2.718 4.908-2.718-5.467 5.804z"/></svg>
-                  <span>Inquire on Messenger</span>
-                </a>
-                <button type="button" onclick="event.stopPropagation(); openLoanCalculator(${art.id})" class="col-span-2 py-1.5 px-3 rounded-xl theme-elevated border theme-border hover:border-crimson text-[11px] font-bold theme-text-secondary hover:text-crimson transition-colors flex items-center justify-center gap-1.5">
-                  <svg class="w-3.5 h-3.5 shrink-0 text-crimson" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
-                  <span>Monthly Installment Calculator</span>
-                </button>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-extrabold text-[#F9F6F6] tabular-nums">
+                  ₱${Number(art.basePrice || 0).toLocaleString("en-PH")}
+                </div>
+                <p class="text-[11px] text-[#9E9597] truncate mt-0.5">
+                  ${rightSubLabel}
+                </p>
               </div>
             </div>
           </article>
         `;
       }).join("");
-      if (isPanMode) initGalleryPan();
     }
 
     let galleryPanRaf = null;
@@ -6091,6 +6032,100 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
         reader.onerror = reject;
         reader.readAsDataURL(blob);
       });
+    }
+        window.fpjCompareIds = window.fpjCompareIds || [];
+
+    function toggleFpjCompare(id) {
+      const idx = window.fpjCompareIds.indexOf(id);
+      if (idx !== -1) {
+        window.fpjCompareIds.splice(idx, 1);
+      } else {
+        if (window.fpjCompareIds.length >= 3) {
+          showToast("You can compare up to 3 vehicles at once");
+          return;
+        }
+        window.fpjCompareIds.push(id);
+      }
+      applyFilters();
+      renderFpjCompareBar();
+    }
+
+    function clearFpjCompare() {
+      window.fpjCompareIds = [];
+      const modal = document.getElementById("fpjCompareModal");
+      if (modal) modal.remove();
+      applyFilters();
+      renderFpjCompareBar();
+    }
+
+    function renderFpjCompareBar() {
+      let bar = document.getElementById("fpjFloatingCompareBar");
+      if (window.fpjCompareIds.length === 0) {
+        if (bar) bar.remove();
+        return;
+      }
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "fpjFloatingCompareBar";
+        bar.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#161415]/95 backdrop-blur-md border border-crimson/50 shadow-2xl flex items-center gap-3";
+        document.body.appendChild(bar);
+      }
+      bar.innerHTML = `
+        <span class="text-xs font-bold text-[#F9F6F6]">
+          <span class="text-crimson">${window.fpjCompareIds.length}</span>/3 Selected
+        </span>
+        <button type="button" onclick="openFpjCompareModal()" class="px-3.5 py-1.5 rounded-full bg-crimson hover:bg-burgundy text-white text-xs font-bold uppercase tracking-wider transition-colors">
+          Compare Now
+        </button>
+        <button type="button" onclick="clearFpjCompare()" aria-label="Clear compare" class="text-xs text-[#9E9597] hover:text-white px-1.5">
+          ✕
+        </button>
+      `;
+    }
+
+    function openFpjCompareModal() {
+      const selected = window.fpjCompareIds
+        .map(id => ARTWORKS.find(a => a.id === id))
+        .filter(Boolean);
+      if (selected.length === 0) return;
+
+      let modal = document.getElementById("fpjCompareModal");
+      if (modal) modal.remove();
+
+      modal = document.createElement("div");
+      modal.id = "fpjCompareModal";
+      modal.className = "fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto";
+      modal.innerHTML = `
+        <div class="w-full max-w-4xl rounded-2xl bg-[#161415] border border-white/15 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <h3 class="text-base sm:text-lg font-extrabold text-[#F9F6F6] uppercase tracking-wider">Compare Vehicles (${selected.length})</h3>
+            <button type="button" onclick="document.getElementById('fpjCompareModal').remove()" class="px-3 py-1 rounded-lg bg-white/5 hover:bg-crimson text-xs font-bold text-[#E3DCDE] hover:text-white">Close</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-${selected.length} gap-4">
+            ${selected.map(car => `
+              <div class="rounded-xl bg-[#121011] border border-white/10 p-4 flex flex-col justify-between space-y-3">
+                <div>
+                  <div class="aspect-[16/10] w-full flex items-center justify-center mb-3">
+                    <img src="${car.imageUrl}" alt="${car.title}" class="w-full h-full object-contain" />
+                  </div>
+                  <h4 class="font-extrabold text-sm text-[#F9F6F6]">${car.title}</h4>
+                  <p class="text-base font-extrabold text-crimson mt-1">₱${Number(car.basePrice || 0).toLocaleString("en-PH")}</p>
+                  <div class="mt-3 space-y-1.5 text-xs text-[#E3DCDE] border-t border-white/10 pt-2.5">
+                    <div class="flex justify-between"><span class="text-[#9E9597]">Brand:</span><span>${car.brand || "—"}</span></div>
+                    <div class="flex justify-between"><span class="text-[#9E9597]">Year:</span><span>${car.year || "—"}</span></div>
+                    <div class="flex justify-between"><span class="text-[#9E9597]">Mileage:</span><span>${car.mileage ? car.mileage + " km" : "—"}</span></div>
+                    <div class="flex justify-between"><span class="text-[#9E9597]">Transmission:</span><span>${car.transmission || "—"}</span></div>
+                    <div class="flex justify-between"><span class="text-[#9E9597]">Fuel:</span><span>${car.fuel_type || "—"}</span></div>
+                  </div>
+                </div>
+                  <a href="${"https://m.me" + "/460780050442410?text=" + encodeURIComponent(`Hi FPJ Car Display! I would like to inquire about: ${car.title} (₱${Number(car.basePrice).toLocaleString()})`)}" target="_blank" rel="noopener noreferrer" class="w-full py-2 rounded-xl bg-crimson hover:bg-burgundy text-white text-xs font-bold text-center transition-colors">
+                  Inquire Unit
+                </a>
+              </div>
+            `).join("")}
+        </div>
+      `;
+      document.body.appendChild(modal);
     }
 </script>
 </body>
