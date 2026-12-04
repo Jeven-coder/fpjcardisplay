@@ -6170,10 +6170,14 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
 
     function renderFpjCompareBar() {
   let bar = document.getElementById("fpjFloatingCompareBar");
-  if (window.fpjCompareIds.length === 0) {
+  const gallerySection = document.getElementById("gallery");
+  const isShopAllVisible = gallerySection && !gallerySection.classList.contains("hidden");
+
+  if (!isShopAllVisible || window.fpjCompareIds.length === 0) {
     if (bar) bar.remove();
     return;
   }
+
   if (!bar) {
     bar = document.createElement("div");
     bar.id = "fpjFloatingCompareBar";
@@ -6214,8 +6218,16 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
   `;
 }
 
+// Auto-hide/show Compare Bar when switching pages
+const fpjGalleryEl = document.getElementById("gallery");
+if (fpjGalleryEl) {
+  new MutationObserver(() => renderFpjCompareBar()).observe(fpjGalleryEl, {
+    attributes: true,
+    attributeFilter: ["class"]
+  });
+}
 
-    function openFpjCompareModal() {
+function openFpjCompareModal() {
       const selected = window.fpjCompareIds
         .map(id => ARTWORKS.find(a => a.id === id))
         .filter(Boolean);
