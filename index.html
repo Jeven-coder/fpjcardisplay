@@ -419,151 +419,10 @@ header nav + nav,
     transform: translateY(0);
     transition-delay: 1.05s;
   }
-
-  /* =========================================
-   RESPONSIVE DUAL-LAYOUT NAVIGATION
-   ========================================= */
-:root {
-  --nav-bg: #1c1d21;
-  --nav-border: rgba(255, 255, 255, 0.08);
-  --nav-text: #a1a1aa;
-  --nav-accent: #d4f833;
-  --nav-accent-text: #111214;
-}
-
-.app-nav {
-  position: fixed;
-  z-index: 900;
-  background: var(--nav-bg);
-  border: 1px solid var(--nav-border);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  transition: all 0.25s ease;
-}
-
-.nav-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  background: transparent;
-  border: none;
-  color: var(--nav-text);
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
-}
-
-.nav-item svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.nav-item:hover {
-  color: #ffffff;
-}
-
-.nav-item.active {
-  background: var(--nav-accent);
-  color: var(--nav-accent-text);
-  font-weight: 600;
-}
-
-.nav-badge {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #111214;
-  font-size: 11px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* MOBILE VIEW (< 768px) — Bottom Floating Pill Bar */
-@media (max-width: 767px) {
-  body {
-    padding-bottom: 92px;
-  }
-
-  .desktop-only {
-    display: none !important;
-  }
-
-  .app-nav {
-    left: 12px;
-    right: 12px;
-    bottom: 14px;
-    height: 68px;
-    border-radius: 26px;
-    padding: 6px 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-  }
-
-  .nav-item {
-    flex: 1;
-    height: 54px;
-    flex-direction: column;
-    gap: 4px;
-    border-radius: 20px;
-    font-size: 11px;
-  }
-
-  .nav-badge {
-    top: 4px;
-    right: 14px;
-  }
-}
-
-/* DESKTOP VIEW (>= 768px) — Vertical Left Icon Sidebar */
-@media (min-width: 768px) {
-  body {
-    padding-left: 88px;
-  }
-
-  .mobile-only {
-    display: none !important;
-  }
-
-  .app-nav {
-    top: 100px;
-    left: 16px;
-    width: 60px;
-    padding: 10px 0;
-    border-radius: 32px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .nav-label {
-    display: none;
-  }
-
-  .nav-item {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-  }
-
-  .nav-item:not(.active) {
-    background: rgba(255, 255, 255, 0.04);
-  }
-}
 </style>
 </head>
-
 <body class="antialiased selection:bg-crimson/30 selection:text-crimson">
+
 <div id="scroll-track">
   <div id="scroll-car-bar">
     <!-- Sleek Sports Car Silhouette facing right -->
@@ -656,6 +515,14 @@ header nav + nav,
         </div>
       </a>
 
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium theme-text-secondary">
+        <a href="#/shop" data-nav-page="shop" onclick="navigateToPage('shop'); return false;" class="nav-page-link hover:text-crimson transition-colors">Shop All</a>
+        <a href="#/stories" data-nav-page="stories" onclick="navigateToPage('stories'); return false;" class="nav-page-link hover:text-crimson transition-colors">Client Stories</a>
+        <a href="#/about" data-nav-page="about" onclick="navigateToPage('about'); return false;" class="nav-page-link hover:text-crimson transition-colors">About</a>
+        <a href="#/faq" data-nav-page="faq" onclick="navigateToPage('faq'); return false;" class="nav-page-link hover:text-crimson transition-colors">FAQ</a>
+        <a href="#/contact" data-nav-page="contact" onclick="navigateToPage('contact'); return false;" class="nav-page-link hover:text-crimson transition-colors">Connect</a>
+      </nav>
+
       <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
   <div class="relative inline-flex items-center" data-fpj-fav-dropdown-wrap>
   <button
@@ -722,62 +589,6 @@ header nav + nav,
       <a href="#/contact" data-nav-page="contact" onclick="toggleMobileMenu(); navigateToPage('contact'); return false;" class="nav-page-link block py-1.5 text-sm font-medium theme-text-secondary hover:text-crimson">Connect</a>
     </div>
   </header>
-
-  <nav class="app-nav" id="appNav" aria-label="Main Navigation">
-  <!-- 1. Home -->
-  <a href="#/shop" class="nav-item active" data-nav-page="shop" onclick="navigateToPage('shop'); return false;">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
-    </svg>
-    <span class="nav-label">Home</span>
-  </a>
-
-  <!-- 2. Cars -->
-  <a href="#/shop" class="nav-item" data-nav-page="cars" onclick="navigateToPage('shop'); return false;">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/>
-      <rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>
-    </svg>
-    <span class="nav-label">Cars</span>
-  </a>
-
-  <!-- 3. Saved -->
-  <button type="button" class="nav-item" data-nav-page="saved" onclick="toggleFpjFavoritesDropdown(event); return false;">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M12 21s-7-4.5-9-9a5.5 5.5 0 0 1 9-6 5.5 5.5 0 0 1 9 6c-2 4.5-9 9-9 9z"/>
-    </svg>
-    <span class="nav-label">Saved</span>
-  </button>
-
-  <!-- 4. Stories -->
-  <a href="#/stories" class="nav-item" data-nav-page="stories" onclick="navigateToPage('stories'); return false;">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 18h20M12 3l10 5H2l10-5z"/>
-    </svg>
-    <span class="nav-label">Stories</span>
-  </a>
-
-  <!-- 5. Contact (Direct link — no popup) -->
-  <a href="#/contact" class="nav-item" data-nav-page="contact" onclick="navigateToPage('contact'); return false;" title="Contact">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-    </svg>
-    <span class="nav-label">Contact</span>
-  </a>
-
-  <!-- Desktop-only extra sidebar icons -->
-  <a href="#/about" class="nav-item desktop-only" data-nav-page="about" onclick="navigateToPage('about'); return false;" title="About">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4h.01"/>
-    </svg>
-  </a>
-
-  <a href="#/faq" class="nav-item desktop-only" data-nav-page="faq" onclick="navigateToPage('faq'); return false;" title="FAQ">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3m.08 4h.01"/>
-    </svg>
-  </a>
-</nav>
 
   <!-- 2. FEATURED HERO BANNER (HOME PAGE - RED HYUNDAI VELOSTER) -->
   <section id="homePageSection" data-page="home" class="page-section relative pt-28 pb-16 hero-mesh overflow-hidden">
@@ -6243,36 +6054,6 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
     attributes: true,
     attributeFilter: ['class', 'style']
   });
-</script>
-
-<script>
-  // 1. Move the lime highlight when tapping any nav item
-  document.querySelectorAll('#appNav .nav-item[data-nav-page]').forEach(item => {
-    item.addEventListener('click', () => {
-      document.querySelectorAll('#appNav .nav-item').forEach(el => el.classList.remove('active'));
-      item.classList.add('active');
-    });
-  });
-
-  // 2. Auto-hide the nav bar whenever a modal, drawer, or calculator opens
-  const navBar = document.getElementById('appNav');
-  if (navBar) {
-    const syncNavVisibility = () => {
-      const modals = document.querySelectorAll('[id*="Modal"], [id*="modal"], [id*="Drawer"], [id*="drawer"], [role="dialog"]');
-      let anyOpen = false;
-      modals.forEach(el => {
-        if (!el.classList.contains('hidden') && window.getComputedStyle(el).display !== 'none') {
-          anyOpen = true;
-        }
-      });
-      navBar.style.display = anyOpen ? 'none' : '';
-    };
-    new MutationObserver(syncNavVisibility).observe(document.body, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['class', 'style']
-    });
-  }
 </script>
 </body>
 </html>
