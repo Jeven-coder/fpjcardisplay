@@ -6228,137 +6228,259 @@ if (fpjGalleryEl) {
 }
 
 function openFpjCompareModal() {
-  const selected = window.fpjCompareIds
-    .map(id => ARTWORKS.find(a => a.id === id))
-    .filter(Boolean);
-  if (selected.length === 0) return;
+  if (!window.fpjCompareList || window.fpjCompareList.length < 2) {
+    alert("Please select at least 2 vehicles to compare.");
+    return;
+  }
 
-  let modal = document.getElementById("fpjCompareModal");
-  if (modal) modal.remove();
+  const existing = document.getElementById("fpjCompareModal");
+  if (existing) existing.remove();
 
   // Extract numeric values for comparison
-  const parsed = selected.map(car => {
-    const price = Number(car.basePrice) || 0;
-    const yearMatch = car.description?.match(/Year:\s*([^\n\r]+)/i)?.[1] || car.year || "";
-    const year = parseInt(String(yearMatch).replace(/\D/g, ""), 10) || 0;
-    const mileageMatch = car.description?.match(/Mileage:\s*([^\n\r]+)/i)?.[1] || car.mileage || "";
-    const mileageText = String(mileageMatch).trim();
-    const mileageNum = parseFloat(mileageText.replace(/[^0-9.]/g, ""));
-    const brand = (car.description?.match(/Brand:\s*([^\n\r]+)/i)?.[1] || car.brand || "-").trim();
-    const transmission = (car.description?.match(/Transmission:\s*([^\n\r]+)/i)?.[1] || car.transmission || "-").trim();
-    const fuel = (car.description?.match(/Fuel\s*type:\s*([^\n\r]+)/i)?.[1] || car.fuel_type || "-").trim();
-
-    return {
-      car,
-      price,
-      year,
-      yearDisplay: String(yearMatch).trim() || "-",
-      mileageNum: isNaN(mileageNum) ? null : mileageNum,
-      mileageDisplay: mileageText ? (mileageText.toLowerCase().includes("km") ? mileageText : mileageText + " km") : "-",
-      brand,
-      transmission,
-      fuel
-    };
+  const items = window.fpjCompareList.map(car => {
+    const rawPrice = Number(String(car.price || 0).replace(/[^0-9.]/g, "")) || 0;
+    const rawYear = Number(String(car.year || 0).replace(/[^0-9]/g, "")) || 0;
+    const rawMileage = Number(String(car.mileage || 0).replace(/[^0-9.]/g, "")) || 0;
+    return { ...car, rawPrice, rawYear, rawMileage };
   });
 
-  // Determine best values (only highlight an advantage when comparing 2+ cars)
-  const canCompare = parsed.length > 1;
-  const validPrices = parsed.map(p => p.price).filter(v => v > 0);
+  // Best & baseline metrics
+  const validPrices = items.map(i => i.rawPrice).filter(p => p > 0);
   const minPrice = validPrices.length ? Math.min(...validPrices) : 0;
-  const maxPrice = validPrices.length ? Math.max(...validPrices) : 0;
+  const maxPrice = validPrices.length ? Math.max(...validPrices) : 1;
 
-  const validYears = parsed.map(p => p.year).filter(v => v > 0);
+  const validYears = items.map(i => i.rawYear).filter(y => y > 0);
   const maxYear = validYears.length ? Math.max(...validYears) : 0;
   const minYear = validYears.length ? Math.min(...validYears) : 0;
 
-  const validMileages = parsed.map(p => p.mileageNum).filter(v => v !== null && v >= 0);
-  const minMileage = validMileages.length ? Math.min(...validMileages) : null;
-  const maxMileage = validMileages.length ? Math.max(...validMileages) : null;
+  const validMileages = items.map(i => i.rawMileage).filter(m => m > 0);
+  const minMileage = validMileages.length ? Math.min(...validMileages) : 0;
+  const maxMileage = validMileages.length ? Math.max(...validMileages) : 1;
 
-  // Helper to build each animated stat bar row
-  const renderStatBar = (label, displayVal, isBest, percent) => {
-    const safePct = Math.max(8, Math.min(100, Math.round(percent)));
-    const barStyle = isBest
-      ? "background: linear-gradient(90deg, #991b1b 0%, #dc2626 60%, #ff3b3b 100%); box-shadow: 0 0 10px rgba(239, 68, 68, 0.75);"
-      : "background: rgba(255, 255, 255, 0.22);";
-    const badgeHtml = isBest
-      ? '<span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-red-600/25 text-red-400 border border-red-500/40">Best</span>'
+  const calcPct = (val, best, worst, lowerIsBetter) => {
+    if (!val || best === worst) return val ? 100 : 0;
+    if (lowerIsBetter) {
+      if (val <= best) return 100;
+      const ratio = (worst - val) / (worst - best);
+      return Math.max(30, Math.min(92, Math.round(35 + ratio * 55)));
+    } else {
+      if (val >= best) return 100;
+      const ratio = (val - worst) / (best - worst);
+      return Math.max(30, Math.min(92, Math.round(35 + ratio * 55)));
+    }
+  };
+
+  const renderStatBar = (label, displayValue, pct, isBest) => {
+    const fillStyle = isBest
+      ? "background: linear-gradient(90deg, #dc2626, #ef4444, #ff2a5f); box-shadow: 0 0 12px rgba(239, 68, 68, 0.85);"
+      : "background: rgba(148, 163, 184, 0.45);";
+
+    const badge = isBest
+      ? `<span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-red-600/20 text-red-400 border border-red-500/40 shadow-[0_0_8px_rgba(239,68,68,0.45)]">Best</span>`
       : "";
 
     return `
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between text-xs">
-          <span class="text-[#9E9597]">${label}</span>
-          <span class="font-semibold text-[#F9F6F6] flex items-center">${displayVal}${badgeHtml}</span>
+      <div class="mb-3">
+        <div class="flex items-center justify-between text-xs mb-1">
+          <span class="text-slate-400 font-medium">${label}</span>
+          <span class="font-bold ${isBest ? "text-white" : "text-slate-200"} flex items-center">
+            ${displayValue}${badge}
+          </span>
         </div>
-        <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-          <div class="fpj-stat-fill h-full rounded-full transition-all duration-1000 ease-out"
-               data-target-width="${safePct}%"
-               style="width: 0%; ${barStyle}"></div>
+        <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden p-[1px] border border-slate-700/60">
+          <div
+            class="fpj-stat-fill h-full rounded-full transition-all duration-1000 ease-out"
+            data-target-width="${pct}%"
+            style="width: 0%; ${fillStyle}"
+          ></div>
         </div>
       </div>
     `;
   };
 
-  modal = document.createElement("div");
-  modal.id = "fpjCompareModal";
-  modal.className = "fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto";
-  modal.innerHTML = `
-    <div class="w-full max-w-4xl rounded-2xl bg-[#161415] border border-white/15 p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base sm:text-lg font-extrabold text-[#F9F6F6] uppercase tracking-wider">Compare Vehicles (${selected.length})</h3>
-        <button type="button" onclick="document.getElementById('fpjCompareModal').remove()" class="px-3 py-1 rounded-lg bg-white/5 hover:bg-crimson text-xs font-bold text-[#E3DCDE] hover:text-white">Close</button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-${selected.length} gap-4">
-        ${parsed.map(item => {
-          const { car, price, year, yearDisplay, mileageNum, mileageDisplay, brand, transmission, fuel } = item;
+  const gridColsClass =
+    items.length === 2 ? "sm:grid-cols-2" :
+    items.length === 3 ? "sm:grid-cols-3" :
+    "sm:grid-cols-2 lg:grid-cols-4";
 
-          // Calculate bar percentages & advantage flags
-          const isBestPrice = canCompare && price > 0 && price === minPrice && minPrice !== maxPrice;
-          const pricePct = isBestPrice ? 100 : (price > 0 && minPrice > 0 ? (minPrice / price) * 85 : 35);
+  const cardsHtml = items.map((car, idx) => {
+    const isBestPrice = car.rawPrice > 0 && car.rawPrice === minPrice && validPrices.length > 1;
+    const isBestYear = car.rawYear > 0 && car.rawYear === maxYear && validYears.length > 1;
+    const isBestMileage = car.rawMileage > 0 && car.rawMileage === minMileage && validMileages.length > 1;
 
-          const isBestYear = canCompare && year > 0 && year === maxYear && minYear !== maxYear;
-          const yearPct = isBestYear ? 100 : (year > 0 && maxYear > 0 ? Math.max(30, 100 - (maxYear - year) * 12) : 35);
+    const pricePct = calcPct(car.rawPrice, minPrice, maxPrice, true);
+    const yearPct = calcPct(car.rawYear, maxYear, minYear, false);
+    const mileagePct = calcPct(car.rawMileage, minMileage, maxMileage, true);
 
-          const isBestMileage = canCompare && mileageNum !== null && mileageNum === minMileage && minMileage !== maxMileage;
-          const mileagePct = isBestMileage
-            ? 100
-            : (mileageNum !== null && maxMileage > 0 ? Math.max(20, 85 - (mileageNum / maxMileage) * 60) : 35);
+    const formattedPrice = car.rawPrice
+      ? "₱" + car.rawPrice.toLocaleString()
+      : (car.price || "Inquire");
+    const formattedYear = car.year || "N/A";
+    const formattedMileage = car.rawMileage
+      ? car.rawMileage.toLocaleString() + " km"
+      : (car.mileage || "N/A");
 
-          const priceFormatted = "₱" + price.toLocaleString("en-PH");
-          const inquiryMsg = encodeURIComponent("Hi FPJ Car Display! I would like to inquire about: " + car.title + " (" + priceFormatted + ")");
+    const title = [car.year, car.make, car.model].filter(Boolean).join(" ") || car.title || "Vehicle";
+    const imgSrc = car.image || (Array.isArray(car.images) && car.images[0]) || "";
+    const msgText = encodeURIComponent("Hi! I'm interested in comparing/inquiring about the " + title + ".");
 
-          return `
-          <div class="rounded-xl bg-[#121011] border border-white/10 p-4 flex flex-col justify-between space-y-4">
-            <div>
-              <div class="aspect-[16/10] w-full flex items-center justify-center mb-3">
-                <img src="${car.imageUrl}" alt="${car.title}" class="w-full h-full object-contain" />
+    return `
+      <div data-card-index="${idx}" class="fpj-compare-card w-[85%] shrink-0 snap-center sm:w-auto sm:shrink bg-slate-900/95 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between shadow-xl">
+        <div>
+          <div class="relative h-44 bg-slate-950 overflow-hidden">
+            ${imgSrc
+              ? `<img src="${imgSrc}" alt="${title}" class="w-full h-full object-cover" />`
+              : `<div class="w-full h-full flex items-center justify-center text-slate-600 text-xs">No Image</div>`
+            }
+            <button
+              type="button"
+              onclick="removeFromFpjCompare('${car.id}'); openFpjCompareModal();"
+              class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/70 hover:bg-red-600 text-white text-xs flex items-center justify-center transition"
+              title="Remove from compare"
+            >✕</button>
+          </div>
+
+          <div class="p-4">
+            <h3 class="text-base font-bold text-white leading-snug mb-3 line-clamp-2">${title}</h3>
+
+            ${renderStatBar("Price", formattedPrice, pricePct, isBestPrice)}
+            ${renderStatBar("Year Model", formattedYear, yearPct, isBestYear)}
+            ${renderStatBar("Mileage", formattedMileage, mileagePct, isBestMileage)}
+
+            <div class="mt-3 pt-3 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span class="text-slate-400 block">Transmission</span>
+                <span class="text-slate-200 font-semibold">${car.transmission || "N/A"}</span>
               </div>
-              <h4 class="font-extrabold text-sm text-[#F9F6F6] mb-3">${car.title}</h4>
-
-              <div class="space-y-3 border-t border-white/10 pt-3">
-                ${renderStatBar("Price", priceFormatted, isBestPrice, pricePct)}
-                ${renderStatBar("Year", yearDisplay, isBestYear, yearPct)}
-                ${renderStatBar("Mileage", mileageDisplay, isBestMileage, mileagePct)}
-
-                <div class="pt-1 space-y-1.5 text-xs text-[#E3DCDE] border-t border-white/10">
-                  <div class="flex justify-between"><span class="text-[#9E9597]">Brand:</span><span>${brand}</span></div>
-                  <div class="flex justify-between"><span class="text-[#9E9597]">Transmission:</span><span>${transmission}</span></div>
-                  <div class="flex justify-between"><span class="text-[#9E9597]">Fuel:</span><span>${fuel}</span></div>
-                </div>
+              <div>
+                <span class="text-slate-400 block">Fuel Type</span>
+                <span class="text-slate-200 font-semibold">${car.fuel || car.fuel_type || "N/A"}</span>
               </div>
             </div>
-
-            <a href="https://m.me{inquiryMsg}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl bg-crimson hover:bg-red-700 text-white text-xs font-extrabold uppercase tracking-wider text-center transition">
-              Inquire unit
-            </a>
           </div>
-          `;
-        }).join("")}
+        </div>
+
+        <div class="p-4 pt-0">
+          <a
+            href="https://m.me/460780050442410?text=${msgText}"
+            target="_blank"
+            rel="noopener"
+            class="block w-full text-center py-2.5 rounded-xl font-semibold text-xs text-white bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-[0_0_15px_rgba(220,38,38,0.4)] transition"
+          >
+            Inquire This Unit
+          </a>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const dotsHtml = items.map((_, idx) => `
+    <button
+      type="button"
+      data-dot-index="${idx}"
+      aria-label="Go to vehicle ${idx + 1}"
+      class="fpj-compare-dot h-2 rounded-full transition-all duration-300 ${
+        idx === 0
+          ? "w-6 bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.9)]"
+          : "w-2 bg-slate-600 hover:bg-slate-400"
+      }"
+    ></button>
+  `).join("");
+
+  const modal = document.createElement("div");
+  modal.id = "fpjCompareModal";
+  modal.className = "fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-6 overflow-y-auto";
+
+  modal.innerHTML = `
+    <style>
+      #fpjCompareTrack::-webkit-scrollbar { display: none; }
+      #fpjCompareTrack { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+    <div class="relative w-full max-w-6xl bg-slate-950 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Compare Vehicles</h2>
+          <p class="text-xs text-slate-400">Glowing red bars highlight the best value in each category</p>
+        </div>
+        <button
+          type="button"
+          id="closeFpjCompareBtn"
+          class="w-9 h-9 rounded-full bg-slate-800 hover:bg-red-600 text-white flex items-center justify-center transition"
+        >✕</button>
+      </div>
+
+      <!-- Mobile horizontal snap carousel | Desktop multi-column grid -->
+      <div
+        id="fpjCompareTrack"
+        class="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 px-[7.5%] sm:px-0 sm:grid ${gridColsClass} sm:gap-5 sm:overflow-visible"
+      >
+        ${cardsHtml}
+      </div>
+
+      <!-- Mobile swipe hint + glowing crimson dot indicators -->
+      <div class="sm:hidden mt-3 flex flex-col items-center gap-1.5">
+        <div id="fpjCompareDots" class="flex items-center justify-center gap-2">
+          ${dotsHtml}
+        </div>
+        <span class="text-[11px] text-slate-400">Swipe left or right to compare units</span>
       </div>
     </div>
   `;
+
   document.body.appendChild(modal);
+
+  // Close modal handlers
+  const closeModal = () => modal.remove();
+  modal.querySelector("#closeFpjCompareBtn").addEventListener("click", closeModal);
+  modal.addEventListener("click", e => {
+    if (e.target === modal) closeModal();
+  });
+
+  // Mobile carousel dot sync + tap-to-scroll
+  const track = modal.querySelector("#fpjCompareTrack");
+  const cards = Array.from(modal.querySelectorAll(".fpj-compare-card"));
+  const dots = Array.from(modal.querySelectorAll(".fpj-compare-dot"));
+
+  const setActiveDot = activeIdx => {
+    dots.forEach((dot, idx) => {
+      if (idx === activeIdx) {
+        dot.className = "fpj-compare-dot h-2 rounded-full transition-all duration-300 w-6 bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.9)]";
+      } else {
+        dot.className = "fpj-compare-dot h-2 rounded-full transition-all duration-300 w-2 bg-slate-600 hover:bg-slate-400";
+      }
+    });
+  };
+
+    if (track && cards.length && dots.length) {
+    let scrollTimer;
+    track.addEventListener("scroll", () => {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        const trackCenter = track.scrollLeft + track.offsetWidth / 2;
+        let closestIdx = 0;
+        let minDiff = Infinity;
+        cards.forEach((card, idx) => {
+          const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+          const diff = Math.abs(trackCenter - cardCenter);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closestIdx = idx;
+          }
+        });
+        setActiveDot(closestIdx);
+      }, 40);
+    }, { passive: true });
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener("click", () => {
+        const targetCard = cards[idx];
+        if (!targetCard) return;
+        const left = targetCard.offsetLeft - (track.offsetWidth - targetCard.offsetWidth) / 2;
+        track.scrollTo({ left, behavior: "smooth" });
+        setActiveDot(idx);
+      });
+    });
+  }
 
   // Trigger smooth bar fill animation right after modal renders
   requestAnimationFrame(() => {
