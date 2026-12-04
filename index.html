@@ -419,10 +419,11 @@ header nav + nav,
     transform: translateY(0);
     transition-delay: 1.05s;
   }
+
 </style>
 </head>
-<body class="antialiased selection:bg-crimson/30 selection:text-crimson">
 
+<body class="antialiased selection:bg-crimson/30 selection:text-crimson">
 <div id="scroll-track">
   <div id="scroll-car-bar">
     <!-- Sleek Sports Car Silhouette facing right -->
@@ -514,14 +515,15 @@ header nav + nav,
           </span>
         </div>
       </a>
-
-      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium theme-text-secondary">
-        <a href="#/shop" data-nav-page="shop" onclick="navigateToPage('shop'); return false;" class="nav-page-link hover:text-crimson transition-colors">Shop All</a>
-        <a href="#/stories" data-nav-page="stories" onclick="navigateToPage('stories'); return false;" class="nav-page-link hover:text-crimson transition-colors">Client Stories</a>
-        <a href="#/about" data-nav-page="about" onclick="navigateToPage('about'); return false;" class="nav-page-link hover:text-crimson transition-colors">About</a>
-        <a href="#/faq" data-nav-page="faq" onclick="navigateToPage('faq'); return false;" class="nav-page-link hover:text-crimson transition-colors">FAQ</a>
-        <a href="#/contact" data-nav-page="contact" onclick="navigateToPage('contact'); return false;" class="nav-page-link hover:text-crimson transition-colors">Connect</a>
-      </nav>
+              <!-- Desktop Top Navigation -->
+        <nav class="hidden lg:flex items-center gap-7" aria-label="Primary Navigation">
+          <a href="#/home" data-nav-page="home" onclick="navigateToPage('home'); return false;" class="nav-page-link text-xs font-bold uppercase tracking-wider theme-text-secondary hover:text-crimson transition-colors">Home</a>
+          <a href="#/shop" data-nav-page="shop" onclick="navigateToPage('shop'); return false;" class="nav-page-link text-xs font-bold uppercase tracking-wider theme-text-secondary hover:text-crimson transition-colors">Shop All</a>
+          <a href="#/stories" data-nav-page="stories" onclick="navigateToPage('stories'); return false;" class="nav-page-link text-xs font-bold uppercase tracking-wider theme-text-secondary hover:text-crimson transition-colors">Client Stories</a>
+          <a href="#/about" data-nav-page="about" onclick="navigateToPage('about'); return false;" class="nav-page-link text-xs font-bold uppercase tracking-wider theme-text-secondary hover:text-crimson transition-colors">About</a>
+          <a href="#/faq" data-nav-page="faq" onclick="navigateToPage('faq'); return false;" class="nav-page-link text-xs font-bold uppercase tracking-wider theme-text-secondary hover:text-crimson transition-colors">FAQ</a>
+          <a href="#/contact" data-nav-page="contact" onclick="navigateToPage('contact'); return false;" class="nav-page-link text-xs font-bold uppercase tracking-wider theme-text-secondary hover:text-crimson transition-colors">Connect</a>
+        </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
   <div class="relative inline-flex items-center" data-fpj-fav-dropdown-wrap>
@@ -1512,12 +1514,7 @@ header nav + nav,
               </div>
             </div>
             <div id="newPhotoGrid" class="flex flex-wrap gap-2.5"></div>
-            <div class="flex gap-2 pt-1">
-              <input type="url" id="newPhotoUrlInput" placeholder="Paste image or video URL &amp; click + Add URL" class="flex-1 min-w-0 w-full px-3 py-1.5 rounded-lg theme-elevated border theme-border text-xs theme-text-primary focus:outline-none focus:border-crimson" />
-              <button type="button" onclick="addPhotoUrlFromInput('new')" class="px-3 py-1.5 rounded-lg theme-elevated border theme-border hover:border-crimson text-[11px] font-bold theme-text-primary hover:text-crimson transition-colors shrink-0 whitespace-nowrap">
-                + Add URL
-              </button>
-            </div>
+            
             <input type="file" id="newPhotoFileInput" accept="image/*,video/*" multiple class="hidden" onchange="handlePhotoFilesSelected(event, 'new')" />
           </div>
         </form>
@@ -1926,7 +1923,7 @@ header nav + nav,
     let editProductPhotosMap = {};
     let currentLightboxPhotoIdx = 0;
     let draggedMediaState = null;
-    const MAX_PRODUCT_PHOTOS = 9;
+    const MAX_PRODUCT_PHOTOS = 12;
     let editingProductId = null;
     let adminSortMode = "default";
     let adminCategoryFilter = "All";
@@ -2478,7 +2475,10 @@ return `
             <div>
               <div class="relative aspect-square w-full overflow-hidden bg-[#121011]">
                 <div onclick="if (window.__galleryDragged) return; openLightbox(${art.id}, false)" class="w-full h-full cursor-pointer transform group-hover:scale-105 transition-transform duration-700 ease-out">
-                  ${renderThumbnail(art, photoIdx)}
+                                    ${(photoIdx === 0 && art.studioCoverUrl)
+                    ? `<img src="${art.studioCoverUrl}" alt="${art.title}" class="w-full h-full object-contain p-3 bg-[#121011]" />`
+                    : renderThumbnail(art, photoIdx)
+                  }
                 </div>
 
                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md ${art.sold ? 'bg-black/90 text-crimson border border-crimson' : (art.bestseller ? 'bg-crimson text-white' : 'bg-[#121011]/85 text-[#E3DCDE] border border-white/15')} text-[10px] font-bold uppercase tracking-wider pointer-events-none">
@@ -3814,6 +3814,7 @@ function persistState() {
             listedAt: row.listed_at || "",
             adminNote: row.admin_note || "",
             imageUrl: row.image_url || "",
+            studioCoverUrl: row.studio_cover_url || "",
             images: Array.isArray(row.images) ? row.images : [],
             media: Array.isArray(row.media) ? row.media : [],
             description: row.description || ""
@@ -3878,6 +3879,7 @@ function persistState() {
     sold: Boolean(p.sold),
     listed_at: p.listedAt || "",
     image_url: p.imageUrl || "",
+    studio_cover_url: p.studioCoverUrl || "",
     images: Array.isArray(p.images) ? p.images : [],
     media: Array.isArray(p.media) ? p.media : [],
     description: p.description || "",
@@ -4547,7 +4549,7 @@ function persistState() {
       const nextImages = nextMedia.map(m => m.url);
       const nextImageUrl = firstImg ? firstImg.url : nextMedia[0].url;
 
-      const updated = {
+            const updated = {
         ...prod,
         title: titleVal || prod.title,
         category: catVal,
@@ -4560,13 +4562,15 @@ function persistState() {
         edition: bestsellerVal ? "Bestseller" : "Showroom Unit",
         media: nextMedia,
         images: nextImages,
-        imageUrl: nextImageUrl
+        imageUrl: nextImageUrl,
+        studioCoverUrl: (window.editDraftStudioCovers && window.editDraftStudioCovers[id]) || prod.studioCoverUrl || ""
       };
 
       const idx = ARTWORKS.findIndex(p => p.id === id);
       if (idx !== -1) ARTWORKS[idx] = updated;
 
       delete editProductPhotosMap[id];
+      if (window.editDraftStudioCovers) delete window.editDraftStudioCovers[id];
       saveStagedMediaToVault(id);
       photoSlideIndices[id] = 0;
       editingProductId = null;
@@ -4653,7 +4657,7 @@ function persistState() {
           </div>
                 <div class="p-3 rounded-xl theme-elevated border border-dashed theme-border space-y-2" ondragover="event.preventDefault()" ondrop="handlePhotoDrop(event, ${p.id})">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-[11px] font-bold uppercase tracking-wider theme-text-primary">Vehicle Photos &amp; Videos (<span id="editPhotoCount-${p.id}">0</span>/9)</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider theme-text-primary">Vehicle Photos &amp; Videos (<span id="editPhotoCount-${p.id}">0</span>/12)</span>
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="text-[10px] theme-text-muted">Auto-saved locally • Drag to reorder</span>
                       <button type="button" onclick="syncTargetMediaToSupabase(${p.id})" class="px-2.5 py-1 rounded-lg bg-crimson/15 border border-crimson/40 hover:bg-crimson hover:text-white text-[10px] font-bold uppercase tracking-wider text-crimson transition-colors">
@@ -4662,12 +4666,7 @@ function persistState() {
                     </div>
                   </div>
                   <div id="editPhotoGrid-${p.id}" class="flex flex-wrap gap-2"></div>
-                  <div class="flex gap-2">
-                    <input type="url" id="editPhotoUrlInput-${p.id}" placeholder="Paste image or video URL &amp; click + Add URL" class="flex-1 min-w-0 w-full px-2.5 py-1.5 rounded-lg theme-surface border theme-border text-[11px] theme-text-primary focus:outline-none focus:border-crimson" />
-                    <button type="button" onclick="addPhotoUrlFromInput(${p.id})" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg theme-surface border theme-border hover:border-crimson text-[10px] font-bold theme-text-primary hover:text-crimson transition-colors">
-                      + Add URL
-                    </button>
-                  </div>
+
                   <input type="file" id="editPhotoFileInput-${p.id}" accept="image/*,video/*" multiple class="hidden" onchange="handlePhotoFilesSelected(event, ${p.id})" />
                 </div>
                 <textarea id="edit-desc-${p.id}" rows="4" placeholder="Paste or type vehicle description (auto-preserves spaces &amp; Enter line breaks)" class="w-full px-3 py-2 rounded-lg theme-elevated border theme-border theme-text-primary text-xs whitespace-pre-wrap resize-y focus:outline-none focus:border-crimson">${(p.description || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
@@ -4739,7 +4738,7 @@ function persistState() {
       }).join("");
     }
 
-    async function adminAddProduct(event) {
+       async function adminAddProduct(event) {
       event.preventDefault();
       const formEl = event.currentTarget || event.target;
       try {
@@ -4792,6 +4791,7 @@ function persistState() {
         fuel_type: fuelType,
         brand,
         imageUrl,
+        studioCoverUrl: newDraftStudioCoverUrl || "",
         images,
         media,
         etsyUrl: null,
@@ -6054,6 +6054,44 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
     attributes: true,
     attributeFilter: ['class', 'style']
   });
+</script>
+
+<script>
+      let newDraftStudioCoverUrl = "";
+
+    function saveGeminiApiKey() {
+      const input = document.getElementById("geminiApiKeyInput");
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) {
+        showToast("Please paste your Gemini API key first");
+        return;
+      }
+      localStorage.setItem("fpj_gemini_api_key", val);
+      input.value = "";
+      showToast("Gemini API key saved privately in this browser!");
+    }
+
+    async function imageUrlToBase64(url) {
+      if (url.startsWith("data:")) {
+        const [meta, data] = url.split(",");
+        const mimeType = meta.match(/data:(.*?);/)?.[1] || "image/jpeg";
+        return { mimeType, data };
+      }
+      const res = await fetch(url);
+      const blob = await res.blob();
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const dataUrl = reader.result;
+          const [meta, data] = dataUrl.split(",");
+          const mimeType = meta.match(/data:(.*?);/)?.[1] || "image/jpeg";
+          resolve({ mimeType, data });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
 </script>
 </body>
 </html>
