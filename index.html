@@ -419,7 +419,48 @@ header nav + nav,
     transform: translateY(0);
     transition-delay: 1.05s;
   }
+/* Showroom Background (Dark Mode Default) */
+.fpj-showroom-bg {
+  background-image:
+    linear-gradient(to bottom, rgba(10, 10, 12, 0.78), rgba(10, 10, 12, 0.90)),
+    url('./showroom-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
 
+/* Showroom Background (Light Mode) */
+html:not(.dark) .fpj-showroom-bg {
+  background-image:
+    linear-gradient(to bottom, rgba(244, 244, 246, 0.78), rgba(235, 236, 240, 0.88)),
+    url('./showroom-bg.jpg');
+}
+
+/* Frosted Glass Vehicle Card (Dark Mode Default) */
+.fpj-glass-card {
+  background: rgba(24, 24, 27, 0.58) !important;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.42);
+}
+
+.fpj-glass-card:hover {
+  background: rgba(32, 32, 36, 0.72) !important;
+  border-color: rgba(220, 38, 38, 0.55) !important;
+}
+
+/* Frosted Glass Vehicle Card (Light Mode) */
+html:not(.dark) .fpj-glass-card {
+  background: rgba(255, 255, 255, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.10);
+}
+
+html:not(.dark) .fpj-glass-card:hover {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-color: rgba(220, 38, 38, 0.50) !important;
+}
 </style>
 </head>
 
@@ -725,7 +766,7 @@ header nav + nav,
   </section>
 
   <!-- SHOP ALL PAGE -->
-  <section id="gallery" data-page="shop" class="page-section hidden pt-36 pb-20 border-t theme-border relative min-h-[75vh]">
+  <section id="gallery" data-page="shop" class="fpj-showroom-bg page-section hidden pt-36 pb-20 border-t theme-border relative min-h-[75vh]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
@@ -2457,7 +2498,7 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
         const isCompared = Array.isArray(window.fpjCompareIds) && window.fpjCompareIds.includes(art.id);
 
         return `
-          <article onclick="openLightbox(${art.id}, false)" class="art-card w-full rounded-2xl bg-[#161415] border border-white/10 hover:border-crimson/50 p-4 flex flex-col justify-between cursor-pointer transition-all duration-300 group">
+          <article onclick="openLightbox(${art.id}, false)" class="art-card fpj-glass-card w-full rounded-2xl border border-white/10 hover:border-crimson/50 p-4 flex flex-col justify-between cursor-pointer transition-all duration-300 group">
             <!-- Top Row: Status Pill + Compare + Heart -->
             <div class="flex items-center justify-between gap-2 z-10">
               <span class="px-2.5 py-1 rounded-full ${art.sold ? 'bg-crimson/20 text-crimson border border-crimson/40' : 'bg-white/[0.06] text-[#E3DCDE] border border-white/10'} text-[11px] font-semibold tracking-wide">
