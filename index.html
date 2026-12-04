@@ -2444,8 +2444,15 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
         const art = slides[idx];
 
         const condLabel = art.sold ? "SOLD" : (art.edition && art.edition !== "Showroom Unit" ? art.edition : "Used");
-        const metaLine = [art.year, art.mileage ? `${art.mileage} km` : "", art.transmission].filter(Boolean).join(" • ") || (art.category || "Showroom Unit");
-        const rightSubLabel = art.fuel_type || art.brand || art.artist || "";
+              const parsedBrand = (art.description?.match(/Brand:\s*([^\n\r]+)/i)?.[1] || art.brand || "").trim();
+      const parsedYear = (art.description?.match(/Year:\s*([^\n\r]+)/i)?.[1] || art.year || "").trim();
+      const parsedMileage = (art.description?.match(/Mileage:\s*([^\n\r]+)/i)?.[1] || art.mileage || "").toString().trim();
+      const parsedTrans = (art.description?.match(/Transmission:\s*([^\n\r]+)/i)?.[1] || art.transmission || "").trim();
+      const parsedFuel = (art.description?.match(/Fuel\s*Type:\s*([^\n\r]+)/i)?.[1] || art.fuel_type || "").trim();
+
+      const formattedMileage = parsedMileage ? (parsedMileage.toLowerCase().includes("km") ? parsedMileage : `${parsedMileage} km`) : "";
+      const metaLine = [parsedYear, formattedMileage, parsedTrans].filter(Boolean).join(" • ") || (art.category || "Showroom Unit");
+      const rightSubLabel = parsedFuel || parsedBrand || art.artist || "";
         const isFav = typeof isFpjFavorite === "function" ? isFpjFavorite(art.id) : false;
         const isCompared = Array.isArray(window.fpjCompareIds) && window.fpjCompareIds.includes(art.id);
 
@@ -6110,13 +6117,13 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
                   </div>
                   <h4 class="font-extrabold text-sm text-[#F9F6F6]">${car.title}</h4>
                   <p class="text-base font-extrabold text-crimson mt-1">₱${Number(car.basePrice || 0).toLocaleString("en-PH")}</p>
-                  <div class="mt-3 space-y-1.5 text-xs text-[#E3DCDE] border-t border-white/10 pt-2.5">
-                    <div class="flex justify-between"><span class="text-[#9E9597]">Brand:</span><span>${car.brand || "—"}</span></div>
-                    <div class="flex justify-between"><span class="text-[#9E9597]">Year:</span><span>${car.year || "—"}</span></div>
-                    <div class="flex justify-between"><span class="text-[#9E9597]">Mileage:</span><span>${car.mileage ? car.mileage + " km" : "—"}</span></div>
-                    <div class="flex justify-between"><span class="text-[#9E9597]">Transmission:</span><span>${car.transmission || "—"}</span></div>
-                    <div class="flex justify-between"><span class="text-[#9E9597]">Fuel:</span><span>${car.fuel_type || "—"}</span></div>
-                  </div>
+                              <div class="mt-3 space-y-1.5 text-xs text-[#E3DCDE] border-t border-white/10 pt-2.5">
+              <div class="flex justify-between"><span class="text-[#9E9597]">Brand:</span><span>${(car.description?.match(/Brand:\s*([^\n\r]+)/i)?.[1] || car.brand || "-").trim()}</span></div>
+              <div class="flex justify-between"><span class="text-[#9E9597]">Year:</span><span>${(car.description?.match(/Year:\s*([^\n\r]+)/i)?.[1] || car.year || "-").trim()}</span></div>
+              <div class="flex justify-between"><span class="text-[#9E9597]">Mileage:</span><span>${(() => { const m = (car.description?.match(/Mileage:\s*([^\n\r]+)/i)?.[1] || car.mileage || "").toString().trim(); return m ? (m.toLowerCase().includes("km") ? m : m + " km") : "-"; })()}</span></div>
+              <div class="flex justify-between"><span class="text-[#9E9597]">Transmission:</span><span>${(car.description?.match(/Transmission:\s*([^\n\r]+)/i)?.[1] || car.transmission || "-").trim()}</span></div>
+              <div class="flex justify-between"><span class="text-[#9E9597]">Fuel:</span><span>${(car.description?.match(/Fuel\s*Type:\s*([^\n\r]+)/i)?.[1] || car.fuel_type || "-").trim()}</span></div>
+            </div>
                 </div>
                   <a href="${"https://m.me" + "/460780050442410?text=" + encodeURIComponent(`Hi FPJ Car Display! I would like to inquire about: ${car.title} (₱${Number(car.basePrice).toLocaleString()})`)}" target="_blank" rel="noopener noreferrer" class="w-full py-2 rounded-xl bg-crimson hover:bg-burgundy text-white text-xs font-bold text-center transition-colors">
                   Inquire Unit
