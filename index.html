@@ -4564,7 +4564,7 @@ function persistState() {
       const nextImages = nextMedia.map(m => m.url);
       const nextImageUrl = firstImg ? firstImg.url : nextMedia[0].url;
 
-      const updated = {
+            const updated = {
         ...prod,
         title: titleVal || prod.title,
         category: catVal,
@@ -4577,13 +4577,15 @@ function persistState() {
         edition: bestsellerVal ? "Bestseller" : "Showroom Unit",
         media: nextMedia,
         images: nextImages,
-        imageUrl: nextImageUrl
+        imageUrl: nextImageUrl,
+        studioCoverUrl: (window.editDraftStudioCovers && window.editDraftStudioCovers[id]) || prod.studioCoverUrl || ""
       };
 
       const idx = ARTWORKS.findIndex(p => p.id === id);
       if (idx !== -1) ARTWORKS[idx] = updated;
 
       delete editProductPhotosMap[id];
+      if (window.editDraftStudioCovers) delete window.editDraftStudioCovers[id];
       saveStagedMediaToVault(id);
       photoSlideIndices[id] = 0;
       editingProductId = null;
@@ -4763,7 +4765,7 @@ function persistState() {
       }).join("");
     }
 
-    async function adminAddProduct(event) {
+       async function adminAddProduct(event) {
       event.preventDefault();
       const formEl = event.currentTarget || event.target;
       try {
@@ -4816,6 +4818,7 @@ function persistState() {
         fuel_type: fuelType,
         brand,
         imageUrl,
+        studioCoverUrl: newDraftStudioCoverUrl || "",
         images,
         media,
         etsyUrl: null,
@@ -4853,6 +4856,11 @@ function persistState() {
       persistState();
       if (formEl && typeof formEl.reset === "function") formEl.reset();
       renderPhotoUploader("new");
+      newDraftStudioCoverUrl = "";
+      const newCoverPreview = document.getElementById("studioCoverPreview-new");
+      if (newCoverPreview) {
+        newCoverPreview.innerHTML = `<span class="text-[10px] font-bold uppercase tracking-wider text-crimson shrink-0">Studio Cover</span><span class="text-[11px] theme-text-muted truncate">Upload 1 photo above, then click Change Cover</span>`;
+      }
       const placementEl = document.getElementById("newProdSortPlacement");
       if (placementEl) placementEl.value = placement;
       showToast(`Published "${title}"`);
@@ -6202,11 +6210,11 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
         const publicUrl = pubData.publicUrl;
 
         if (target === "new") {
-          newDraftStudioCoverUrl = publicUrl;
-        } else if (prod) {
-          prod.studioCoverUrl = publicUrl;
-          persistState();
-        }
+       newDraftStudioCoverUrl = publicUrl;
+     } else {
+       window.editDraftStudioCovers = window.editDraftStudioCovers || {};
+       window.editDraftStudioCovers[target] = publicUrl;
+     }
 
         if (previewEl) {
           previewEl.innerHTML = `<img src="${publicUrl}" alt="Studio Cover" class="h-10 w-20 object-contain rounded bg-[#121011]" /><span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Studio Cover Updated</span>`;
