@@ -461,6 +461,31 @@ html:not(.dark) .fpj-glass-card:hover {
   background: rgba(255, 255, 255, 0.82) !important;
   border-color: rgba(220, 38, 38, 0.50) !important;
 }
+/* Auto-adjust card text, badges, and buttons in Light Mode */
+html:not(.dark) .fpj-glass-card h3,
+html:not(.dark) .fpj-glass-card .text-\[\#F9F6F6\] {
+  color: #111827 !important; /* Dark charcoal for Title & Price */
+}
+
+html:not(.dark) .fpj-glass-card p,
+html:not(.dark) .fpj-glass-card .text-\[\#9E9597\] {
+  color: #4b5563 !important; /* Medium-dark slate for Year/Mileage/Fuel */
+}
+
+html:not(.dark) .fpj-glass-card > div:first-child > span:not(.text-crimson),
+html:not(.dark) .fpj-glass-card button:not(.bg-crimson) {
+  color: #1f2937 !important; /* Dark text for Used, Compare & Heart icons */
+  background-color: rgba(17, 24, 39, 0.06) !important;
+  border-color: rgba(17, 24, 39, 0.14) !important;
+}
+
+html:not(.dark) .fpj-glass-card button:not(.bg-crimson) span {
+  color: #1f2937 !important;
+}
+
+html:not(.dark) .fpj-glass-card button:not(.bg-crimson):hover {
+  background-color: rgba(17, 24, 39, 0.12) !important;
+}
 </style>
 </head>
 
