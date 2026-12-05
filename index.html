@@ -2051,7 +2051,17 @@ html:not(.dark) #testimonialsGrid > * h4 {
       </div>
 
       <!-- Smooth Area Line Chart Canvas -->
-     <div id="adminSalesAreaChartWrap" class="relative w-full h-56 sm:h-64 select-none"></div>
+         <!-- Month History Selector -->
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-semibold theme-text-muted">Viewing Month:</span>
+      <select
+        id="adminSalesMonthSelect"
+        onchange="renderAdminSalesChart()"
+        class="px-3 py-1.5 rounded-xl text-xs font-bold theme-surface border theme-border theme-text-primary focus:outline-none focus:border-crimson cursor-pointer"
+      ></select>
+    </div>
+
+      <div id="adminSalesAreaChartWrap" class="relative w-full h-56 sm:h-64 select-none"></div>
     </div>
   </div>
 
@@ -3821,6 +3831,44 @@ function acknowledgeMonthlySalesReview() {
   if (typeof showToast === "function") showToast("Monthly sales review marked complete");
 }
 
+function populateSalesMonthSelector(soldItems) {
+  const select = document.getElementById("adminSalesMonthSelect");
+  if (!select) return;
+
+  const currentVal = select.value;
+  const now = new Date();
+  const monthKeys = new Set();
+
+  const curKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const prevKey = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
+  monthKeys.add(curKey);
+  monthKeys.add(prevKey);
+
+  soldItems.forEach(car => {
+    const rawDate = car.soldAt || car.soldDate || car.updated_at || car.created_at;
+    if (!rawDate) return;
+    const d = new Date(rawDate);
+    if (!isNaN(d.getTime())) {
+      monthKeys.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+    }
+  });
+
+  const sortedKeys = Array.from(monthKeys).sort().reverse();
+  select.innerHTML = sortedKeys.map(key => {
+    const parts = key.split("-");
+    const labelDate = new Date(Number(parts.at(0)), Number(parts.at(1)) - 1, 1);
+    const label = labelDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    return `<option value="${key}">${label}</option>`;
+  }).join("");
+
+  if (currentVal && sortedKeys.includes(currentVal)) {
+    select.value = currentVal;
+  } else {
+    select.value = curKey;
+  }
+}
+
 function renderAdminSalesChart() {
   checkMonthlySalesReminder();
 
@@ -3829,14 +3877,23 @@ function renderAdminSalesChart() {
 
   const isDark = document.documentElement.classList.contains("dark");
   const now = new Date();
-  const thisYear = now.getFullYear();
-  const thisMonth = now.getMonth();
+  const items = Array.isArray(ARTWORKS) ? ARTWORKS : new Array();
+  const soldItems = items.filter(a => a.sold);
+
+  populateSalesMonthSelector(soldItems);
+
+  const select = document.getElementById("adminSalesMonthSelect");
+  let thisYear = now.getFullYear();
+  let thisMonth = now.getMonth();
+  if (select && select.value) {
+    const parts = select.value.split("-");
+    thisYear = Number(parts.at(0));
+    thisMonth = Number(parts.at(1)) - 1;
+  }
+
   const lastMonthDate = new Date(thisYear, thisMonth - 1, 1);
   const lastYear = lastMonthDate.getFullYear();
   const lastMonth = lastMonthDate.getMonth();
-
-  const items = Array.isArray(ARTWORKS) ? ARTWORKS : new Array();
-  const soldItems = items.filter(a => a.sold);
 
   const buckets = Array.of("Day 1-5", "Day 6-10", "Day 11-15", "Day 16-20", "Day 21-25", "Day 26-30");
   const thisMonthSeries = new Array(6).fill(0);
@@ -3847,7 +3904,7 @@ function renderAdminSalesChart() {
 
   soldItems.forEach(car => {
     const price = Number(car.basePrice || 0);
-    const rawDate = car.soldDate || car.updated_at || car.created_at;
+    const rawDate = car.soldAt || car.soldDate || car.updated_at || car.created_at;
     const d = rawDate ? new Date(rawDate) : now;
     const bucketIdx = Math.min(5, Math.floor((d.getDate() - 1) / 5));
 
@@ -5155,6 +5212,7 @@ function persistState() {
         delete prod.soldAt;
       }
       persistState();
+      if (typeof renderAdminSalesChart === "function") renderAdminSalesChart();
       showToast(prod.sold ? `Moved "${prod.title}" to Sold Vehicles Catalog` : `Restored "${prod.title}" to Active Catalog`);
     }
 
