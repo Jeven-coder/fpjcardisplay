@@ -6228,8 +6228,13 @@ if (fpjGalleryEl) {
 }
 
 function openFpjCompareModal() {
-  if (!window.fpjCompareList || window.fpjCompareList.length < 2) {
-    alert("Please select at least 2 vehicles to compare.");
+  const compareIds = Array.isArray(window.fpjCompareIds) ? window.fpjCompareIds : [];
+  const selectedCars = compareIds
+    .map(id => getFpjCatalogItems().find(c => String(c.id) === String(id)))
+    .filter(Boolean);
+
+  if (selectedCars.length < 2) {
+    if (typeof showToast === "function") showToast("Select at least 2 vehicles to compare");
     return;
   }
 
@@ -6237,8 +6242,8 @@ function openFpjCompareModal() {
   if (existing) existing.remove();
 
   // Extract numeric values for comparison
-  const items = window.fpjCompareList.map(car => {
-    const rawPrice = Number(String(car.price || 0).replace(/[^0-9.]/g, "")) || 0;
+  const items = selectedCars.map(car => {
+    const rawPrice = Number(String(car.basePrice ?? car.price ?? 0).replace(/[^0-9.]/g, "")) || 0;
     const rawYear = Number(String(car.year || 0).replace(/[^0-9]/g, "")) || 0;
     const rawMileage = Number(String(car.mileage || 0).replace(/[^0-9.]/g, "")) || 0;
     return { ...car, rawPrice, rawYear, rawMileage };
@@ -6321,7 +6326,7 @@ function openFpjCompareModal() {
       : (car.mileage || "N/A");
 
     const title = [car.year, car.make, car.model].filter(Boolean).join(" ") || car.title || "Vehicle";
-    const imgSrc = car.image || (Array.isArray(car.images) && car.images[0]) || "";
+    const imgSrc = car.imageUrl || car.image || (Array.isArray(car.images) && car.images[0]) || "";
     const msgText = encodeURIComponent("Hi! I'm interested in comparing/inquiring about the " + title + ".");
 
     return `
@@ -6334,7 +6339,7 @@ function openFpjCompareModal() {
             }
             <button
               type="button"
-              onclick="removeFromFpjCompare('${car.id}'); openFpjCompareModal();"
+              onclick="toggleFpjCompare('${car.id}'); if ((window.fpjCompareIds || []).length >= 2) { openFpjCompareModal(); } else { document.getElementById('fpjCompareModal')?.remove(); }"
               class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/70 hover:bg-red-600 text-white text-xs flex items-center justify-center transition"
               title="Remove from compare"
             >✕</button>
