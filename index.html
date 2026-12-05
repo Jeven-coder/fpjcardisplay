@@ -45,8 +45,101 @@
       }
     }
   </script>
+
   <style>
-    
+    .showroom-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 25%, #23262a 0%, #161719 75%);
+}
+
+.showroom-watermark {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Montserrat', 'Arial Black', sans-serif;
+  font-size: clamp(3.5rem, 10vw, 8rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  opacity: 0.035;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.showroom-floor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 24%;
+  background: linear-gradient(180deg, #2b2d30 0%, #1e2022 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  z-index: 2;
+}
+
+.car-wrapper {
+  position: relative;
+  width: 74%;
+  max-width: 680px;
+  margin-bottom: 5.5%;
+  z-index: 3;
+  animation: carRollIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.car-image {
+  position: relative;
+  width: 100%;
+  height: auto;
+  display: block;
+  z-index: 3;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4));
+}
+
+.car-shadow-ambient {
+  position: absolute;
+  bottom: 2%;
+  left: 6%;
+  width: 88%;
+  height: 22px;
+  background: rgba(0, 0, 0, 0.75);
+  filter: blur(14px);
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.car-shadow-contact {
+  position: absolute;
+  bottom: 3%;
+  left: 10%;
+  width: 80%;
+  height: 8px;
+  background: #08090a;
+  filter: blur(4px);
+  border-radius: 50%;
+  z-index: 2;
+}
+
+@keyframes carRollIn {
+  0% {
+    opacity: 0.4;
+    transform: translateX(-28%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
     /* Sports-car scroll progress bar with car at the front */
 #scroll-track {
   position: fixed;
@@ -2163,9 +2256,8 @@ html:not(.dark) #testimonialsGrid > * h4 {
       if (item.type === "video") {
         const embedUrl = toEmbedVideoUrl(item.url);
         if (embedUrl) {
-          if (interactiveVideo) {
-            return `<iframe src="${embedUrl}" class="w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-          }
+          return `<iframe src="${embedUrl}" class="w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+              
           return `
             <div class="w-full h-full bg-[#121011] flex flex-col items-center justify-center gap-2 text-[#F9F6F6] p-4 text-center">
               <span class="w-12 h-12 rounded-full bg-crimson/90 flex items-center justify-center text-white text-lg shadow-lg">▶</span>
@@ -2176,8 +2268,21 @@ html:not(.dark) #testimonialsGrid > * h4 {
         }
         return `<video src="${item.url}" ${interactiveVideo ? "controls autoplay" : "muted loop autoplay"} playsinline class="w-full h-full ${interactiveVideo ? "object-contain" : "object-cover"} block bg-black"></video>`;
       }
-
-      return `<img src="${item.url}" alt="${(art.title || "Product").replace(/"/g, "&quot;")}" class="w-full h-full ${interactiveVideo ? "object-contain bg-[#0B090A]" : "object-cover"} block" />`;
+          if (interactiveVideo) {
+    const watermarkText = (art.brand || (art.title || "SHOWROOM").split(" ")[0]).toUpperCase();
+    return `
+      <div class="showroom-stage">
+        <div class="showroom-watermark">${watermarkText}</div>
+        <div class="showroom-floor"></div>
+        <div class="car-wrapper">
+          <div class="car-shadow-ambient"></div>
+          <div class="car-shadow-contact"></div>
+          <img src="${item.url}" alt="${(art.title || "Product").replace(/"/g, "&quot;")}" class="car-image" />
+        </div>
+      </div>
+    `;
+  }
+  return `<img src="${item.url}" alt="${(art.title || "Product").replace(/"/g, "&quot;")}" class="w-full h-full object-cover block" />`;
     }
 
     function syncThemeUI() {
