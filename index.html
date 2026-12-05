@@ -3891,11 +3891,12 @@ function renderAdminSalesChart() {
     thisMonth = Number(parts.at(1)) - 1;
   }
 
+  const monthShort = new Date(thisYear, thisMonth, 1).toLocaleDateString("en-US", { month: "short" });
   const lastMonthDate = new Date(thisYear, thisMonth - 1, 1);
   const lastYear = lastMonthDate.getFullYear();
   const lastMonth = lastMonthDate.getMonth();
 
-  const buckets = Array.of("Day 1-5", "Day 6-10", "Day 11-15", "Day 16-20", "Day 21-25", "Day 26-30");
+  const buckets = Array.of("1-5", "6-10", "11-15", "16-20", "21-25", "26-30");
   const thisMonthSeries = new Array(6).fill(0);
   const lastMonthSeries = new Array(6).fill(0);
 
@@ -3947,8 +3948,8 @@ function renderAdminSalesChart() {
     }
   }
 
-  const W = 680, H = 220;
-  const padL = 56, padR = 18, padT = 24, padB = 32;
+  const W = 360, H = 190;
+  const padL = 56, padR = 14, padT = 18, padB = 34;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const maxVal = Math.max(100000, ...thisMonthSeries, ...lastMonthSeries);
@@ -3982,48 +3983,119 @@ function renderAdminSalesChart() {
   const gridColor = isDark ? "rgba(255,255,255,0.07)" : "rgba(15,23,42,0.08)";
   const tickColor = isDark ? "#71717a" : "#64748b";
   const lastStroke = isDark ? "rgba(161,161,170,0.45)" : "rgba(100,116,139,0.5)";
+  const guideColor = isDark ? "rgba(255,255,255,0.22)" : "rgba(15,23,42,0.18)";
+  const ringInner = isDark ? "#18181b" : "#ffffff";
 
   const yTicks = Array.of(0, 0.5, 1).map(t => {
     const y = (padT + plotH - t * plotH).toFixed(1);
     const val = Math.round(t * maxVal);
     return `
       <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridColor}" stroke-width="1" />
-      <text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" fill="${tickColor}" font-size="10" font-weight="600">${formatY(val)}</text>
+      <text x="${padL - 8}" y="${(Number(y) + 4.5).toFixed(1)}" text-anchor="end" fill="${tickColor}" font-size="13" font-weight="600">${formatY(val)}</text>
     `;
   }).join("");
 
   const xTicks = thisPts.map(p => `
-    <text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="${tickColor}" font-size="10" font-weight="600">${p.label}</text>
+    <text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="${tickColor}" font-size="13.5" font-weight="600">${p.label}</text>
   `).join("");
 
-  const dots = thisPts.map(p => `
+  const dots = thisPts.map((p, idx) => `
     <g>
-      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#E03E3E" stroke="#ffffff" stroke-width="1.5">
-        <title>${p.label}: ₱${p.val.toLocaleString("en-PH")}</title>
-      </circle>
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#E03E3E" stroke="${ringInner}" stroke-width="1.5" />
+      <rect x="${(p.x - plotW / 10).toFixed(1)}" y="${padT}" width="${(plotW / 5).toFixed(1)}" height="${plotH}" fill="transparent" class="cursor-pointer" data-chart-idx="${idx}" />
     </g>
   `).join("");
 
   wrap.innerHTML = `
-    <div class="flex items-center justify-end gap-4 mb-1.5 text-[11px] font-semibold" style="color:${tickColor}">
+    <div class="flex items-center justify-end gap-4 mb-2 text-xs sm:text-sm font-semibold" style="color:${tickColor}">
       <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-crimson inline-block"></span>This Month</span>
       <span class="flex items-center gap-1.5"><span class="w-3 border-t-2 border-dashed inline-block" style="border-color:${lastStroke}"></span>Last Month</span>
     </div>
-    <svg viewBox="0 0 ${W} ${H}" class="w-full h-[calc(100%-22px)] overflow-visible">
-      <defs>
-        <linearGradient id="fpjCrimsonAreaGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#E03E3E" stop-opacity="0.38" />
-          <stop offset="100%" stop-color="#E03E3E" stop-opacity="0.0" />
-        </linearGradient>
-      </defs>
-      ${yTicks}
-      ${xTicks}
-      <path d="${lastLine}" fill="none" stroke="${lastStroke}" stroke-width="1.75" stroke-dasharray="5 5" />
-      <path d="${thisArea}" fill="url(#fpjCrimsonAreaGrad)" />
-      <path d="${thisLine}" fill="none" stroke="#E03E3E" stroke-width="2.5" stroke-linecap="round" />
-      ${dots}
-    </svg>
+    <div class="relative w-full h-[calc(100%-26px)]">
+      <div id="adminSalesTooltip" class="pointer-events-none hidden absolute z-20 -translate-x-1/2 -translate-y-[calc(100%+12px)] px-3 py-1.5 rounded-xl shadow-lg border text-center whitespace-nowrap transition-all duration-75 ${isDark ? "bg-zinc-100 text-zinc-900 border-zinc-300" : "bg-white text-slate-900 border-slate-200"}">
+        <div id="adminSalesTooltipVal" class="text-sm font-extrabold leading-tight">₱0</div>
+        <div id="adminSalesTooltipSub" class="text-xs font-semibold opacity-70 mt-0.5">Dec 1-5</div>
+      </div>
+      <svg id="adminSalesSvg" viewBox="0 0 ${W} ${H}" class="w-full h-full overflow-visible touch-pan-y">
+        <defs>
+          <linearGradient id="fpjCrimsonAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#E03E3E" stop-opacity="0.38" />
+            <stop offset="100%" stop-color="#E03E3E" stop-opacity="0.0" />
+          </linearGradient>
+        </defs>
+        ${yTicks}
+        ${xTicks}
+        <line id="adminSalesGuide" x1="0" y1="${padT}" x2="0" y2="${baseY}" stroke="${guideColor}" stroke-width="1.25" class="hidden" />
+        <path d="${lastLine}" fill="none" stroke="${lastStroke}" stroke-width="1.75" stroke-dasharray="5 5" />
+        <path d="${thisArea}" fill="url(#fpjCrimsonAreaGrad)" />
+        <path d="${thisLine}" fill="none" stroke="#E03E3E" stroke-width="2.5" stroke-linecap="round" />
+        ${dots}
+        <circle id="adminSalesActiveDot" cx="0" cy="0" r="5.5" fill="${ringInner}" stroke="#E03E3E" stroke-width="3" class="hidden pointer-events-none" />
+      </svg>
+    </div>
   `;
+
+  const svg = document.getElementById("adminSalesSvg");
+  const tooltip = document.getElementById("adminSalesTooltip");
+  const tooltipVal = document.getElementById("adminSalesTooltipVal");
+  const tooltipSub = document.getElementById("adminSalesTooltipSub");
+  const guide = document.getElementById("adminSalesGuide");
+  const activeDot = document.getElementById("adminSalesActiveDot");
+
+  const showPoint = idx => {
+    const pt = thisPts.at(idx);
+    if (!pt || !tooltip || !guide || !activeDot) return;
+
+    const xPct = (pt.x / W) * 100;
+    const yPct = (pt.y / H) * 100;
+
+    tooltipVal.textContent = formatY(pt.val);
+    tooltipSub.textContent = `${monthShort} ${pt.label}`;
+    tooltip.style.left = `${Math.min(88, Math.max(16, xPct))}%`;
+    tooltip.style.top = `${Math.max(24, yPct)}%`;
+    tooltip.classList.remove("hidden");
+
+    guide.setAttribute("x1", pt.x.toFixed(1));
+    guide.setAttribute("x2", pt.x.toFixed(1));
+    guide.classList.remove("hidden");
+
+    activeDot.setAttribute("cx", pt.x.toFixed(1));
+    activeDot.setAttribute("cy", pt.y.toFixed(1));
+    activeDot.classList.remove("hidden");
+  };
+
+  const hidePoint = () => {
+    if (tooltip) tooltip.classList.add("hidden");
+    if (guide) guide.classList.add("hidden");
+    if (activeDot) activeDot.classList.add("hidden");
+  };
+
+    const handlePointer = clientX => {
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    const relX = ((clientX - rect.left) / rect.width) * W;
+    let closest = 0;
+    let minDist = Infinity;
+    thisPts.forEach((p, i) => {
+      const dist = Math.abs(p.x - relX);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = i;
+      }
+    });
+    showPoint(closest);
+  };
+
+  if (svg) {
+    svg.addEventListener("mousemove", e => handlePointer(e.clientX));
+    svg.addEventListener("mouseleave", hidePoint);
+    svg.addEventListener("touchstart", e => {
+      if (e.touches.length) handlePointer(e.touches[0].clientX);
+    }, { passive: true });
+    svg.addEventListener("touchmove", e => {
+      if (e.touches.length) handlePointer(e.touches[0].clientX);
+    }, { passive: true });
+  }
 }
 
     async function signOutAdmin() {
