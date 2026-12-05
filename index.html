@@ -91,6 +91,21 @@
   z-index: 2;
 }
 
+/* Light Theme Showroom Overrides */
+html:not(.dark) .showroom-stage {
+  background: radial-gradient(circle at 50% 45%, #f8fafc 0%, #e2e8f0 75%);
+}
+
+html:not(.dark) .showroom-watermark {
+  color: #0f172a;
+  opacity: 0.06;
+}
+
+html:not(.dark) .showroom-floor {
+  background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
 .car-wrapper {
   position: relative;
   width: 74%;
@@ -2305,7 +2320,7 @@ html:not(.dark) #testimonialsGrid > * h4 {
       </div>
     `;
   }
-    return `<img src="${item.url}" alt="${(art.title || "Product").replace(/"/g, "&quot;")}" class="w-full h-full ${interactiveVideo ? "object-contain bg-[#08090A]" : "object-cover"} block" />`;
+      return `<img src="${item.url}" alt="${(art.title || "Product").replace(/"/g, "&quot;")}" class="w-full h-full ${interactiveVideo ? "object-contain bg-slate-100 dark:bg-[#08090A]" : "object-cover"} block" />`;
     }
 
     function syncThemeUI() {
