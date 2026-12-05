@@ -106,6 +106,64 @@ html:not(.dark) .showroom-floor {
   border-top: 1px solid rgba(15, 23, 42, 0.08);
 }
 
+/* Light Theme Full Lightbox Modal Blend */
+html:not(.dark) #lightboxModal {
+  background-color: rgba(15, 23, 42, 0.55) !important;
+}
+
+html:not(.dark) #lightboxModal > div {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25) !important;
+}
+
+/* Modal header, panels, and borders */
+html:not(.dark) #lightboxModal [class*="bg-[#"],
+html:not(.dark) #lightboxModal [class*="bg-zinc-9"],
+html:not(.dark) #lightboxModal [class*="bg-neutral-9"],
+html:not(.dark) #lightboxModal [class*="bg-slate-9"] {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+html:not(.dark) #lightboxModal [class*="border-white"] {
+  border-color: #e2e8f0 !important;
+}
+
+/* Title, Price, and Specs Typography */
+html:not(.dark) #lightboxModal h1,
+html:not(.dark) #lightboxModal h2,
+html:not(.dark) #lightboxModal h3,
+html:not(.dark) #lightboxModal .text-white {
+  color: #0f172a !important;
+}
+
+html:not(.dark) #lightboxModal .text-zinc-300,
+html:not(.dark) #lightboxModal .text-zinc-400,
+html:not(.dark) #lightboxModal .text-slate-300,
+html:not(.dark) #lightboxModal .text-slate-400 {
+  color: #475569 !important;
+}
+
+/* Keep primary red CTA buttons white-text */
+html:not(.dark) #lightboxModal button[class*="bg-red-"],
+html:not(.dark) #lightboxModal button[class*="from-red-"],
+html:not(.dark) #lightboxModal a[class*="bg-red-"] {
+  color: #ffffff !important;
+}
+
+/* Secondary buttons (Loan Calculator, Close X, Arrows) */
+html:not(.dark) #lightboxModal button:not([class*="bg-red-"]):not([class*="from-red-"]) {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html:not(.dark) #lightboxModal button:not([class*="bg-red-"]):not([class*="from-red-"]):hover {
+  background-color: #e2e8f0 !important;
+}
+
 .car-wrapper {
   position: relative;
   width: 74%;
@@ -1275,6 +1333,7 @@ html:not(.dark) #testimonialsGrid > * h4 {
               <span>Loan Calculator</span>
             </button>
           </div>
+          <div id="lbSimilarVehiclesGrid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
         </div>
       </div>
     </div>
@@ -2729,23 +2788,27 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
       }
 
       emptyState.classList.add("hidden");
+            grid.innerHTML = buildShopAllCardsHtml(items);
+    }
+
+    function buildShopAllCardsHtml(items) {
       const groups = groupProductsByName(items);
 
-      grid.innerHTML = groups.map(group => {
+      return groups.map(group => {
         const slides = group.items;
         const idx = (slideIndices[group.groupKey] || 0) % slides.length;
         const art = slides[idx];
 
         const condLabel = art.sold ? "SOLD" : (art.edition && art.edition !== "Showroom Unit" ? art.edition : "Used");
-              const parsedBrand = (art.description?.match(/Brand:\s*([^\n\r]+)/i)?.[1] || art.brand || "").trim();
-      const parsedYear = (art.description?.match(/Year:\s*([^\n\r]+)/i)?.[1] || art.year || "").trim();
-      const parsedMileage = (art.description?.match(/Mileage:\s*([^\n\r]+)/i)?.[1] || art.mileage || "").toString().trim();
-      const parsedTrans = (art.description?.match(/Transmission:\s*([^\n\r]+)/i)?.[1] || art.transmission || "").trim();
-      const parsedFuel = (art.description?.match(/Fuel\s*Type:\s*([^\n\r]+)/i)?.[1] || art.fuel_type || "").trim();
+        const parsedBrand = (art.description?.match(/Brand:\s*([^\n\r]+)/i)?.[1] || art.brand || "").trim();
+        const parsedYear = (art.description?.match(/Year:\s*([^\n\r]+)/i)?.[1] || art.year || "").trim();
+        const parsedMileage = (art.description?.match(/Mileage:\s*([^\n\r]+)/i)?.[1] || art.mileage || "").toString().trim();
+        const parsedTrans = (art.description?.match(/Transmission:\s*([^\n\r]+)/i)?.[1] || art.transmission || "").trim();
+        const parsedFuel = (art.description?.match(/Fuel\s*Type:\s*([^\n\r]+)/i)?.[1] || art.fuel_type || "").trim();
 
-      const formattedMileage = parsedMileage ? (parsedMileage.toLowerCase().includes("km") ? parsedMileage : `${parsedMileage} km`) : "";
-      const metaLine = [parsedYear, formattedMileage, parsedTrans].filter(Boolean).join(" • ") || (art.category || "Showroom Unit");
-      const rightSubLabel = parsedFuel || parsedBrand || art.artist || "";
+        const formattedMileage = parsedMileage ? (parsedMileage.toLowerCase().includes("km") ? parsedMileage : `${parsedMileage} km`) : "";
+        const metaLine = [parsedYear, formattedMileage, parsedTrans].filter(Boolean).join(" • ") || (art.category || "Showroom Unit");
+        const rightSubLabel = parsedFuel || parsedBrand || art.artist || "";
         const isFav = typeof isFpjFavorite === "function" ? isFpjFavorite(art.id) : false;
         const isCompared = Array.isArray(window.fpjCompareIds) && window.fpjCompareIds.includes(art.id);
 
@@ -2797,6 +2860,27 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
           </article>
         `;
       }).join("");
+    }
+
+    function renderSimilarVehicles(currentArt) {
+      const grid = document.getElementById("lbSimilarVehiclesGrid");
+      if (!grid || !currentArt) return;
+
+      const currentCat = (currentArt.category || "").trim().toLowerCase();
+      const similarItems = ARTWORKS.filter(item =>
+        !item.sold &&
+        String(item.id) !== String(currentArt.id) &&
+        (item.category || "").trim().toLowerCase() === currentCat
+      );
+
+      if (!similarItems.length) {
+        grid.innerHTML = "";
+        grid.classList.add("hidden");
+        return;
+      }
+
+      grid.classList.remove("hidden");
+      grid.innerHTML = buildShopAllCardsHtml(similarItems.slice(0, 4));
     }
 
     let galleryPanRaf = null;
@@ -2949,6 +3033,7 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
     const lbInquireBtn = document.getElementById("lbInquireMessengerBtn");
     if (lbInquireBtn) lbInquireBtn.href = `https://m.me/460780050442410?text=${lbMsg}`;
     const lbLoanBtn = document.getElementById("lbLoanCalcBtn");
+      renderSimilarVehicles(art);
     if (lbLoanBtn) lbLoanBtn.setAttribute("onclick", `openLoanCalculator(${JSON.stringify(art.id)})`);
 
       const etsyLink = document.getElementById("lbEtsyLink");
