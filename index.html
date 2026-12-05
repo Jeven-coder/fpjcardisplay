@@ -2171,12 +2171,12 @@ html:not(.dark) #testimonialsGrid > * h4 {
   </div>
 
   <!-- Toast Notification -->
-  <div id="toastNotification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
-    <div class="px-5 py-3 rounded-full theme-surface backdrop-blur-md border border-crimson/60 shadow-[0_0_25px_rgba(224,62,62,0.35)] flex items-center gap-2.5 text-sm theme-text-primary font-medium">
-      <span class="w-2 h-2 rounded-full bg-crimson"></span>
-      <span id="toastMessage">Added to Bag</span>
-    </div>
+<div id="toastNotification" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+  <div class="px-5 py-3 rounded-full theme-surface backdrop-blur-md border border-crimson/60 shadow-[0_0_25px_rgba(224,62,62,0.35)] flex items-center gap-2.5 text-sm theme-text-primary font-medium">
+    <span class="w-2 h-2 rounded-full bg-crimson"></span>
+    <span id="toastMessage"></span>
   </div>
+</div>
 
   <script>
     const ADMIN_PIN_HASH = "ecd2f54a438e0c6d1e0925980a968e94b13463231152036011a2ce135b7241aa";
