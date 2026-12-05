@@ -6173,7 +6173,12 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
   const gallerySection = document.getElementById("gallery");
   const isShopAllVisible = gallerySection && !gallerySection.classList.contains("hidden");
 
-  if (!isShopAllVisible || window.fpjCompareIds.length === 0) {
+  const hasOpenModal =
+    !!document.getElementById("fpjCompareModal") ||
+    Array.from(document.querySelectorAll('[id*="Modal"], [id*="modal"], [role="dialog"], .fixed.inset-0'))
+      .some(el => el.id !== "fpjFloatingCompareBar" && !el.classList.contains("hidden") && el.offsetParent !== null);
+
+  if (!isShopAllVisible || hasOpenModal || window.fpjCompareIds.length === 0) {
     if (bar) bar.remove();
     return;
   }
@@ -6218,14 +6223,13 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
   `;
 }
 
-// Auto-hide/show Compare Bar when switching pages
-const fpjGalleryEl = document.getElementById("gallery");
-if (fpjGalleryEl) {
-  new MutationObserver(() => renderFpjCompareBar()).observe(fpjGalleryEl, {
-    attributes: true,
-    attributeFilter: ["class"]
-  });
-}
+// Auto-hide/show Compare Bar when switching pages or opening modals
+new MutationObserver(() => renderFpjCompareBar()).observe(document.body, {
+  childList: true,
+  subtree: true,
+  attributes: true,
+  attributeFilter: ["class", "style"]
+});
 
 function openFpjCompareModal() {
   const compareIds = Array.isArray(window.fpjCompareIds) ? window.fpjCompareIds : [];
