@@ -3876,6 +3876,7 @@ function renderAdminSalesChart() {
   if (!wrap) return;
 
   const isDark = document.documentElement.classList.contains("dark");
+  const isDesktop = window.innerWidth >= 640;
   const now = new Date();
   const items = Array.isArray(ARTWORKS) ? ARTWORKS : new Array();
   const soldItems = items.filter(a => a.sold);
@@ -3948,8 +3949,13 @@ function renderAdminSalesChart() {
     }
   }
 
-  const W = 360, H = 190;
-  const padL = 56, padR = 14, padT = 18, padB = 34;
+  // Responsive coordinate space: wide full-bleed on desktop, 1:1 readable on mobile
+  const W = isDesktop ? 760 : 360;
+  const H = isDesktop ? 210 : 190;
+  const padL = isDesktop ? 62 : 56;
+  const padR = isDesktop ? 24 : 14;
+  const padT = isDesktop ? 26 : 18;
+  const padB = isDesktop ? 34 : 34;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const maxVal = Math.max(100000, ...thisMonthSeries, ...lastMonthSeries);
@@ -3980,8 +3986,8 @@ function renderAdminSalesChart() {
   const thisArea = `${thisLine} L ${thisPts.at(-1).x.toFixed(1)} ${baseY} L ${thisPts.at(0).x.toFixed(1)} ${baseY} Z`;
 
   const formatY = v => v >= 1000000 ? `₱${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `₱${Math.round(v / 1000)}k` : `₱${v}`;
-  const gridColor = isDark ? "rgba(255,255,255,0.07)" : "rgba(15,23,42,0.08)";
-  const tickColor = isDark ? "#71717a" : "#64748b";
+  const gridColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)";
+  const tickColor = isDark ? "#9ca3af" : "#64748b";
   const lastStroke = isDark ? "rgba(161,161,170,0.45)" : "rgba(100,116,139,0.5)";
   const guideColor = isDark ? "rgba(255,255,255,0.22)" : "rgba(15,23,42,0.18)";
   const ringInner = isDark ? "#18181b" : "#ffffff";
@@ -3990,20 +3996,13 @@ function renderAdminSalesChart() {
     const y = (padT + plotH - t * plotH).toFixed(1);
     const val = Math.round(t * maxVal);
     return `
-      <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridColor}" stroke-width="1" />
-      <text x="${padL - 8}" y="${(Number(y) + 4.5).toFixed(1)}" text-anchor="end" fill="${tickColor}" font-size="13" font-weight="600">${formatY(val)}</text>
+      <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridColor}" stroke-width="1" stroke-dasharray="3 3" />
+      <text x="${padL - 10}" y="${(Number(y) + 4.5).toFixed(1)}" text-anchor="end" fill="${tickColor}" font-size="13" font-weight="600">${formatY(val)}</text>
     `;
   }).join("");
 
   const xTicks = thisPts.map(p => `
-    <text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="${tickColor}" font-size="13.5" font-weight="600">${p.label}</text>
-  `).join("");
-
-  const dots = thisPts.map((p, idx) => `
-    <g>
-      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#E03E3E" stroke="${ringInner}" stroke-width="1.5" />
-      <rect x="${(p.x - plotW / 10).toFixed(1)}" y="${padT}" width="${(plotW / 5).toFixed(1)}" height="${plotH}" fill="transparent" class="cursor-pointer" data-chart-idx="${idx}" />
-    </g>
+    <text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="${tickColor}" font-size="13.5" font-weight="600">${isDesktop ? `Day ${p.label}` : p.label}</text>
   `).join("");
 
   wrap.innerHTML = `
@@ -4012,15 +4011,15 @@ function renderAdminSalesChart() {
       <span class="flex items-center gap-1.5"><span class="w-3 border-t-2 border-dashed inline-block" style="border-color:${lastStroke}"></span>Last Month</span>
     </div>
     <div class="relative w-full h-[calc(100%-26px)]">
-      <div id="adminSalesTooltip" class="pointer-events-none hidden absolute z-20 -translate-x-1/2 -translate-y-[calc(100%+12px)] px-3 py-1.5 rounded-xl shadow-lg border text-center whitespace-nowrap transition-all duration-75 ${isDark ? "bg-zinc-100 text-zinc-900 border-zinc-300" : "bg-white text-slate-900 border-slate-200"}">
-        <div id="adminSalesTooltipVal" class="text-sm font-extrabold leading-tight">₱0</div>
-        <div id="adminSalesTooltipSub" class="text-xs font-semibold opacity-70 mt-0.5">Dec 1-5</div>
+      <div id="adminSalesTooltip" class="pointer-events-none hidden absolute z-20 -translate-x-1/2 -translate-y-[calc(100%+14px)] px-3.5 py-2 rounded-2xl shadow-xl border text-center whitespace-nowrap transition-all duration-75 ${isDark ? "bg-zinc-100 text-zinc-900 border-zinc-300" : "bg-white text-slate-900 border-slate-200"}">
+        <div id="adminSalesTooltipVal" class="text-base font-extrabold leading-tight">₱0</div>
+        <div id="adminSalesTooltipSub" class="text-xs font-semibold text-zinc-500 mt-0.5">Dec 1-5</div>
       </div>
-      <svg id="adminSalesSvg" viewBox="0 0 ${W} ${H}" class="w-full h-full overflow-visible touch-pan-y">
+      <svg id="adminSalesSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="w-full h-full overflow-visible cursor-crosshair touch-pan-y">
         <defs>
           <linearGradient id="fpjCrimsonAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#E03E3E" stop-opacity="0.38" />
-            <stop offset="100%" stop-color="#E03E3E" stop-opacity="0.0" />
+            <stop offset="0%" stop-color="#E03E3E" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#E03E3E" stop-opacity="0.02" />
           </linearGradient>
         </defs>
         ${yTicks}
@@ -4029,7 +4028,6 @@ function renderAdminSalesChart() {
         <path d="${lastLine}" fill="none" stroke="${lastStroke}" stroke-width="1.75" stroke-dasharray="5 5" />
         <path d="${thisArea}" fill="url(#fpjCrimsonAreaGrad)" />
         <path d="${thisLine}" fill="none" stroke="#E03E3E" stroke-width="2.5" stroke-linecap="round" />
-        ${dots}
         <circle id="adminSalesActiveDot" cx="0" cy="0" r="5.5" fill="${ringInner}" stroke="#E03E3E" stroke-width="3" class="hidden pointer-events-none" />
       </svg>
     </div>
@@ -4051,8 +4049,8 @@ function renderAdminSalesChart() {
 
     tooltipVal.textContent = formatY(pt.val);
     tooltipSub.textContent = `${monthShort} ${pt.label}`;
-    tooltip.style.left = `${Math.min(88, Math.max(16, xPct))}%`;
-    tooltip.style.top = `${Math.max(24, yPct)}%`;
+    tooltip.style.left = `${Math.min(92, Math.max(12, xPct))}%`;
+    tooltip.style.top = `${Math.max(22, yPct)}%`;
     tooltip.classList.remove("hidden");
 
     guide.setAttribute("x1", pt.x.toFixed(1));
@@ -4097,6 +4095,11 @@ function renderAdminSalesChart() {
     }, { passive: true });
   }
 }
+
+window.addEventListener("resize", () => {
+  clearTimeout(window._salesChartResizeTimer);
+  window._salesChartResizeTimer = setTimeout(renderAdminSalesChart, 150);
+});
 
     async function signOutAdmin() {
       const client = getSupabaseClientInstance(true);
