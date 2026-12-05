@@ -6193,12 +6193,13 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
   const gallerySection = document.getElementById("gallery");
   const isShopAllVisible = gallerySection && !gallerySection.classList.contains("hidden");
 
-  const hasOpenModal =
-    !!document.getElementById("fpjCompareModal") ||
-    Array.from(document.querySelectorAll('[id*="Modal"], [id*="modal"], [role="dialog"], .fixed.inset-0'))
-      .some(el => el.id !== "fpjFloatingCompareBar" && !el.classList.contains("hidden") && el.offsetParent !== null);
+  const modalIds = ["fpjCompareModal", "lightboxModal", "loanCalculatorModal", "adminModal", "checkoutModal"];
+  const hasOpenModal = modalIds.some(id => {
+    const el = document.getElementById(id);
+    return el && !el.classList.contains("hidden");
+  });
 
-  if (!isShopAllVisible || hasOpenModal || window.fpjCompareIds.length === 0) {
+  if (!isShopAllVisible || hasOpenModal || !Array.isArray(window.fpjCompareIds) || window.fpjCompareIds.length === 0) {
     if (bar) bar.remove();
     return;
   }
@@ -6243,12 +6244,24 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
   `;
 }
 
-// Auto-hide/show Compare Bar when switching pages or opening modals
-new MutationObserver(() => renderFpjCompareBar()).observe(document.body, {
+// Auto-hide/show Compare Bar without lagging the page
+let fpjCompareBarTimer = null;
+const scheduleFpjCompareBar = () => {
+  clearTimeout(fpjCompareBarTimer);
+  fpjCompareBarTimer = setTimeout(() => renderFpjCompareBar(), 60);
+};
+new MutationObserver(scheduleFpjCompareBar).observe(document.body, {
   childList: true,
-  subtree: true,
-  attributes: true,
-  attributeFilter: ["class", "style"]
+  subtree: false
+});
+["gallery", "lightboxModal", "loanCalculatorModal", "adminModal", "checkoutModal"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    new MutationObserver(scheduleFpjCompareBar).observe(el, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+  }
 });
 
 function openFpjCompareModal() {
