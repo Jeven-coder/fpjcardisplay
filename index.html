@@ -135,22 +135,38 @@ html:not(.dark) #lightboxModal [class*="border-white"] {
 html:not(.dark) #lightboxModal h1,
 html:not(.dark) #lightboxModal h2,
 html:not(.dark) #lightboxModal h3,
-html:not(.dark) #lightboxModal .text-white {
+html:not(.dark) #lightboxModal .text-white,
+html:not(.dark) #lightboxModal [class*="text-[#F9F6F6]"] {
   color: #0f172a !important;
 }
 
+html:not(.dark) #lightboxModal p,
+html:not(.dark) #lightboxModal span,
+html:not(.dark) #lightboxModal li,
+html:not(.dark) #lightboxModal #lbDescription,
 html:not(.dark) #lightboxModal .text-zinc-300,
 html:not(.dark) #lightboxModal .text-zinc-400,
 html:not(.dark) #lightboxModal .text-slate-300,
-html:not(.dark) #lightboxModal .text-slate-400 {
-  color: #475569 !important;
+html:not(.dark) #lightboxModal .text-slate-400,
+html:not(.dark) #lightboxModal [class*="text-[#E3DCDE]"],
+html:not(.dark) #lightboxModal [class*="text-[#9E9597]"] {
+  color: #334155 !important;
 }
 
-/* Keep primary red CTA buttons white-text */
+/* Keep primary red CTA buttons and crimson accents properly colored */
 html:not(.dark) #lightboxModal button[class*="bg-red-"],
 html:not(.dark) #lightboxModal button[class*="from-red-"],
-html:not(.dark) #lightboxModal a[class*="bg-red-"] {
+html:not(.dark) #lightboxModal a[class*="bg-red-"],
+html:not(.dark) #lightboxModal a[class*="from-crimson"],
+html:not(.dark) #lightboxModal button[class*="bg-red-"] span,
+html:not(.dark) #lightboxModal button[class*="from-red-"] span,
+html:not(.dark) #lightboxModal a[class*="bg-red-"] span,
+html:not(.dark) #lightboxModal a[class*="from-crimson"] span {
   color: #ffffff !important;
+}
+
+html:not(.dark) #lightboxModal .text-crimson {
+  color: #dc2626 !important;
 }
 
 /* Secondary buttons (Loan Calculator, Close X, Arrows) */
@@ -162,6 +178,26 @@ html:not(.dark) #lightboxModal button:not([class*="bg-red-"]):not([class*="from-
 
 html:not(.dark) #lightboxModal button:not([class*="bg-red-"]):not([class*="from-red-"]):hover {
   background-color: #e2e8f0 !important;
+}
+
+/* Swipeable Similar Units inside Lightbox (Hide Used, Compare, Heart row) */
+#lbSimilarVehiclesGrid {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#lbSimilarVehiclesGrid::-webkit-scrollbar {
+  display: none;
+}
+
+#lbSimilarVehiclesGrid .art-card {
+  flex: 0 0 210px;
+  min-width: 210px;
+  scroll-snap-align: start;
+}
+
+#lbSimilarVehiclesGrid .art-card > div:first-child {
+  display: none !important;
 }
 
 .car-wrapper {
@@ -1333,7 +1369,10 @@ html:not(.dark) #testimonialsGrid > * h4 {
               <span>Loan Calculator</span>
             </button>
           </div>
-          <div id="lbSimilarVehiclesGrid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          <div id="lbSimilarVehiclesWrap" class="mt-4 hidden">
+  <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Similar Units</p>
+  <div id="lbSimilarVehiclesGrid" class="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2"></div>
+         </div>
         </div>
       </div>
     </div>
@@ -2862,9 +2901,10 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
       }).join("");
     }
 
-    function renderSimilarVehicles(currentArt) {
+        function renderSimilarVehicles(currentArt) {
+      const wrap = document.getElementById("lbSimilarVehiclesWrap");
       const grid = document.getElementById("lbSimilarVehiclesGrid");
-      if (!grid || !currentArt) return;
+      if (!wrap || !grid || !currentArt) return;
 
       const currentCat = (currentArt.category || "").trim().toLowerCase();
       const similarItems = ARTWORKS.filter(item =>
@@ -2875,12 +2915,13 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
 
       if (!similarItems.length) {
         grid.innerHTML = "";
-        grid.classList.add("hidden");
+        wrap.classList.add("hidden");
         return;
       }
 
-      grid.classList.remove("hidden");
-      grid.innerHTML = buildShopAllCardsHtml(similarItems.slice(0, 4));
+      wrap.classList.remove("hidden");
+      grid.innerHTML = buildShopAllCardsHtml(similarItems);
+      grid.scrollLeft = 0;
     }
 
     let galleryPanRaf = null;
