@@ -57,17 +57,20 @@
   align-items: flex-end;
   justify-content: center;
   background: radial-gradient(circle at 50% 25%, #23262a 0%, #161719 75%);
+  container-type: inline-size;
 }
 
 .showroom-watermark {
   position: absolute;
-  top: 18%;
+  top: 22%;
   left: 50%;
   transform: translateX(-50%);
+  width: 92%;
+  text-align: center;
   font-family: 'Montserrat', 'Arial Black', sans-serif;
-  font-size: clamp(3.5rem, 10vw, 8rem);
+  font-size: clamp(2.2rem, 12.5cqw, 6.5rem);
   font-weight: 900;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: #ffffff;
   opacity: 0.035;
   white-space: nowrap;
@@ -137,6 +140,14 @@
   100% {
     opacity: 1;
     transform: translateX(0);
+  }
+}
+
+/* Hide lightbox photo navigation arrows on mobile phones */
+@media (max-width: 768px) {
+  #lbPrevPhotoBtn,
+  #lbNextPhotoBtn {
+    display: none !important;
   }
 }
 
