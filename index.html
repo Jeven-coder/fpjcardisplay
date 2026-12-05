@@ -51,28 +51,29 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 360px;
+  min-height: 280px;
   overflow: hidden;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: radial-gradient(circle at 50% 25%, #23262a 0%, #161719 75%);
+  background: radial-gradient(circle at 50% 45%, #23262a 0%, #161719 75%);
   container-type: inline-size;
 }
 
 .showroom-watermark {
   position: absolute;
-  top: 22%;
+  bottom: 21%;
   left: 50%;
   transform: translateX(-50%);
-  width: 92%;
+  width: 94%;
   text-align: center;
   font-family: 'Montserrat', 'Arial Black', sans-serif;
-  font-size: clamp(2.2rem, 12.5cqw, 6.5rem);
+  font-size: clamp(2.8rem, 15.5cqw, 7.5rem);
   font-weight: 900;
-  letter-spacing: 0.06em;
+  line-height: 0.9;
+  letter-spacing: 0.04em;
   color: #ffffff;
-  opacity: 0.035;
+  opacity: 0.04;
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
@@ -143,11 +144,22 @@
   }
 }
 
-/* Hide lightbox photo navigation arrows on mobile phones */
+/* Hide lightbox photo navigation arrows & tune showroom stage on mobile phones */
 @media (max-width: 768px) {
   #lbPrevPhotoBtn,
   #lbNextPhotoBtn {
     display: none !important;
+  }
+
+  .showroom-stage {
+    aspect-ratio: 16 / 10;
+    height: auto;
+    min-height: 230px;
+  }
+
+  .car-wrapper {
+    width: 84%;
+    margin-bottom: 6%;
   }
 }
 
@@ -2279,7 +2291,7 @@ html:not(.dark) #testimonialsGrid > * h4 {
         }
         return `<video src="${item.url}" ${interactiveVideo ? "controls autoplay" : "muted loop autoplay"} playsinline class="w-full h-full ${interactiveVideo ? "object-contain" : "object-cover"} block bg-black"></video>`;
       }
-          if (interactiveVideo) {
+            if (interactiveVideo && safeIdx === 0) {
     const watermarkText = (art.brand || (art.title || "SHOWROOM").split(" ")[0]).toUpperCase();
     return `
       <div class="showroom-stage">
@@ -2293,7 +2305,7 @@ html:not(.dark) #testimonialsGrid > * h4 {
       </div>
     `;
   }
-  return `<img src="${item.url}" alt="${(art.title || "Product").replace(/"/g, "&quot;")}" class="w-full h-full object-cover block" />`;
+    return `<img src="${item.url}" alt="${(art.title || "Product").replace(/"/g, "&quot;")}" class="w-full h-full ${interactiveVideo ? "object-contain bg-[#08090A]" : "object-cover"} block" />`;
     }
 
     function syncThemeUI() {
