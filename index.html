@@ -1579,50 +1579,6 @@ html:not(.dark) #testimonialsGrid > * h4 {
           <button type="button" onclick="signOutAdmin()" class="px-3.5 py-1.5 rounded-xl theme-surface border theme-border hover:border-crimson text-xs font-bold text-crimson transition-colors shrink-0">
             Lock Admin
           </button>
-
-          <!-- Monthly Sales Analytics & 1-Month Review Reminder -->
-<div id="adminSalesAnalyticsSection" class="rounded-2xl theme-elevated border theme-border p-4 sm:p-5">
-
-  <!-- 1-Month Review Reminder Banner (Auto-shows every 30 days) -->
-  <div id="adminMonthlyReminderBanner" class="hidden mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-crimson/40 bg-crimson/10 px-4 py-3">
-    <div class="flex items-start sm:items-center gap-2.5">
-      <span class="mt-0.5 sm:mt-0 inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-crimson animate-pulse"></span>
-      <div>
-        <p class="text-xs font-extrabold uppercase tracking-wider text-crimson">1-Month Sales Review Reminder</p>
-        <p class="text-xs theme-text-muted mt-0.5">30 days have passed since your last monthly sales check. Review your sold units breakdown below.</p>
-      </div>
-    </div>
-    <button
-      type="button"
-      onclick="acknowledgeMonthlySalesReview()"
-      class="shrink-0 px-3.5 py-1.5 rounded-full bg-crimson hover:brightness-110 text-white text-[11px] font-bold uppercase tracking-wider transition cursor-pointer"
-    >
-      Mark as Reviewed
-    </button>
-  </div>
-
-  <!-- Header + Month-over-Month Comparison Summary -->
-  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-    <div>
-      <h3 class="text-sm font-extrabold theme-text-primary tracking-tight">Monthly Sales Breakdown</h3>
-      <p class="text-xs theme-text-muted mt-0.5">
-        This Month: <span id="adminThisMonthTotal" class="font-bold theme-text-primary">₱0</span>
-        (<span id="adminThisMonthUnits">0</span> sold) •
-        Last Month: <span id="adminLastMonthTotal" class="font-semibold theme-text-primary">₱0</span>
-        (<span id="adminLastMonthUnits">0</span> sold)
-      </p>
-    </div>
-
-    <!-- Month-over-Month Growth Badge -->
-    <div id="adminMomBadge" class="px-3 py-1 rounded-full text-xs font-extrabold border theme-border theme-text-muted">
-      0% vs Last Month
-    </div>
-  </div>
-
-  <!-- Smooth Area Line Chart Canvas -->
-  <div class="relative w-full h-56 sm:h-64">
-    <canvas id="adminSalesAreaChart"></canvas>
-  </div>
 </div>
 </div>
 
@@ -2036,7 +1992,68 @@ html:not(.dark) #testimonialsGrid > * h4 {
               <div id="adminSoldProductsList" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
             </div>
           </details>
+          <!-- Collapsible Monthly Sales Breakdown & 1-Month Review Reminder -->
+  <div id="adminSalesAnalyticsSection" class="mt-4 rounded-2xl theme-elevated border theme-border overflow-hidden">
+    <!-- Dropdown Header Toggle Button -->
+    <button
+      type="button"
+      onclick="toggleAdminSalesDropdown()"
+      class="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left hover:bg-crimson/5 transition cursor-pointer"
+    >
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-crimson/15 border border-crimson/30 flex items-center justify-center shrink-0 text-crimson">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7" />
+          </svg>
         </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-crimson">Monthly Sales Breakdown</h3>
+            <span id="adminReminderHeaderDot" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-crimson text-white animate-pulse">
+              1-Month Review Due
+            </span>
+          </div>
+          <p class="text-[11px] theme-text-muted truncate mt-0.5">
+            This Month: <span id="adminThisMonthTotal" class="font-bold theme-text-primary">₱0</span>
+            (<span id="adminThisMonthUnits">0</span> sold) •
+            Last Month: <span id="adminLastMonthTotal" class="font-semibold theme-text-primary">₱0</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span id="adminMomBadge" class="hidden sm:inline-block px-3 py-1 rounded-full text-xs font-extrabold border theme-border theme-text-muted">
+          0% vs Last Month
+        </span>
+        <svg id="adminSalesDropdownChevron" class="w-4 h-4 text-crimson transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </div>
+    </button>
+
+    <!-- Collapsible Dropdown Body -->
+    <div id="adminSalesDropdownBody" class="hidden border-t theme-border p-4 sm:p-5 space-y-4">
+      <!-- 1-Month Review Reminder Banner -->
+      <div id="adminMonthlyReminderBanner" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-crimson/40 bg-crimson/10 px-4 py-3">
+        <div class="flex items-start sm:items-center gap-2.5">
+          <span class="mt-0.5 sm:mt-0 inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-crimson animate-pulse"></span>
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-crimson">1-Month Sales Review Reminder</p>
+            <p class="text-xs theme-text-muted mt-0.5">30 days have passed since your last monthly sales check. Review your sold units breakdown below.</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="acknowledgeMonthlySalesReview()"
+          class="shrink-0 px-3.5 py-1.5 rounded-full bg-crimson hover:brightness-110 text-white text-[11px] font-bold uppercase tracking-wider transition cursor-pointer"
+        >
+          Mark as Reviewed
+        </button>
+      </div>
+
+      <!-- Smooth Area Line Chart Canvas -->
+      <div class="relative w-full h-56 sm:h-64">
+        <canvas id="adminSalesAreaChart"></canvas>
       </div>
     </div>
   </div>
@@ -3750,8 +3767,25 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
 
     let adminSalesChartInstance = null;
 
+function toggleAdminSalesDropdown() {
+  const body = document.getElementById("adminSalesDropdownBody");
+  const chevron = document.getElementById("adminSalesDropdownChevron");
+  if (!body) return;
+
+  const isHidden = body.classList.contains("hidden");
+  if (isHidden) {
+    body.classList.remove("hidden");
+    if (chevron) chevron.classList.add("rotate-180");
+    setTimeout(() => renderAdminSalesChart(), 30);
+  } else {
+    body.classList.add("hidden");
+    if (chevron) chevron.classList.remove("rotate-180");
+  }
+}
+
 function checkMonthlySalesReminder() {
   const banner = document.getElementById("adminMonthlyReminderBanner");
+  const headerDot = document.getElementById("adminReminderHeaderDot");
   if (!banner) return;
 
   const LAST_REVIEW_KEY = "fpj_last_monthly_sales_review";
@@ -3761,15 +3795,19 @@ function checkMonthlySalesReminder() {
 
   if (!lastReview || (now - lastReview) >= thirtyDaysMs) {
     banner.classList.remove("hidden");
+    if (headerDot) headerDot.classList.remove("hidden");
   } else {
     banner.classList.add("hidden");
+    if (headerDot) headerDot.classList.add("hidden");
   }
 }
 
 function acknowledgeMonthlySalesReview() {
   localStorage.setItem("fpj_last_monthly_sales_review", String(Date.now()));
   const banner = document.getElementById("adminMonthlyReminderBanner");
+  const headerDot = document.getElementById("adminReminderHeaderDot");
   if (banner) banner.classList.add("hidden");
+  if (headerDot) headerDot.classList.add("hidden");
   if (typeof showToast === "function") showToast("Monthly sales review marked complete");
 }
 
