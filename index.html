@@ -45,6 +45,7 @@
       }
     }
   </script>
+  <script src="https://jsdelivr.net"></script>
 
   <style>
     .showroom-stage {
@@ -1578,7 +1579,53 @@ html:not(.dark) #testimonialsGrid > * h4 {
           <button type="button" onclick="signOutAdmin()" class="px-3.5 py-1.5 rounded-xl theme-surface border theme-border hover:border-crimson text-xs font-bold text-crimson transition-colors shrink-0">
             Lock Admin
           </button>
-        </div>
+
+          <!-- Monthly Sales Analytics & 1-Month Review Reminder -->
+<div id="adminSalesAnalyticsSection" class="rounded-2xl theme-elevated border theme-border p-4 sm:p-5">
+
+  <!-- 1-Month Review Reminder Banner (Auto-shows every 30 days) -->
+  <div id="adminMonthlyReminderBanner" class="hidden mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-crimson/40 bg-crimson/10 px-4 py-3">
+    <div class="flex items-start sm:items-center gap-2.5">
+      <span class="mt-0.5 sm:mt-0 inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-crimson animate-pulse"></span>
+      <div>
+        <p class="text-xs font-extrabold uppercase tracking-wider text-crimson">1-Month Sales Review Reminder</p>
+        <p class="text-xs theme-text-muted mt-0.5">30 days have passed since your last monthly sales check. Review your sold units breakdown below.</p>
+      </div>
+    </div>
+    <button
+      type="button"
+      onclick="acknowledgeMonthlySalesReview()"
+      class="shrink-0 px-3.5 py-1.5 rounded-full bg-crimson hover:brightness-110 text-white text-[11px] font-bold uppercase tracking-wider transition cursor-pointer"
+    >
+      Mark as Reviewed
+    </button>
+  </div>
+
+  <!-- Header + Month-over-Month Comparison Summary -->
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div>
+      <h3 class="text-sm font-extrabold theme-text-primary tracking-tight">Monthly Sales Breakdown</h3>
+      <p class="text-xs theme-text-muted mt-0.5">
+        This Month: <span id="adminThisMonthTotal" class="font-bold theme-text-primary">₱0</span>
+        (<span id="adminThisMonthUnits">0</span> sold) •
+        Last Month: <span id="adminLastMonthTotal" class="font-semibold theme-text-primary">₱0</span>
+        (<span id="adminLastMonthUnits">0</span> sold)
+      </p>
+    </div>
+
+    <!-- Month-over-Month Growth Badge -->
+    <div id="adminMomBadge" class="px-3 py-1 rounded-full text-xs font-extrabold border theme-border theme-text-muted">
+      0% vs Last Month
+    </div>
+  </div>
+
+  <!-- Smooth Area Line Chart Canvas -->
+  <div class="relative w-full h-56 sm:h-64">
+    <canvas id="adminSalesAreaChart"></canvas>
+  </div>
+</div>
+</div>
+
         <!-- Backup & Restore Bar -->
         <div class="p-3.5 rounded-2xl theme-elevated border theme-border flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -3540,6 +3587,7 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
           if (modeEl) modeEl.textContent = "Local Admin Unlocked";
           if (emailEl) emailEl.textContent = "Saved in Browser Storage (Local PIN)";
         }
+        renderAdminSalesChart();
         renderCategoryControls();
         renderBundleSection();
         renderAdminBundleCard();
@@ -3699,6 +3747,191 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
     if (btn) btn.disabled = false;
   }
     }
+
+    let adminSalesChartInstance = null;
+
+function checkMonthlySalesReminder() {
+  const banner = document.getElementById("adminMonthlyReminderBanner");
+  if (!banner) return;
+
+  const LAST_REVIEW_KEY = "fpj_last_monthly_sales_review";
+  const lastReview = Number(localStorage.getItem(LAST_REVIEW_KEY) || 0);
+  const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+  const now = Date.now();
+
+  if (!lastReview || (now - lastReview) >= thirtyDaysMs) {
+    banner.classList.remove("hidden");
+  } else {
+    banner.classList.add("hidden");
+  }
+}
+
+function acknowledgeMonthlySalesReview() {
+  localStorage.setItem("fpj_last_monthly_sales_review", String(Date.now()));
+  const banner = document.getElementById("adminMonthlyReminderBanner");
+  if (banner) banner.classList.add("hidden");
+  if (typeof showToast === "function") showToast("Monthly sales review marked complete");
+}
+
+function renderAdminSalesChart() {
+  checkMonthlySalesReminder();
+
+  const canvas = document.getElementById("adminSalesAreaChart");
+  if (!canvas || typeof Chart === "undefined") return;
+
+  const isDark = document.documentElement.classList.contains("dark");
+  const now = new Date();
+  const thisYear = now.getFullYear();
+  const thisMonth = now.getMonth();
+  const lastMonthDate = new Date(thisYear, thisMonth - 1, 1);
+  const lastYear = lastMonthDate.getFullYear();
+  const lastMonth = lastMonthDate.getMonth();
+
+  const items = Array.isArray(ARTWORKS) ? ARTWORKS : [];
+  const soldItems = items.filter(a => a.sold);
+
+  const buckets = Array.of("Day 1-5", "Day 6-10", "Day 11-15", "Day 16-20", "Day 21-25", "Day 26-30");
+  const thisMonthSeries = new Array(6).fill(0);
+  const lastMonthSeries = new Array(6).fill(0);
+
+  let thisMonthTotal = 0, thisMonthUnits = 0;
+  let lastMonthTotal = 0, lastMonthUnits = 0;
+
+  soldItems.forEach(car => {
+    const price = Number(car.basePrice || 0);
+    const rawDate = car.soldDate || car.updated_at || car.created_at;
+    const d = rawDate ? new Date(rawDate) : now;
+    const bucketIdx = Math.min(5, Math.floor((d.getDate() - 1) / 5));
+
+    if (d.getFullYear() === thisYear && d.getMonth() === thisMonth) {
+      thisMonthTotal += price;
+      thisMonthUnits += 1;
+      thisMonthSeries[bucketIdx] += price;
+    } else if (d.getFullYear() === lastYear && d.getMonth() === lastMonth) {
+      lastMonthTotal += price;
+      lastMonthUnits += 1;
+      lastMonthSeries[bucketIdx] += price;
+    }
+  });
+
+  const elThisTotal = document.getElementById("adminThisMonthTotal");
+  const elThisUnits = document.getElementById("adminThisMonthUnits");
+  const elLastTotal = document.getElementById("adminLastMonthTotal");
+  const elLastUnits = document.getElementById("adminLastMonthUnits");
+  const elBadge = document.getElementById("adminMomBadge");
+
+  if (elThisTotal) elThisTotal.textContent = `₱${thisMonthTotal.toLocaleString("en-PH")}`;
+  if (elThisUnits) elThisUnits.textContent = String(thisMonthUnits);
+  if (elLastTotal) elLastTotal.textContent = `₱${lastMonthTotal.toLocaleString("en-PH")}`;
+  if (elLastUnits) elLastUnits.textContent = String(lastMonthUnits);
+
+  if (elBadge) {
+    if (lastMonthTotal === 0 && thisMonthTotal > 0) {
+      elBadge.textContent = "+100% vs Last Month";
+      elBadge.className = "px-3 py-1 rounded-full text-xs font-extrabold border border-emerald-500/30 bg-emerald-500/10 text-emerald-500";
+    } else if (lastMonthTotal > 0) {
+      const pct = Math.round(((thisMonthTotal - lastMonthTotal) / lastMonthTotal) * 100);
+      const sign = pct >= 0 ? "+" : "";
+      elBadge.textContent = `${sign}${pct}% vs Last Month`;
+      elBadge.className = pct >= 0
+        ? "px-3 py-1 rounded-full text-xs font-extrabold border border-emerald-500/30 bg-emerald-500/10 text-emerald-500"
+        : "px-3 py-1 rounded-full text-xs font-extrabold border border-crimson/40 bg-crimson/10 text-crimson";
+    } else {
+      elBadge.textContent = "0% vs Last Month";
+      elBadge.className = "px-3 py-1 rounded-full text-xs font-extrabold border theme-border theme-text-muted";
+    }
+  }
+
+  const ctx = canvas.getContext("2d");
+  const crimsonGrad = ctx.createLinearGradient(0, 0, 0, 240);
+  crimsonGrad.addColorStop(0, "rgba(224, 62, 62, 0.35)");
+  crimsonGrad.addColorStop(1, "rgba(224, 62, 62, 0.0)");
+
+  if (adminSalesChartInstance) adminSalesChartInstance.destroy();
+
+  adminSalesChartInstance = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: buckets,
+      datasets: Array.of(
+        {
+          label: "This Month",
+          data: thisMonthSeries,
+          borderColor: "#E03E3E",
+          backgroundColor: crimsonGrad,
+          borderWidth: 2.5,
+          tension: 0.38,
+          fill: true,
+          pointRadius: 0,
+          pointHoverRadius: 6,
+          pointHoverBackgroundColor: "#E03E3E",
+          pointHoverBorderColor: "#ffffff",
+          pointHoverBorderWidth: 2
+        },
+        {
+          label: "Last Month",
+          data: lastMonthSeries,
+          borderColor: isDark ? "rgba(161, 161, 170, 0.45)" : "rgba(100, 116, 139, 0.45)",
+          backgroundColor: "transparent",
+          borderWidth: 1.75,
+          borderDash: Array.of(5, 5),
+          tension: 0.38,
+          fill: false,
+          pointRadius: 0,
+          pointHoverRadius: 5
+        }
+      )
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: {
+          display: true,
+          labels: {
+            color: isDark ? "#a1a1aa" : "#475569",
+            boxWidth: 12,
+            font: { size: 11, weight: "600" }
+          }
+        },
+        tooltip: {
+          backgroundColor: "#ffffff",
+          titleColor: "#0f172a",
+          bodyColor: "#334155",
+          borderColor: "#e2e8f0",
+          borderWidth: 1,
+          padding: 10,
+          cornerRadius: 12,
+          displayColors: true,
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: ₱${Number(ctx.parsed.y || 0).toLocaleString("en-PH")}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: {
+            color: isDark ? "#71717a" : "#64748b",
+            font: { size: 11 }
+          }
+        },
+        y: {
+          beginAtZero: true,
+          grid: {
+            color: isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(15, 23, 42, 0.08)"
+          },
+          ticks: {
+            color: isDark ? "#71717a" : "#64748b",
+            font: { size: 11 },
+            callback: val => val >= 1000000 ? `₱${(val / 1000000).toFixed(1)}M` : val >= 1000 ? `₱${Math.round(val / 1000)}k` : `₱${val}`
+          }
+        }
+      }
+    }
+  });
+}
 
     async function signOutAdmin() {
       const client = getSupabaseClientInstance(true);
