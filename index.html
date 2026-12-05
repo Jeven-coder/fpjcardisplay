@@ -523,6 +523,11 @@ html:not(.dark) #testimonialsGrid > * h3,
 html:not(.dark) #testimonialsGrid > * h4 {
   color: #111827 !important;
 }
+/* Car image pan + instant brake at center (cards remain stationary) */
+.vehicle-scroll-brake {
+  will-change: transform;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
 </style>
 </head>
 
@@ -6561,6 +6566,59 @@ function openFpjCompareModal() {
     }, 60);
   });
 }
+</script>
+
+<script>
+(function initVehiclePanAndBrake() {
+  const MAX_PAN_PX = 28;      // Drive-in travel distance in pixels
+  const BRAKE_ZONE = 0.22;    // Center dead-zone (0.22 = middle 44% of screen locks at 0px)
+  const BASE_SCALE = 1.08;    // Slight scale so edges stay cleanly cropped during pan
+  let ticking = false;
+
+  function updateCarPanAndBrake() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const screenCenter = vh / 2;
+    const cardImages = document.querySelectorAll('#productGrid img, .product-card img, [data-product-id] img');
+
+    cardImages.forEach((img) => {
+      if (img.parentElement && getComputedStyle(img.parentElement).overflow !== 'hidden') {
+        img.parentElement.style.overflow = 'hidden';
+      }
+      img.classList.add('vehicle-scroll-brake');
+
+      const rect = img.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > vh) return;
+
+      const imgCenter = rect.top + rect.height / 2;
+      // Normalized distance from center: -1 (bottom), 0 (exact center), +1 (top)
+      const rawOffset = (screenCenter - imgCenter) / screenCenter;
+
+      let panX = 0;
+      if (Math.abs(rawOffset) > BRAKE_ZONE) {
+        // Remap outer zones smoothly while locking the center dead-zone at 0px
+        const sign = Math.sign(rawOffset);
+        const outerProgress = (Math.abs(rawOffset) - BRAKE_ZONE) / (1 - BRAKE_ZONE);
+        // Ease-out curve for crisp braking into center
+        const eased = 1 - Math.pow(1 - Math.min(1, outerProgress), 2);
+        panX = sign * eased * MAX_PAN_PX;
+      }
+
+      img.style.transform = `translate3d(${panX.toFixed(2)}px, 0, 0) scale(${BASE_SCALE})`;
+    });
+
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(updateCarPanAndBrake);
+      ticking = true;
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', updateCarPanAndBrake, { passive: true });
+  setTimeout(updateCarPanAndBrake, 300);
+})();
 </script>
 </body>
 </html>
