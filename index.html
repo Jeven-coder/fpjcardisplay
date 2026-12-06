@@ -2477,18 +2477,16 @@ html:not(.dark) #testimonialsGrid > * h4 {
       }
             if (interactiveVideo && safeIdx === 0) {
     const watermarkText = (art.brand || (art.title || "SHOWROOM").split(" ")[0]).toUpperCase();
-    return `
+        return `
       <div class="showroom-stage">
         <div class="showroom-watermark">${watermarkText}</div>
         <div class="showroom-floor"></div>
         <div class="car-wrapper">
-          <div class="car-shadow-ambient"></div>
-          <div class="car-shadow-contact"></div>
           <img src="${item.url}" alt="${(art.title || "Product").replace(/"/g, "&quot;")}" class="car-image" />
         </div>
       </div>
-    `;
-  }
+    `;}
+
       return `<img src="${item.url}" alt="${(art.title || "Product").replace(/"/g, "&quot;")}" class="w-full h-full ${interactiveVideo ? "object-contain bg-slate-100 dark:bg-[#08090A]" : "object-cover"} block" />`;
     }
 
