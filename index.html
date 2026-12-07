@@ -753,6 +753,47 @@ html:not(.dark) #testimonialsGrid > * h4 {
   will-change: transform;
   transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* Showroom Page Switch Pan Effect */
+@keyframes fpjShowroomPan {
+  0% {
+    opacity: 0;
+    transform: translateX(48px) scale(1.02);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes fpjShowroomPanReverse {
+  0% {
+    opacity: 0;
+    transform: translateX(-48px) scale(1.02);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.fpj-page-pan-in {
+  animation: fpjShowroomPan 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.fpj-page-pan-reverse {
+  animation: fpjShowroomPanReverse 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+body {
+  overflow-x: hidden;
+}
 </style>
 </head>
 
@@ -7287,6 +7328,48 @@ function openFpjCompareModal() {
 
   window.addEventListener('resize', updateCarPanAndBrake, { passive: true });
   setTimeout(updateCarPanAndBrake, 300);
+})();
+</script>
+
+<script>
+(function () {
+  const PAGE_ORDER = ['home', 'shop', 'stories', 'about', 'faq', 'connect'];
+  let lastIndex = 0;
+
+  function triggerShowroomPan(targetEl, reverse = false) {
+    if (!targetEl) return;
+    targetEl.classList.remove('fpj-page-pan-in', 'fpj-page-pan-reverse');
+    void targetEl.offsetWidth;
+    targetEl.classList.add(reverse ? 'fpj-page-pan-reverse' : 'fpj-page-pan-in');
+  }
+
+  document.addEventListener('click', (e) => {
+    const navTrigger = e.target.closest('a, button, [data-page], [data-tab], [onclick]');
+    if (!navTrigger) return;
+
+    const label = (
+      navTrigger.getAttribute('data-page') ||
+      navTrigger.getAttribute('href') ||
+      navTrigger.textContent ||
+      ''
+    ).toLowerCase().trim();
+
+    const currentIndex = PAGE_ORDER.findIndex((key) => label.includes(key));
+    if (currentIndex === -1) return;
+
+    const isReverse = currentIndex < lastIndex;
+    lastIndex = currentIndex;
+
+    requestAnimationFrame(() => {
+      const sections = document.querySelectorAll('main > section, [data-view], .page-section, .tab-pane');
+      sections.forEach((sec) => {
+        const style = window.getComputedStyle(sec);
+        if (style.display !== 'none' && style.visibility !== 'hidden' && sec.offsetHeight > 0) {
+          triggerShowroomPan(sec, isReverse);
+        }
+      });
+    });
+  });
 })();
 </script>
 </body>
