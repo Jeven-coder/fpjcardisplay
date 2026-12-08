@@ -1599,26 +1599,30 @@ html:not(.dark) #testimonialsGrid > * h4 {
         </div>
 
                 <!-- Newsletter Subscribers & Capacity Warning -->
-        <div class="p-4 rounded-2xl theme-elevated border theme-border space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h4 class="text-xs font-extrabold uppercase tracking-wider theme-text-primary">Newsletter Subscribers</h4>
-                <span id="subscriberCountBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">0 / 200</span>
-                <span id="subscriberWarningBubble" class="hidden px-2.5 py-0.5 rounded-full bg-crimson/20 text-crimson text-[10px] font-bold animate-pulse">
-                  ⚠️ Near 200 Email Limit — Remove Inactive
-                </span>
-              </div>
-              <p class="text-[11px] theme-text-muted">Manage subscriber emails receiving automatic new arrival alerts (200 free emails/month).</p>
-            </div>
-            <button type="button" onclick="loadAdminSubscribers()" class="px-3 py-1.5 rounded-xl theme-surface border theme-border hover:border-crimson text-[11px] font-bold uppercase tracking-wider theme-text-primary hover:text-crimson transition-colors shrink-0">
-              Refresh List
-            </button>
-          </div>
-          <div id="adminSubscribersList" class="max-h-48 overflow-y-auto divide-y divide-white/10 rounded-xl theme-surface border theme-border px-3">
-            <p class="py-3 text-[11px] theme-text-muted text-center">Click "Refresh List" or open Admin to load subscribers.</p>
-          </div>
-        </div>
+<details class="group p-4 rounded-2xl theme-elevated border theme-border" open>
+  <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer list-none select-none [&::-webkit-details-marker]:hidden">
+    <div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <svg class="w-3.5 h-3.5 text-crimson shrink-0 transition-transform duration-200 group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+        <h4 class="text-xs font-extrabold uppercase tracking-wider theme-text-primary">Newsletter Subscribers</h4>
+        <span id="subscriberCountBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">0 / 200</span>
+        <span id="subscriberWarningBubble" class="hidden px-2.5 py-0.5 rounded-full bg-crimson/20 text-crimson text-[10px] font-bold animate-pulse">
+          ⚠️ Near 200 Email Limit – Remove Inactive
+        </span>
+      </div>
+      <p class="text-[11px] theme-text-muted mt-1">Manage subscriber emails receiving automatic new arrival alerts (200 free emails/month).</p>
+    </div>
+    <button type="button" onclick="event.stopPropagation(); loadAdminSubscribers()" class="px-3 py-1.5 rounded-xl theme-surface border theme-border hover:border-crimson text-[11px] font-bold uppercase">
+      Refresh List
+    </button>
+  </summary>
+
+  <div id="adminSubscribersList" class="mt-3 max-h-48 overflow-y-auto divide-y divide-white/10 rounded-xl theme-surface border theme-border px-3">
+    <p class="py-3 text-[11px] theme-text-muted text-center">Click "Refresh List" or open Admin to load subscribers.</p>
+  </div>
+</details>
 
         <!-- Local Photo Vault & Supabase Storage Sync -->
         <div class="p-4 rounded-2xl theme-elevated border border-crimson/35 space-y-3">
@@ -2614,11 +2618,15 @@ function isFpjFavoriteOfferActive(vehicleId) {
   const elapsed = Date.now() - favoritedAt;
   return elapsed >= ONE_HOUR_MS && elapsed < ONE_HOUR_MS + OFFER_WINDOW_MS;
 }
+
 function renderFpjPriceDisplay(vehicleId, basePrice, sizeClass = "text-lg") {
+  const catalog = typeof getFpjCatalogItems === "function" ? getFpjCatalogItems() : (typeof ARTWORKS !== "undefined" ? ARTWORKS : []);
+  const item = catalog.find((entry) => String(entry.id) === String(vehicleId));
+  if (item && Boolean(item.sold)) return "";
+
   const rawPrice = Number(basePrice) || 0;
   const fav = isFpjFavoriteOfferActive(vehicleId);
   const showDiscount = rawPrice > 0 && (!ONLY_DISCOUNT_FAVORITES || fav);
-
   if (!showDiscount) {
     return `
       <div class="leading-tight">
@@ -2768,14 +2776,15 @@ const isSold = Boolean(item.sold);
 const soldBadgeHtml = isSold
   ? `<span class="px-2 py-0.5 rounded-full bg-[#3a1618] text-[#ff4d4d] border border-[#ff4d4d]/40 text-[10px] font-bold leading-none shrink-0">Sold</span>`
   : "";
-        const priceHtml =
-          typeof renderFpjPriceDisplay === "function"
-            ? renderFpjPriceDisplay(item.id, basePrice, "text-sm")
-            : `<span class="text-sm font-bold text-crimson">${
-                typeof formatFpjPeso === "function"
-                  ? formatFpjPeso(effectivePrice)
-                  : effectivePrice
-              }</span>`;
+              const priceHtml = isSold
+        ? ""
+        : typeof renderFpjPriceDisplay === "function"
+          ? renderFpjPriceDisplay(item.id, basePrice, "text-sm")
+          : `<span class="text-sm font-bold text-crimson">${
+              typeof formatFpjPeso === "function"
+                ? formatFpjPeso(effectivePrice)
+                : effectivePrice
+            }</span>`;
 const favTimestamps = (() => {
   try {
     return JSON.parse(localStorage.getItem("fpj_fav_timestamps") || "{}");
@@ -2957,9 +2966,7 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
               </div>
 
               <div class="text-right shrink-0">
-                <div class="text-sm font-extrabold text-[#F9F6F6] tabular-nums">
-                  ₱${Number(art.basePrice || 0).toLocaleString("en-PH")}
-                </div>
+                ${art.sold ? "" : `<div class="text-sm font-extrabold text-[#F9F6F6] tabular-nums">₱${Number(art.basePrice || 0).toLocaleString("en-PH")}</div>`}
                 <p class="text-[11px] text-[#9E9597] truncate mt-0.5">
                   ${rightSubLabel}
                 </p>
@@ -3136,9 +3143,14 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
       document.getElementById("lbDescription").textContent = art.description;
       currentLightboxPhotoIdx = photoSlideIndices[art.id] || 0;
       renderLightboxPhotos();
-      document.getElementById("lbPrice").textContent = `₱${art.basePrice}`;
-          const lbTitleText = art.title || [art.year, art.brand, art.model].filter(Boolean).join(" ") || "this unit";
-    const lbPriceText = art.basePrice ? ` (₱${Number(String(art.basePrice).replace(/[^0-9.]/g, "") || 0).toLocaleString()})` : "";
+      const isArtSold = Boolean(art.sold);
+      const lbPriceEl = document.getElementById("lbPrice");
+      if (lbPriceEl) {
+        lbPriceEl.textContent = isArtSold ? "" : `₱${art.basePrice}`;
+        if (lbPriceEl.parentElement) lbPriceEl.parentElement.classList.toggle("hidden", isArtSold);
+      }
+      const lbTitleText = art.title || [art.year, art.brand, art.model].filter(Boolean).join(" ") || "this unit";
+      const lbPriceText = (!isArtSold && art.basePrice) ? ` (₱${Number(String(art.basePrice).replace(/[^0-9.]/g, "") || 0).toLocaleString()})` : "";
     const lbMsg = encodeURIComponent(`Hi! I'm interested in inquiring about the ${lbTitleText}${lbPriceText}.`);
     const lbInquireBtn = document.getElementById("lbInquireMessengerBtn");
     if (lbInquireBtn) lbInquireBtn.href = `https://m.me/460780050442410?text=${lbMsg}`;
