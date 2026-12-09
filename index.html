@@ -538,6 +538,25 @@ header nav + nav,
   box-shadow: none !important;
 }
 
+/* 5. Disable Compare button on Sold vehicles */
+.art-card.is-sold .compare-disabled {
+  opacity: 0.35 !important;
+  pointer-events: none !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* 6. Disable Lightbox Loan Calculator button on Sold vehicles */
+#lbLoanCalcBtn:disabled,
+#lbLoanCalcBtn.loan-disabled {
+  opacity: 0.35 !important;
+  pointer-events: none !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
 </style>
   <script>
     (function() {
@@ -1388,6 +1407,102 @@ html:not(.dark) #testimonialsGrid > * h4 {
   </div>
 </div>
 
+<!-- MONTHLY INSTALLMENT CALCULATOR MODAL (PHILIPPINE PESOS) -->
+  <div id="loanCalcModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-xl">
+    <div class="relative w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl theme-surface border theme-border shadow-2xl p-5 sm:p-7 space-y-5">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b theme-border">
+        <div class="min-w-0">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-crimson">Secondhand Auto Financing</span>
+          <h3 class="font-sans text-xl sm:text-2xl font-extrabold theme-text-primary uppercase leading-tight mt-0.5">Monthly Installment Calculator</h3>
+          <p id="calcVehicleLabel" class="text-xs theme-text-muted mt-1 truncate">Custom Vehicle Estimate</p>
+        </div>
+        <button type="button" onclick="closeLoanCalculator()" aria-label="Close calculator" class="p-2 rounded-full theme-elevated hover:bg-crimson hover:text-white theme-text-primary shrink-0 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Vehicle Price -->
+        <div>
+          <label for="calcVehiclePrice" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Vehicle Price (₱)</label>
+          <input id="calcVehiclePrice" type="number" min="0" step="1000" value="850000" oninput="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson" />
+        </div>
+
+        <!-- Down Payment Percentage -->
+        <div>
+          <label for="calcDownPaymentPct" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Down Payment Percentage</label>
+          <select id="calcDownPaymentPct" onchange="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson cursor-pointer">
+            <option value="20">20% Down Payment</option>
+            <option value="30" selected>30% Down Payment (Standard)</option>
+            <option value="40">40% Down Payment</option>
+            <option value="50">50% Down Payment</option>
+          </select>
+        </div>
+
+        <!-- Loan Term + Annual Add-On Rate -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Loan Term</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="calcTerm12Btn" onclick="setCalcLoanTerm(12)" class="py-2.5 px-2 rounded-xl theme-elevated border theme-border text-xs font-bold theme-text-primary transition-all">
+                12 Mos
+              </button>
+              <button type="button" id="calcTerm24Btn" onclick="setCalcLoanTerm(24)" class="py-2.5 px-2 rounded-xl theme-elevated border theme-border text-xs font-bold theme-text-primary transition-all">
+                24 Mos
+              </button>
+              <button type="button" id="calcTerm36Btn" onclick="setCalcLoanTerm(36)" class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-crimson to-burgundy text-white border border-transparent text-xs font-bold transition-all">
+                36 Mos
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="calcInterestRate" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Annual Add-On Rate (%)</label>
+            <input id="calcInterestRate" type="number" min="0" max="50" step="0.25" value="10" oninput="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time Calculation Outputs -->
+      <div class="p-4 sm:p-5 rounded-2xl theme-elevated border border-crimson/40 space-y-3">
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <span class="theme-text-muted font-medium">Down Payment Amount</span>
+          <span id="calcDownPaymentOut" class="font-bold theme-text-primary">₱0.00</span>
+        </div>
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <span class="theme-text-muted font-medium">Amount Financed</span>
+          <span id="calcFinancedOut" class="font-bold theme-text-primary">₱0.00</span>
+        </div>
+        <div class="pt-3 border-t theme-border flex flex-wrap items-baseline justify-between gap-2">
+          <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider theme-text-primary">Estimated Monthly Amortization</span>
+          <span id="calcMonthlyOut" class="font-sans text-2xl sm:text-3xl font-extrabold text-crimson">₱0.00</span>
+        </div>
+      </div>
+<!-- GDFI Financing Prompt & Download -->
+      <div class="p-4 rounded-2xl theme-elevated border theme-border flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-bold theme-text-primary">Want to apply for financing?</p>
+          <p class="text-xs theme-text-muted mt-0.5">Download the GDFI Loan Application Form to fill out when printing.</p>
+        </div>
+        <a
+          href="./GDFI-Loan-Application-Form.pdf"
+          download="GDFI-Loan-Application-Form.pdf"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-crimson to-burgundy text-white text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-all shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          <span>Download GDFI Form</span>
+        </a>
+      </div>
+      <p class="text-[11px] theme-text-muted leading-relaxed text-center">
+        Monthly Installment Calculator was estimates only. Final approval and rates depend on partner financing institutions.
+      </p>
+    </div>
+  </div>
+
   <!-- 5. SLIDE-OVER SHOPPING CART DRAWER -->
     <div id="cartDrawerBackdrop" style="display: none !important;" onclick="toggleCart(false)" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm transition-opacity"></div>
     <aside id="cartDrawer" style="display: none !important;" class="fixed top-0 right-0 z-50 h-full w-full max-w-md theme-surface border-l theme-border shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
@@ -2075,102 +2190,6 @@ html:not(.dark) #testimonialsGrid > * h4 {
     </div>
 
       <div id="adminSalesAreaChartWrap" class="relative w-full h-56 sm:h-64 select-none"></div>
-    </div>
-  </div>
-
-  <!-- MONTHLY INSTALLMENT CALCULATOR MODAL (PHILIPPINE PESOS) -->
-  <div id="loanCalcModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-xl">
-    <div class="relative w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl theme-surface border theme-border shadow-2xl p-5 sm:p-7 space-y-5">
-      <div class="flex items-start justify-between gap-3 pb-4 border-b theme-border">
-        <div class="min-w-0">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-crimson">Secondhand Auto Financing</span>
-          <h3 class="font-sans text-xl sm:text-2xl font-extrabold theme-text-primary uppercase leading-tight mt-0.5">Monthly Installment Calculator</h3>
-          <p id="calcVehicleLabel" class="text-xs theme-text-muted mt-1 truncate">Custom Vehicle Estimate</p>
-        </div>
-        <button type="button" onclick="closeLoanCalculator()" aria-label="Close calculator" class="p-2 rounded-full theme-elevated hover:bg-crimson hover:text-white theme-text-primary shrink-0 transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="space-y-4">
-        <!-- Vehicle Price -->
-        <div>
-          <label for="calcVehiclePrice" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Vehicle Price (₱)</label>
-          <input id="calcVehiclePrice" type="number" min="0" step="1000" value="850000" oninput="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson" />
-        </div>
-
-        <!-- Down Payment Percentage -->
-        <div>
-          <label for="calcDownPaymentPct" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Down Payment Percentage</label>
-          <select id="calcDownPaymentPct" onchange="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson cursor-pointer">
-            <option value="20">20% Down Payment</option>
-            <option value="30" selected>30% Down Payment (Standard)</option>
-            <option value="40">40% Down Payment</option>
-            <option value="50">50% Down Payment</option>
-          </select>
-        </div>
-
-        <!-- Loan Term + Annual Add-On Rate -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <span class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Loan Term</span>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" id="calcTerm12Btn" onclick="setCalcLoanTerm(12)" class="py-2.5 px-2 rounded-xl theme-elevated border theme-border text-xs font-bold theme-text-primary transition-all">
-                12 Mos
-              </button>
-              <button type="button" id="calcTerm24Btn" onclick="setCalcLoanTerm(24)" class="py-2.5 px-2 rounded-xl theme-elevated border theme-border text-xs font-bold theme-text-primary transition-all">
-                24 Mos
-              </button>
-              <button type="button" id="calcTerm36Btn" onclick="setCalcLoanTerm(36)" class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-crimson to-burgundy text-white border border-transparent text-xs font-bold transition-all">
-                36 Mos
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label for="calcInterestRate" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Annual Add-On Rate (%)</label>
-            <input id="calcInterestRate" type="number" min="0" max="50" step="0.25" value="10" oninput="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Real-Time Calculation Outputs -->
-      <div class="p-4 sm:p-5 rounded-2xl theme-elevated border border-crimson/40 space-y-3">
-        <div class="flex items-center justify-between text-xs sm:text-sm">
-          <span class="theme-text-muted font-medium">Down Payment Amount</span>
-          <span id="calcDownPaymentOut" class="font-bold theme-text-primary">₱0.00</span>
-        </div>
-        <div class="flex items-center justify-between text-xs sm:text-sm">
-          <span class="theme-text-muted font-medium">Amount Financed</span>
-          <span id="calcFinancedOut" class="font-bold theme-text-primary">₱0.00</span>
-        </div>
-        <div class="pt-3 border-t theme-border flex flex-wrap items-baseline justify-between gap-2">
-          <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider theme-text-primary">Estimated Monthly Amortization</span>
-          <span id="calcMonthlyOut" class="font-sans text-2xl sm:text-3xl font-extrabold text-crimson">₱0.00</span>
-        </div>
-      </div>
-<!-- GDFI Financing Prompt & Download -->
-      <div class="p-4 rounded-2xl theme-elevated border theme-border flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p class="text-sm font-bold theme-text-primary">Want to apply for financing?</p>
-          <p class="text-xs theme-text-muted mt-0.5">Download the GDFI Loan Application Form to fill out when printing.</p>
-        </div>
-        <a
-          href="./GDFI-Loan-Application-Form.pdf"
-          download="GDFI-Loan-Application-Form.pdf"
-          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-crimson to-burgundy text-white text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-all shrink-0"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
-          </svg>
-          <span>Download GDFI Form</span>
-        </a>
-      </div>
-      <p class="text-[11px] theme-text-muted leading-relaxed text-center">
-        Monthly Installment Calculator was estimates only. Final approval and rates depend on partner financing institutions.
-      </p>
     </div>
   </div>
 
@@ -3163,9 +3182,19 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
     const lbMsg = encodeURIComponent(`Hi! I'm interested in inquiring about the ${lbTitleText}${lbPriceText}.`);
     const lbInquireBtn = document.getElementById("lbInquireMessengerBtn");
     if (lbInquireBtn) lbInquireBtn.href = `https://m.me/460780050442410?text=${lbMsg}`;
-    const lbLoanBtn = document.getElementById("lbLoanCalcBtn");
-      renderSimilarVehicles(art);
-    if (lbLoanBtn) lbLoanBtn.setAttribute("onclick", `openLoanCalculator(${JSON.stringify(art.id)})`);
+      const lbLoanBtn = document.getElementById("lbLoanCalcBtn");
+  renderSimilarVehicles(art);
+  if (lbLoanBtn) {
+    lbLoanBtn.disabled = isArtSold;
+    lbLoanBtn.classList.toggle("loan-disabled", isArtSold);
+    if (isArtSold) {
+      lbLoanBtn.removeAttribute("onclick");
+      lbLoanBtn.setAttribute("aria-disabled", "true");
+    } else {
+      lbLoanBtn.setAttribute("onclick", `openLoanCalculator(${JSON.stringify(art.id)})`);
+      lbLoanBtn.removeAttribute("aria-disabled");
+    }
+  }
 
       const etsyLink = document.getElementById("lbEtsyLink");
       if (art.etsyUrl) {
@@ -6603,39 +6632,41 @@ if (aboutMapLink) {
     let activeCalcTerm = 36;
 
     function formatPeso(val) {
-      const n = Number(val) || 0;
-      return `₱${n.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const n = Number(val) || 0;
+  return `₱${n.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function openLoanCalculator(artId) {
+  const modal = document.getElementById("loanCalcModal");
+  const priceInput = document.getElementById("calcVehiclePrice");
+  const labelEl = document.getElementById("calcVehicleLabel");
+  if (!modal || !priceInput) return;
+
+  if (artId) {
+    const art = ARTWORKS.find(a => a.id === artId);
+    if (art) {
+      priceInput.value = Number(art.basePrice) || 0;
+      if (labelEl) labelEl.textContent = `${art.title} • ${art.category}`;
     }
+  } else if (labelEl) {
+    labelEl.textContent = "Custom Vehicle Estimate";
+  }
 
-    function openLoanCalculator(artId) {
-      const modal = document.getElementById("loanCalcModal");
-      const priceInput = document.getElementById("calcVehiclePrice");
-      const labelEl = document.getElementById("calcVehicleLabel");
-      if (!modal || !priceInput) return;
+  updateLoanCalculator();
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  modal.style.display = "flex";
+  document.body.style.overflow = "hidden";
+}
 
-      if (artId) {
-        const art = ARTWORKS.find(a => a.id === artId);
-        if (art) {
-          priceInput.value = Number(art.basePrice) || 0;
-          if (labelEl) labelEl.textContent = `${art.title} • ${art.category}`;
-        }
-      } else if (labelEl) {
-        labelEl.textContent = "Custom Vehicle Estimate";
-      }
-
-      updateLoanCalculator();
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      document.body.style.overflow = "hidden";
-    }
-
-    function closeLoanCalculator() {
-      const modal = document.getElementById("loanCalcModal");
-      if (!modal) return;
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-      document.body.style.overflow = "";
-    }
+function closeLoanCalculator() {
+  const modal = document.getElementById("loanCalcModal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  modal.style.display = "none";
+  document.body.style.overflow = "";
+}
 
     function setCalcLoanTerm(months) {
       activeCalcTerm = [12, 24, 36].includes(months) ? months : 36;
