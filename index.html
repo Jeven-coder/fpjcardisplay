@@ -2993,12 +2993,19 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
                 </p>
               </div>
 
-              <div class="text-right shrink-0">
-                ${art.sold ? "" : `<div class="text-sm font-extrabold text-[#F9F6F6] tabular-nums">₱${Number(art.basePrice || 0).toLocaleString("en-PH")}</div>`}
-                <p class="text-[11px] text-[#9E9597] truncate mt-0.5">
-                  ${rightSubLabel}
-                </p>
-              </div>
+                    <div class="text-right shrink-0">
+          ${art.sold ? "" : `
+            <div class="flex flex-col items-end tabular-nums">
+              ${(art.comparePrice && Number(art.comparePrice) > Number(art.basePrice))
+                ? `<span class="text-[11px] text-[#9E9597] line-through">₱${Number(art.comparePrice).toLocaleString("en-PH")}</span>`
+                : ""}
+              <div class="text-sm font-extrabold text-[#F9F6F6]">₱${Number(art.basePrice || 0).toLocaleString("en-PH")}</div>
+            </div>
+          `}
+          <p class="text-[11px] text-[#9E9597] truncate mt-0.5">
+            ${rightSubLabel}
+          </p>
+        </div>
             </div>
           </article>
         `;
@@ -4620,12 +4627,13 @@ function persistState() {
         ]);
 
         if (vRes.data && vRes.data.length > 0) {
-          ARTWORKS = vRes.data.map(row => ({
-            id: Number(row.id),
-            title: row.title,
-            category: row.category,
-            basePrice: Number(row.base_price || 0),
-            year: row.year || "",
+              ARTWORKS = vRes.data.map(row => ({
+      id: Number(row.id),
+      title: row.title,
+      category: row.category,
+      basePrice: Number(row.base_price || 0),
+      comparePrice: Number(row.compare_price || 0),
+      year: row.year || "",
             transmission: row.transmission || "",
             mileage: row.mileage || "",
             fuel_type: row.fuel_type || "",
@@ -4686,13 +4694,13 @@ function persistState() {
       const client = getSupabaseClientInstance(silent);
       if (!client) return false;
       try {
-        const vehicleRows = ARTWORKS.map((p, idx) => ({
-              id: Number(p.id),
-    title: p.title || "",
-    category: p.category || "Sedans & Coupes",
-    base_price: Number(p.basePrice || 0),
-    year: String(p.year || ""),
-    transmission: p.transmission || "",
+            const vehicleRows = ARTWORKS.map((p, idx) => ({
+      id: Number(p.id),
+      title: p.title || "",
+      category: p.category || "Sedans & Coupes",
+      base_price: Number(p.basePrice || 0),
+      compare_price: p.comparePrice ? Number(p.comparePrice) : null,
+      year: String(p.year || ""),
     mileage: String(p.mileage || ""),
     fuel_type: p.fuel_type || "",
     brand: p.brand || "",
