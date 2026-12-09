@@ -529,6 +529,15 @@ header nav + nav,
   display: none !important;
 }
 
+/* 5. Disable Compare button on Sold vehicles */
+.art-card.is-sold .compare-disabled {
+  opacity: 0.35 !important;
+  pointer-events: none !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
 </style>
   <script>
     (function() {
@@ -7299,6 +7308,45 @@ function openFpjCompareModal() {
 
   window.addEventListener('resize', updateCarPanAndBrake, { passive: true });
   setTimeout(updateCarPanAndBrake, 300);
+})();
+</script>
+
+<script>
+(function() {
+  function disableSoldCompareButtons() {
+    document.querySelectorAll('.art-card').forEach(card => {
+      // Check if the card has a SOLD badge/text
+      const isSold = Array.from(card.querySelectorAll('span, div, p, badge'))
+        .some(el => el.textContent.trim().toUpperCase() === 'SOLD');
+
+      if (isSold) {
+        card.classList.add('is-sold');
+        
+        // Find the Compare button inside this card
+        card.querySelectorAll('button, a').forEach(btn => {
+          if (btn.textContent.trim().includes('Compare')) {
+            btn.classList.add('compare-disabled');
+            btn.disabled = true;
+            btn.setAttribute('aria-disabled', 'true');
+            
+            // Extra safety: block any click event listeners
+            btn.addEventListener('click', function(e) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }, true);
+          }
+        });
+      }
+    });
+  }
+
+  // Run immediately when page loads
+  document.addEventListener('DOMContentLoaded', disableSoldCompareButtons);
+  disableSoldCompareButtons();
+
+  // Also watch for dynamically loaded cars (e.g., filters, search, or lightbox)
+  const observer = new MutationObserver(disableSoldCompareButtons);
+  observer.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
