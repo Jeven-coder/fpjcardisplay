@@ -2546,7 +2546,7 @@ html:not(.dark) #testimonialsGrid > * h4 {
       const map = new Map();
 
       items.forEach(item => {
-        const key = normalizeTitle(item.title);
+            const key = String(item.id); 
         if (!map.has(key)) {
           const group = { groupKey: key, items: [item] };
           map.set(key, group);
@@ -3051,14 +3051,8 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
             grid.innerHTML = buildShopAllCardsHtml(items);
     }
 
-    function buildShopAllCardsHtml(items) {
-      const groups = groupProductsByName(items);
-
-      return groups.map(group => {
-        const slides = group.items;
-        const idx = (slideIndices[group.groupKey] || 0) % slides.length;
-        const art = slides[idx];
-
+function buildShopAllCardsHtml(items) {
+  return items.map(art => {
         const condLabel = art.sold ? "SOLD" : (art.edition && art.edition !== "Showroom Unit" ? art.edition : "Used");
         const parsedBrand = (art.description?.match(/Brand:\s*([^\n\r]+)/i)?.[1] || art.brand || "").trim();
         const parsedYear = (art.description?.match(/Year:\s*([^\n\r]+)/i)?.[1] || art.year || "").trim();
