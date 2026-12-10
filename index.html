@@ -782,6 +782,20 @@ html:not(.dark) #testimonialsGrid > * h4 {
   transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 </style>
+
+    <script>
+    (function () {
+      const base = ["https://", "unpkg.com", "/leaflet@1.9.4/dist/"].join("");
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = base + "leaflet.css";
+      document.head.appendChild(css);
+
+      const js = document.createElement("script");
+      js.src = base + "leaflet.js";
+      document.head.appendChild(js);
+    })();
+  </script>
 </head>
 
 <body class="antialiased selection:bg-crimson/30 selection:text-crimson">
@@ -1386,16 +1400,32 @@ html:not(.dark) #testimonialsGrid > * h4 {
               class="flex items-center justify-center w-full py-3.5 px-6 rounded-full font-bold text-sm text-white bg-gradient-to-r from-red-600 via-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-[0_8px_24px_rgba(220,38,38,0.45)] transition-all">
               Inquire this unit
             </a>
-            <button
-              id="lbLoanCalcBtn"
-              onclick="openLoanCalculator()"
-              type="button"
-              class="flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-full font-bold text-sm text-white bg-white/[0.07] hover:bg-white/[0.13] backdrop-blur-md border border-white/15 hover:border-crimson transition-all cursor-pointer">
-              <svg class="w-4 h-4 text-crimson" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-              <span>Loan Calculator</span>
-            </button>
+            <div class="grid grid-cols-2 gap-3 w-full">
+                <!-- Left Half: Existing Loan Calculator Button -->
+                <button
+                  id="lbLoanCalcBtn"
+                  onclick="openLoanCalculator()"
+                  type="button"
+                  class="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-full font-bold text-sm text-white bg-white/[0.07] hover:bg-white/[0.13] backdrop-blur-md border border-white/15 transition">
+                  <svg class="w-4 h-4 text-crimson shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                  </svg>
+                  <span>Loan Calculator</span>
+                </button>
+
+                <!-- Right Half: New Drive Tracker Button -->
+                <button
+                  id="lbDriveTrackerBtn"
+                  onclick="openDriveTrackerModal()"
+                  type="button"
+                  class="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-full font-bold text-sm text-white bg-white/[0.07] hover:bg-white/[0.13] backdrop-blur-md border border-white/15 transition">
+                  <svg class="w-4 h-4 text-crimson shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  </svg>
+                  <span>Drive Tracker</span>
+                </button>
+              </div>
           </div>
           <div id="lbSimilarVehiclesWrap" class="mt-4 hidden">
   <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Similar Units</p>
@@ -7390,6 +7420,392 @@ function openFpjCompareModal() {
   const observer = new MutationObserver(disableSoldCompareButtons);
   observer.observe(document.body, { childList: true, subtree: true });
 })();
+</script>
+
+    <!-- Drive Tracker & Test Drive Popup Modal -->
+<div id="driveTrackerModal" style="z-index: 99999;" class="fixed inset-0 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+  <div class="relative w-full max-w-2xl rounded-2xl bg-zinc-950 border border-white/10 p-6 text-white shadow-2xl my-auto">
+    
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-5">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-red-500/10 border border-red-500/30 text-[10px] font-bold uppercase tracking-wider text-crimson">
+            Showroom Visit
+          </span>
+          <h3 class="text-base font-bold tracking-tight uppercase">Drive Tracker & Test Drive</h3>
+        </div>
+        <p class="text-xs text-zinc-400 mt-1">Check your route distance or book a 45-minute test drive session.</p>
+      </div>
+      <button
+        type="button"
+        onclick="closeDriveTrackerModal()"
+        aria-label="Close"
+        class="w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Step 1: Location Input -->
+    <div class="flex flex-col sm:flex-row gap-2.5 mb-4">
+      <button
+        type="button"
+        onclick="previewRouteFromGPS()"
+        class="px-4 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-2 shrink-0">
+        <svg class="w-3.5 h-3.5 text-crimson" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
+        </svg>
+        <span>Use GPS</span>
+      </button>
+
+      <input
+        id="trackerStartInput"
+        type="text"
+        placeholder="Enter your city or municipality (e.g., Naval, Ormoc, Tacloban)..."
+        class="flex-1 px-4 py-2.5 rounded-full bg-zinc-900 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500/60"
+      />
+
+      <button
+        type="button"
+        onclick="previewRouteFromText()"
+        class="px-5 py-2.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-semibold uppercase tracking-wider transition shrink-0">
+        Check
+      </button>
+    </div>
+
+    <!-- Step 2: Distance Preview & Follow Route Button -->
+    <div id="trackerDistanceCard" class="hidden mb-4 p-4 rounded-xl bg-zinc-900/90 border border-white/10">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Estimated Distance & Drive</p>
+          <p class="text-2xl font-bold tracking-tight mt-0.5">
+            <span id="trackerDistKm">--</span> km
+            <span class="text-sm font-normal text-zinc-400 ml-1">/ <span id="trackerDistTime">--</span></span>
+          </p>
+        </div>
+
+        <button
+          id="startDrivingBtn"
+          type="button"
+          onclick="toggleLiveDrivingMode()"
+          class="px-5 py-2.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-red-500/40 text-white text-xs font-bold uppercase tracking-wider transition flex items-center gap-2">
+          <svg class="w-3.5 h-3.5 text-crimson" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+          </svg>
+          <span id="startDrivingBtnLabel">Follow Route Now</span>
+        </button>
+      </div>
+
+      <div id="liveTrackingBanner" class="hidden mt-3 pt-2.5 border-t border-white/10 flex items-center gap-2 text-xs text-zinc-300">
+        <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+        <span>Live GPS active. Updating your position along the showroom route.</span>
+      </div>
+    </div>
+
+    <!-- Interactive Route Map -->
+    <div id="driveTrackerMap" class="w-full h-56 rounded-xl overflow-hidden border border-white/10 bg-zinc-900 mb-5"></div>
+
+    <!-- Step 3: Schedule Test Drive Section -->
+    <div class="border-t border-white/10 pt-5">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-zinc-300">Schedule Test Drive</span>
+        <span class="text-[11px] text-zinc-500">Select Day & Time</span>
+      </div>
+
+      <!-- Day Selector Pills -->
+      <div class="mb-3">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">Day</p>
+        <div id="testDriveDayGrid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <!-- Time Slot Pills -->
+      <div class="mb-3">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">Time</p>
+        <div id="testDriveTimeGrid" class="flex flex-wrap gap-2">
+          <button type="button" onclick="selectTestDriveTime(this, '9:00 AM')" class="td-time-btn px-3.5 py-1.5 rounded-full bg-zinc-900 border border-white/10 text-xs font-semibold text-zinc-300 hover:border-white/30 transition">9:00 AM</button>
+          <button type="button" onclick="selectTestDriveTime(this, '10:00 AM')" class="td-time-btn px-3.5 py-1.5 rounded-full bg-zinc-900 border border-white/10 text-xs font-semibold text-zinc-300 hover:border-white/30 transition">10:00 AM</button>
+          <button type="button" onclick="selectTestDriveTime(this, '11:30 AM')" class="td-time-btn px-3.5 py-1.5 rounded-full bg-zinc-900 border border-white/10 text-xs font-semibold text-zinc-300 hover:border-white/30 transition">11:30 AM</button>
+          <button type="button" onclick="selectTestDriveTime(this, '1:00 PM')" class="td-time-btn px-3.5 py-1.5 rounded-full bg-zinc-900 border border-white/10 text-xs font-semibold text-zinc-300 hover:border-white/30 transition">1:00 PM</button>
+          <button type="button" onclick="selectTestDriveTime(this, '2:30 PM')" class="td-time-btn px-3.5 py-1.5 rounded-full bg-zinc-900 border border-white/10 text-xs font-semibold text-zinc-300 hover:border-white/30 transition">2:30 PM</button>
+          <button type="button" onclick="selectTestDriveTime(this, '4:00 PM')" class="td-time-btn px-3.5 py-1.5 rounded-full bg-zinc-900 border border-white/10 text-xs font-semibold text-zinc-300 hover:border-white/30 transition">4:00 PM</button>
+        </div>
+      </div>
+
+      <!-- Where Selector -->
+      <div class="mb-4">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">Where</p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onclick="selectTestDriveWhere(this, 'At the showroom')"
+            class="td-where-btn active px-4 py-2 rounded-full bg-red-600 text-white border border-red-500 text-xs font-semibold flex items-center gap-2 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            </svg>
+            <span>At the showroom</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="selectTestDriveWhere(this, 'At my door')"
+            class="td-where-btn px-4 py-2 rounded-full bg-zinc-900 text-zinc-300 border border-white/10 hover:border-white/30 text-xs font-semibold flex items-center gap-2 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>At my door</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Buyer Info & Submit -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+        <input
+          id="tdBuyerName"
+          type="text"
+          placeholder="Your full name"
+          class="px-4 py-2.5 rounded-full bg-zinc-900 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500/60"
+        />
+        <input
+          id="tdBuyerPhone"
+          type="tel"
+          placeholder="Mobile number (e.g., 0917...)"
+          class="px-4 py-2.5 rounded-full bg-zinc-900 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500/60"
+        />
+      </div>
+
+      <button
+        type="button"
+        onclick="confirmTestDriveBooking()"
+        class="w-full py-3 rounded-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white text-xs font-bold uppercase tracking-wider transition shadow-lg">
+        Confirm Test Drive Schedule
+      </button>
+      <p id="tdConfirmMsg" class="hidden mt-2 text-center text-xs text-emerald-400 font-medium"></p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const SHOWROOM_LAT_LNG = new Array(11.5601, 124.3989);
+  let dtMap = null;
+  let dtRouteLayer = null;
+  let dtDriverMarker = null;
+  let dtWatchId = null;
+
+  let selectedTdDay = "";
+  let selectedTdTime = "";
+  let selectedTdWhere = "At the showroom";
+
+  function initTestDriveDates() {
+    const grid = document.getElementById("testDriveDayGrid");
+    if (!grid || grid.children.length > 0) return;
+
+    const days = new Array("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT");
+    const today = new Date();
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      const dayLabel = days.at(d.getDay());
+      const dateNum = d.getDate();
+      const fullLabel = `${dayLabel} ${dateNum}`;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `td-day-btn py-2 rounded-xl border text-center transition flex flex-col items-center justify-center ${
+        i === 0
+          ? "bg-red-600 border-red-500 text-white"
+          : "bg-zinc-900 border-white/10 text-zinc-300 hover:border-white/30"
+      }`;
+      btn.innerHTML = `<span class="text-[10px] font-bold uppercase opacity-80">${dayLabel}</span><span class="text-sm font-bold leading-tight mt-0.5">${dateNum}</span>`;
+      btn.onclick = () => selectTestDriveDay(btn, fullLabel);
+      grid.appendChild(btn);
+
+      if (i === 0) selectedTdDay = fullLabel;
+    }
+  }
+
+  function selectTestDriveDay(el, label) {
+    selectedTdDay = label;
+    document.querySelectorAll(".td-day-btn").forEach((b) => {
+      b.className = "td-day-btn py-2 rounded-xl border text-center transition flex flex-col items-center justify-center bg-zinc-900 border-white/10 text-zinc-300 hover:border-white/30";
+    });
+    el.className = "td-day-btn py-2 rounded-xl border text-center transition flex flex-col items-center justify-center bg-red-600 border-red-500 text-white";
+  }
+
+  function selectTestDriveTime(el, timeStr) {
+    selectedTdTime = timeStr;
+    document.querySelectorAll(".td-time-btn").forEach((b) => {
+      b.className = "td-time-btn px-3.5 py-1.5 rounded-full bg-zinc-900 border border-white/10 text-xs font-semibold text-zinc-300 hover:border-white/30 transition";
+    });
+    el.className = "td-time-btn px-3.5 py-1.5 rounded-full bg-red-600 border border-red-500 text-xs font-semibold text-white transition";
+  }
+
+  function selectTestDriveWhere(el, whereStr) {
+    selectedTdWhere = whereStr;
+    document.querySelectorAll(".td-where-btn").forEach((b) => {
+      b.className = "td-where-btn px-4 py-2 rounded-full bg-zinc-900 text-zinc-300 border border-white/10 hover:border-white/30 text-xs font-semibold flex items-center gap-2 transition";
+    });
+    el.className = "td-where-btn active px-4 py-2 rounded-full bg-red-600 text-white border border-red-500 text-xs font-semibold flex items-center gap-2 transition";
+  }
+
+  function confirmTestDriveBooking() {
+    const name = document.getElementById("tdBuyerName").value.trim();
+    const phone = document.getElementById("tdBuyerPhone").value.trim();
+    const msg = document.getElementById("tdConfirmMsg");
+
+    if (!selectedTdTime) return alert("Please select a preferred test drive time.");
+    if (!name || !phone) return alert("Please enter your name and mobile number.");
+
+    msg.textContent = `Test drive booked for ${selectedTdDay} at ${selectedTdTime} (${selectedTdWhere}). We will contact ${name} shortly.`;
+    msg.classList.remove("hidden");
+  }
+
+    function openDriveTrackerModal() {
+    initTestDriveDates();
+    const modal = document.getElementById("driveTrackerModal");
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    modal.style.display = "flex";
+    if (typeof updateScrollCar === "function") updateScrollCar();
+
+    setTimeout(() => {
+      if (!dtMap) {
+        const tileUrl = new Array("https://", "{s}.basemaps.cartocdn.com", "/dark_all/{z}/{x}/{y}{r}.png").join("");
+        dtMap = L.map("driveTrackerMap").setView(SHOWROOM_LAT_LNG, 13);
+        L.tileLayer(tileUrl, {
+          attribution: "&copy; OpenStreetMap &copy; CARTO"
+        }).addTo(dtMap);
+
+        L.marker(SHOWROOM_LAT_LNG)
+          .addTo(dtMap)
+          .bindPopup("<b>FPJ Car Display Showroom</b>")
+          .openPopup();
+      } else {
+        dtMap.invalidateSize();
+      }
+      previewRouteFromGPS(true);
+    }, 150);
+  }
+
+  function closeDriveTrackerModal() {
+    stopLiveDrivingMode();
+    const modal = document.getElementById("driveTrackerModal");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+    modal.style.display = "none";
+    if (typeof updateScrollCar === "function") updateScrollCar();
+  }
+
+  function previewRouteFromGPS(silent = false) {
+    if (!navigator.geolocation) {
+      if (!silent) alert("GPS is not supported by your browser.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => drawShowroomRoute(new Array(pos.coords.latitude, pos.coords.longitude), true),
+      () => {
+        if (!silent) alert("Unable to access GPS. Please enter your city or town.");
+      }
+    );
+  }
+
+  async function previewRouteFromText() {
+    const query = document.getElementById("trackerStartInput").value.trim();
+    if (!query) return;
+
+    const geoBase = new Array("https://", "nominatim.openstreetmap.org", "/search?format=json&limit=1&q=").join("");
+    const res = await fetch(geoBase + encodeURIComponent(query + ", Philippines"));
+    const data = await res.json();
+    const match = data.at(0);
+    if (!match) return alert("Location not found. Try a nearby town or city.");
+
+    drawShowroomRoute(new Array(parseFloat(match.lat), parseFloat(match.lon)), true);
+  }
+
+  async function drawShowroomRoute(originCoords, fitView = false) {
+    const [origLat, origLng] = originCoords;
+    const [destLat, destLng] = SHOWROOM_LAT_LNG;
+    const routeBase = new Array("https://", "router.project-osrm.org", "/route/v1/driving/").join("");
+    const url = `${routeBase}${origLng},${origLat};${destLng},${destLat}?overview=full&geometries=geojson`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const route = data.routes && data.routes.at(0);
+    if (!route) return;
+
+    const km = (route.distance / 1000).toFixed(1);
+    const totalMins = Math.round(route.duration / 60);
+    const hrs = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
+
+    document.getElementById("trackerDistKm").textContent = km;
+    document.getElementById("trackerDistTime").textContent = hrs > 0 ? `${hrs} hr ${mins} min` : `${mins} min`;
+    document.getElementById("trackerDistanceCard").classList.remove("hidden");
+
+    if (dtDriverMarker) dtMap.removeLayer(dtDriverMarker);
+    if (dtRouteLayer) dtMap.removeLayer(dtRouteLayer);
+
+    dtDriverMarker = L.marker(originCoords).addTo(dtMap).bindPopup("Your Location");
+    dtRouteLayer = L.geoJSON(route.geometry, {
+      style: { color: "#ef4444", weight: 5, opacity: 0.9 }
+    }).addTo(dtMap);
+
+    if (fitView) {
+      dtMap.fitBounds(dtRouteLayer.getBounds(), { padding: new Array(35, 35) });
+    } else {
+      dtMap.panTo(originCoords);
+    }
+  }
+
+  function toggleLiveDrivingMode() {
+    if (dtWatchId !== null) {
+      stopLiveDrivingMode();
+      return;
+    }
+    if (!navigator.geolocation) return alert("Live GPS tracking is not supported on this device.");
+
+    const btn = document.getElementById("startDrivingBtn");
+    const label = document.getElementById("startDrivingBtnLabel");
+    const banner = document.getElementById("liveTrackingBanner");
+
+    label.textContent = "Stop Tracking";
+    btn.classList.add("bg-zinc-950");
+    banner.classList.remove("hidden");
+
+    dtWatchId = navigator.geolocation.watchPosition(
+      (pos) => drawShowroomRoute(new Array(pos.coords.latitude, pos.coords.longitude), false),
+      () => alert("GPS signal interrupted."),
+      { enableHighAccuracy: true, maximumAge: 2000 }
+    );
+  }
+
+  function stopLiveDrivingMode() {
+    if (dtWatchId !== null) {
+      navigator.geolocation.clearWatch(dtWatchId);
+      dtWatchId = null;
+    }
+    const btn = document.getElementById("startDrivingBtn");
+    const label = document.getElementById("startDrivingBtnLabel");
+    const banner = document.getElementById("liveTrackingBanner");
+
+    if (label) label.textContent = "Follow Route Now";
+    if (btn) btn.classList.remove("bg-zinc-950");
+    if (banner) banner.classList.add("hidden");
+  }
+
+    document.addEventListener("click", function (e) {
+    const btn = e.target.closest("#lbDriveTrackerBtn");
+    if (btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openDriveTrackerModal();
+    }
+  }, true);
 </script>
 </body>
 </html>
