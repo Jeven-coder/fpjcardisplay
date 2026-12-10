@@ -858,6 +858,70 @@ html:not(.dark) #testimonialsGrid > * h4 {
     border-color: #cbd5e1 !important;
   }
 </style>
+
+<style>
+  /* 1. Smooth Page Switch Transition (Blur-Fade + Slide Up) */
+  @keyframes fpjPageReveal {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(4px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  /* Triggers whenever a route section becomes visible */
+  section:not(.hidden),
+  [data-route-view]:not(.hidden),
+  #homeView:not(.hidden),
+  #shopView:not(.hidden),
+  #storiesView:not(.hidden),
+  #aboutView:not(.hidden),
+  #faqView:not(.hidden),
+  #connectView:not(.hidden) {
+    animation: fpjPageReveal 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* 2. Vehicle Card Opening Effect (#lightboxModal) */
+  @keyframes fpjBackdropFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes fpjModalSpringIn {
+    0% {
+      opacity: 0;
+      transform: scale(0.95) translateY(12px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  #lightboxModal:not(.hidden) {
+    animation: fpjBackdropFade 0.22s ease-out both;
+  }
+
+  #lightboxModal:not(.hidden) > div {
+    animation: fpjModalSpringIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* 3. Subtle Hover Lift on Shop Cards */
+  #shopAllGrid > div,
+  .vehicle-card {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  }
+
+  #shopAllGrid > div:hover,
+  .vehicle-card:hover {
+    transform: translateY(-4px);
+  }
+</style>
 </head>
 
 <body class="antialiased selection:bg-crimson/30 selection:text-crimson">
