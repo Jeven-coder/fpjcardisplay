@@ -6700,7 +6700,8 @@ if (aboutMapLink) {
   return ARTWORKS.filter(art => {
     if (art.sold) return false;
     const days = getDaysSinceListed(art);
-    return (days >= 0 && days <= 7) || days >= 30;
+    const isNewRelease = String(art.edition || "").toLowerCase() === "new release";
+    return (isNewRelease && days >= 0 && days <= 7) || days >= 30;
   });
 }
 
@@ -6750,7 +6751,7 @@ if (aboutMapLink) {
           <div class="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
             <div>
               <span class="text-[11px] uppercase tracking-[0.22em] text-crimson font-bold">${art.edition || "Showroom Unit"}</span>
-              <h3 onclick="if (window.__galleryDragged) return; openLightbox(${art.id}, false)" class="font-sans text-2xl sm:text-3xl font-extrabold theme-text-primary mt-2 cursor-pointer hover:text-crimson transition-colors">
+              <span class="text-[11px] uppercase tracking-[0.22em] text-crimson font-bold">${String(art.edition || "").toLowerCase() === "new release" ? "Showroom Unit" : (art.edition || "Showroom Unit")}</span>
                 ${art.title}
               </h3>
               <p class="text-xs sm:text-sm theme-text-secondary mt-2">${art.artist || art.brand || art.edition || "Showroom Unit"}</p>
