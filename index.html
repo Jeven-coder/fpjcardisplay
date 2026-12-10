@@ -6697,8 +6697,12 @@ if (aboutMapLink) {
     }
 
     function getOneMonthOldVehicles() {
-      return ARTWORKS.filter(art => !art.sold && getDaysSinceListed(art) >= 30);
-    }
+  return ARTWORKS.filter(art => {
+    if (art.sold) return false;
+    const days = getDaysSinceListed(art);
+    return (days >= 0 && days <= 7) || days >= 30;
+  });
+}
 
     function renderHomeFeaturedCarousel() {
       const container = document.getElementById("homeCarouselContainer");
