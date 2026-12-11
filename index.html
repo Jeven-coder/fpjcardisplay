@@ -6782,14 +6782,12 @@ if (aboutMapLink) {
           </div>
 
           <div class="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
-           <div>
-            <span class="block text-[11px] uppercase tracking-[0.22em] text-crimson font-bold mb-1">${art.edition || "Showroom Unit"}</span>
-            <h3 class="block text-xl sm:text-2xl uppercase tracking-wide font-bold">${art.title}</h3>
-                ${art.title}
-              </h3>
-              <p class="text-xs sm:text-sm theme-text-secondary mt-2">${art.artist || art.brand || art.edition || "Showroom Unit"}</p>
-              <p class="text-xs theme-text-muted mt-4 line-clamp-3 leading-relaxed">${(art.description || "").replace(/\n+/g, " ")}</p>
-            </div>
+                   <div>
+          <span class="block text-[11px] uppercase tracking-[0.22em] text-crimson font-bold mb-1">${art.edition || "Showroom Unit"}</span>
+          <h3 class="block text-xl sm:text-2xl uppercase tracking-wide font-bold">${art.title}</h3>
+          <p class="text-xs sm:text-sm theme-text-secondary mt-2">${art.artist || art.brand || art.edition || "Showroom Unit"}</p>
+          <p class="text-xs theme-text-muted mt-4 line-clamp-3 leading-relaxed">${(art.description || "").replace(/\n+/g, " ")}</p>
+        </div>
 
             <div class="pt-4 border-t theme-border flex flex-wrap items-center justify-between gap-4">
               <div>
