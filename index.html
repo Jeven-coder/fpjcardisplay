@@ -6734,21 +6734,23 @@ if (aboutMapLink) {
         if (items.length === 0) {
     counterEl.textContent = "0 Vehicles";
     dotsEl.innerHTML = "";
-    container.innerHTML = `
-      <div class="flex flex-col items-center justify-center p-6 sm:p-10 text-center">
+        container.innerHTML = `
+      <div class="relative w-full overflow-hidden rounded-xl">
         <div
-          class="relative w-full max-w-2xl overflow-hidden mb-5"
-          style="-webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000 55%, transparent 100%);"
+          class="relative w-full overflow-hidden"
+          style="-webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, #000 60%, transparent 100%);"
         >
-            <img
-              src="https://zxkqdhxixifebyakzews.supabase.co/storage/v1/object/public/vehicle_images/1.jpeg"
-              alt="Covered Showroom Vehicle"
-              class="w-full h-56 sm:h-80 object-cover"
-            />
+          <img
+            src="https://supabase.co"
+            alt="Covered Showroom Vehicle"
+            class="w-full h-64 sm:h-96 md:h-[28rem] object-cover"
+          />
         </div>
-        <p class="theme-text-muted text-sm max-w-md">
-          There are currently no featured vehicles available. Please visit Shop All to explore our latest inventory and available units.
-        </p>
+        <div class="px-4 pb-6 pt-2 text-center">
+          <p class="theme-text-muted text-sm max-w-md mx-auto">
+            There are currently no featured vehicles available. Please visit Shop All to explore our latest inventory and available units.
+          </p>
+        </div>
       </div>
     `;
     return;
