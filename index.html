@@ -3329,7 +3329,7 @@ function buildShopAllCardsHtml(items) {
       const sortMode = document.getElementById("sortSelect").value;
 
       let filtered = ARTWORKS.filter(art => {
-        const matchesCat = activeCategory === "Sold Vehicles" ? Boolean(art.sold) : (!art.sold && (activeCategory === "All Works" || art.category === activeCategory));
+      const matchesCat = activeCategory === "Sold Vehicles" ? Boolean(art.sold) : ((Boolean(query) || !art.sold) && (activeCategory === "All Works" || art.category === activeCategory));
         const matchesQuery = !query ||
           (art.title || "").toLowerCase().includes(query) ||
           (art.artist || art.brand || "").toLowerCase().includes(query) ||
@@ -5520,24 +5520,29 @@ function persistState() {
       return true;
     }
 
-    async function toggleSoldVehicle(id) {
-      if (!(await requireLocalAdminSession())) return;
-      const prod = ARTWORKS.find(p => p.id === id);
-      if (!prod) return;
-      const nextSold = !prod.sold;
-      const nextSoldAt = nextSold ? new Date().toISOString().slice(0, 10) : null;
+async function toggleSoldVehicle(id) {
+  if (!(await requireLocalAdminSession())) return;
+  const prod = ARTWORKS.find(p => String(p.id) === String(id));
+  if (!prod) return;
+  const nextSold = !prod.sold;
+  const nextSoldAt = nextSold ? new Date().toISOString().slice(0, 10) : null;
 
-      prod.sold = nextSold;
-      if (nextSold) {
-        prod.soldAt = nextSoldAt;
-        if (editingProductId === id) editingProductId = null;
-      } else {
-        delete prod.soldAt;
-      }
-      persistState();
-      if (typeof renderAdminSalesChart === "function") renderAdminSalesChart();
-      showToast(prod.sold ? `Moved "${prod.title}" to Sold Vehicles Catalog` : `Restored "${prod.title}" to Active Catalog`);
-    }
+  prod.sold = nextSold;
+  if (nextSold) {
+    prod.soldAt = nextSoldAt;
+    if (String(editingProductId) === String(id)) editingProductId = null;
+  } else {
+    delete prod.soldAt;
+    prod.soldAt = null;
+  }
+
+  persistState();
+  if (typeof renderAdminProducts === "function") renderAdminProducts();
+  if (typeof applyFilters === "function") applyFilters();
+  if (typeof renderHomeFeaturedCarousel === "function") renderHomeFeaturedCarousel();
+  if (typeof renderAdminSalesChart === "function") renderAdminSalesChart();
+  showToast(prod.sold ? `Moved "${prod.title}" to Sold Vehicles Catalog` : `Restored "${prod.title}" to Active Catalog`);
+}
 
     function toggleEditProduct(id) {
       if (editingProductId === id) {
@@ -5650,9 +5655,9 @@ function persistState() {
                 <p class="theme-text-muted text-[11px] mt-0.5"><span class="text-crimson font-semibold">${p.category}</span> • ${p.artist || p.brand || p.edition || "Showroom Unit"} • Listed ${p.listedAt || "N/A"}</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="toggleSoldVehicle(${p.id})" class="px-3 py-1.5 rounded-lg border font-bold transition-colors ${p.sold ? 'bg-black text-crimson border-crimson shadow-sm' : 'theme-surface theme-border theme-text-secondary hover:border-crimson hover:text-crimson'}">
-                  ${p.sold ? "✓ SOLD" : "Mark Sold"}
-                </button>
+                          <button type="button" onclick="toggleSoldVehicle('${p.id}')" class="px-3 py-1.5 rounded-lg border font-bold transition-colors ${p.sold ? 'bg-black/40 border-crimson/50 text-crimson' : 'theme-surface theme-border theme-text-primary hover:border-crimson'}">
+              ${p.sold ? "✓ SOLD" : "Mark Sold"}
+            </button>
                 <button type="button" onclick="toggleEditProduct(${p.id})" class="px-3 py-1.5 rounded-lg theme-surface border theme-border hover:border-crimson font-bold theme-text-primary hover:text-crimson transition-colors">
                   ${isEditing ? "Cancel" : "Edit"}
                 </button>
@@ -5752,7 +5757,7 @@ function persistState() {
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="toggleSoldVehicle(${p.id})" class="px-3 py-1.5 rounded-lg theme-surface border theme-border hover:border-crimson font-bold theme-text-primary hover:text-crimson transition-colors">
+              <button type="button" onclick="toggleSoldVehicle('${p.id}')" class="px-3 py-1.5 rounded-lg theme-surface border theme-border theme-text-primary font-bold hover:border-crimson transition">
                 Restore Available
               </button>
               <button type="button" onclick="adminDeleteProduct(${p.id})" class="px-3 py-1.5 rounded-lg bg-crimson/15 text-crimson font-bold hover:bg-crimson hover:text-white transition-colors">
