@@ -7449,11 +7449,11 @@ function openFpjCompareModal() {
 
     return `
       <div data-card-index="${idx}" class="fpj-compare-card w-[85%] shrink-0 snap-center sm:w-auto sm:shrink bg-slate-900/95 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between shadow-xl">
-          <div class="relative h-44 bg-slate-950 overflow-hidden">
-            ${imgSrc
-              ? `<img src="${imgSrc}" alt="${title}" class="w-full h-full object-cover" />`
-              : `<div class="w-full h-full flex items-center justify-center text-slate-600 text-xs">No Image</div>`
-            }
+           <div class="relative aspect-[16/10] sm:aspect-auto sm:h-44 bg-slate-950 overflow-hidden flex items-center justify-center">
+          ${imgSrc
+            ? `<img src="${imgSrc}" alt="${title}" class="w-full h-full object-contain sm:object-cover" />`
+            : `<div class="w-full h-full flex items-center justify-center text-slate-600 text-xs">No Image</div>`
+          }
             <button
               type="button"
               onclick="toggleFpjCompare('${car.id}'); if ((window.fpjCompareIds || []).length >= 2) { openFpjCompareModal(); } else { document.getElementById('fpjCompareModal')?.remove(); }"
