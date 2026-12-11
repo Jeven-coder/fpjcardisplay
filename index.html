@@ -7354,10 +7354,14 @@ function openFpjCompareModal() {
   if (existing) existing.remove();
 
   // Extract numeric values for comparison
-  const items = selectedCars.map(car => {
+    const items = selectedCars.map(car => {
+    const desc = typeof car.description === "string" ? car.description : "";
+    const descYear = (desc.match(/(?:Year(?:\s*Model)?):\s*([^\n\r]+)/i) || [])[1];
+    const descMileage = (desc.match(/Mileage:\s*([^\n\r]+)/i) || [])[1];
+
     const rawPrice = Number(String(car.basePrice ?? car.price ?? 0).replace(/[^0-9.]/g, "")) || 0;
-    const rawYear = Number(String(car.year || 0).replace(/[^0-9]/g, "")) || 0;
-    const rawMileage = Number(String(car.mileage || 0).replace(/[^0-9.]/g, "")) || 0;
+    const rawYear = Number(String(descYear ?? car.year ?? 0).replace(/[^0-9]/g, "")) || 0;
+    const rawMileage = Number(String(descMileage ?? car.mileage ?? 0).replace(/[^0-9.]/g, "")) || 0;
     return { ...car, rawPrice, rawYear, rawMileage };
   });
 
@@ -7432,12 +7436,14 @@ function openFpjCompareModal() {
     const formattedPrice = car.rawPrice
       ? "₱" + car.rawPrice.toLocaleString()
       : (car.price || "Inquire");
-    const formattedYear = car.year || "N/A";
+    const formattedYear = car.rawYear || car.year || "N/A";
     const formattedMileage = car.rawMileage
       ? car.rawMileage.toLocaleString() + " km"
       : (car.mileage || "N/A");
 
-    const title = [car.year, car.make, car.model].filter(Boolean).join(" ") || car.title || "Vehicle";
+    const cleanTitle = String(car.title || [car.make, car.model].filter(Boolean).join(" ") || "Vehicle").trim();
+    const displayYear = car.rawYear || car.year || "";
+    const title = (displayYear && !cleanTitle.startsWith(String(displayYear))) ? `${displayYear} ${cleanTitle}` : cleanTitle;
     const imgSrc = car.imageUrl || car.image || (Array.isArray(car.images) && car.images[0]) || "";
     const msgText = encodeURIComponent("Hi! I'm interested in comparing/inquiring about the " + title + ".");
 
@@ -7466,11 +7472,11 @@ function openFpjCompareModal() {
             <div class="pt-3 border-t border-slate-800/80 flex items-start justify-between gap-4 text-xs">
             <div>
               <span class="block text-slate-400 mb-0.5">Transmission</span>
-              <span class="text-slate-200 font-semibold">${car.transmission || (typeof car.description === "string" && (car.description.match(/Transmission:\s*([^\n\r]+)/i) || [])[1]?.trim()) || "N/A"}</span>
+              <span class="text-slate-200 font-semibold">${(typeof car.description === "string" && (car.description.match(/Transmission:\s*([^\n\r]+)/i) || [])[1]?.trim()) || car.transmission || "N/A"}</span>
             </div>
             <div class="text-right">
               <span class="block text-slate-400 mb-0.5">Fuel Type</span>
-              <span class="text-slate-200 font-semibold">${car.fuel || car.fuel_type || "N/A"}</span>
+              <span class="text-slate-200 font-semibold">${(typeof car.description === "string" && (car.description.match(/(?:Fuel\s*Type|Fuel):\s*([^\n\r]+)/i) || [])[1]?.trim()) || car.fuel || car.fuel_type || "N/A"}</span>
             </div>
           </div>
         </div>
