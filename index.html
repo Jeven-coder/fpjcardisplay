@@ -4652,30 +4652,31 @@ function persistState() {
           client.from("site_settings").select("value").eq("key", "page_content").maybeSingle()
         ]);
 
-        if (vRes.data && vRes.data.length > 0) {
-          ARTWORKS = vRes.data.map(row => ({
-            id: Number(row.id),
-            title: row.title,
-            category: row.category,
-            basePrice: Number(row.base_price || 0),
-            year: row.year || "",
-            transmission: row.transmission || "",
-            mileage: row.mileage || "",
-            fuel_type: row.fuel_type || "",
-            brand: row.brand || "",
-            edition: row.edition || "New Release",
-            bestseller: Boolean(row.bestseller),
-            sold: Boolean(row.sold),
-            listedAt: row.listed_at || "",
-            adminNote: row.admin_note || "",
-            imageUrl: row.image_url || "",
-            studioCoverUrl: row.studio_cover_url || "",
-            images: Array.isArray(row.images) ? row.images : [],
-            media: Array.isArray(row.media) ? row.media : [],
-            description: row.description || ""
-          }));
-          localStorage.setItem("fpjCarDisplayProducts", JSON.stringify(ARTWORKS));
-        }
+            if (vRes.data && vRes.data.length > 0) {
+      ARTWORKS = vRes.data.map(row => ({
+        id: Number(row.id),
+        title: row.title,
+        category: row.category,
+        basePrice: Number(row.base_price || 0),
+        comparePrice: row.compare_price ? Number(row.compare_price) : null,
+        year: row.year || "",
+        transmission: row.transmission || "",
+        mileage: row.mileage || "",
+        fuel_type: row.fuel_type || "",
+        brand: row.brand || "",
+        edition: row.edition || "New Release",
+        bestseller: Boolean(row.bestseller),
+        sold: Boolean(row.sold),
+        listedAt: row.listed_at || "",
+        adminNote: row.admin_note || "",
+        imageUrl: row.image_url || "",
+        studioCoverUrl: row.studio_cover_url || "",
+        images: Array.isArray(row.images) ? row.images : [],
+        media: Array.isArray(row.media) ? row.media : [],
+        description: row.description || ""
+      }));
+      localStorage.setItem("fpjCarDisplayProducts", JSON.stringify(ARTWORKS));
+    }
         if (cRes.data && Array.isArray(cRes.data.items) && cRes.data.items.length > 0) {
           CATEGORIES = cRes.data.items;
           localStorage.setItem("fpjCarDisplayCategories", JSON.stringify(CATEGORIES));
@@ -4719,29 +4720,30 @@ function persistState() {
       const client = getSupabaseClientInstance(silent);
       if (!client) return false;
       try {
-        const vehicleRows = ARTWORKS.map((p, idx) => ({
-              id: Number(p.id),
-    title: p.title || "",
-    category: p.category || "Sedans & Coupes",
-    base_price: Number(p.basePrice || 0),
-    year: String(p.year || ""),
-    transmission: p.transmission || "",
-    mileage: String(p.mileage || ""),
-    fuel_type: p.fuel_type || "",
-    brand: p.brand || "",
-    edition: p.edition || "New Release",
-    bestseller: Boolean(p.bestseller),
-    sold: Boolean(p.sold),
-    listed_at: p.listedAt || "",
-    image_url: p.imageUrl || "",
-    studio_cover_url: p.studioCoverUrl || "",
-    images: Array.isArray(p.images) ? p.images : [],
-    media: Array.isArray(p.media) ? p.media : [],
-    description: p.description || "",
-    admin_note: p.adminNote || "",
-    sort_order: idx,
-    updated_at: new Date().toISOString()
-  }));
+            const vehicleRows = ARTWORKS.map((p, idx) => ({
+      id: Number(p.id),
+      title: p.title || "",
+      category: p.category || "Sedans & Coupes",
+      base_price: Number(p.basePrice || 0),
+      compare_price: p.comparePrice ? Number(p.comparePrice) : null,
+      year: String(p.year || ""),
+      transmission: p.transmission || "",
+      mileage: String(p.mileage || ""),
+      fuel_type: p.fuel_type || "",
+      brand: p.brand || "",
+      edition: p.edition || "New Release",
+      bestseller: Boolean(p.bestseller),
+      sold: Boolean(p.sold),
+      listed_at: p.listedAt || "",
+      image_url: p.imageUrl || "",
+      studio_cover_url: p.studioCoverUrl || "",
+      images: Array.isArray(p.images) ? p.images : [],
+      media: Array.isArray(p.media) ? p.media : [],
+      description: p.description || "",
+      admin_note: p.adminNote || "",
+      sort_order: idx,
+      updated_at: new Date().toISOString()
+    }));
 
         if (vehicleRows.length > 0) {
           const { error: vErr } = await client.from("vehicles").upsert(vehicleRows, { onConflict: "id" });
@@ -5405,22 +5407,32 @@ function persistState() {
       const nextImages = nextMedia.map(m => m.url);
       const nextImageUrl = firstImg ? firstImg.url : nextMedia[0].url;
 
-            const updated = {
-        ...prod,
-        title: titleVal || prod.title,
-        category: catVal,
-        basePrice: (!Number.isNaN(priceVal) && priceVal >= 0) ? priceVal : prod.basePrice,
-        etsyUrl: null,
-        listedAt: listedVal || prod.listedAt,
-        adminNote: noteVal,
-        description: descVal || prod.description,
-        bestseller: bestsellerVal,
-        edition: bestsellerVal ? "Bestseller" : "Showroom Unit",
-        media: nextMedia,
-        images: nextImages,
-        imageUrl: nextImageUrl,
-        studioCoverUrl: (window.editDraftStudioCovers && window.editDraftStudioCovers[id]) || prod.studioCoverUrl || ""
-      };
+              const oldPrice = Number(prod.basePrice || 0);
+  const nextPrice = (!Number.isNaN(priceVal) && priceVal >= 0) ? priceVal : oldPrice;
+  let nextComparePrice = prod.comparePrice ? Number(prod.comparePrice) : null;
+  if (nextPrice < oldPrice) {
+    nextComparePrice = Math.max(oldPrice, nextComparePrice || 0);
+  } else if (nextComparePrice && nextPrice >= nextComparePrice) {
+    nextComparePrice = null;
+  }
+
+  const updated = {
+    ...prod,
+    title: titleVal || prod.title,
+    category: catVal,
+    basePrice: nextPrice,
+    comparePrice: nextComparePrice,
+    etsyUrl: null,
+    listedAt: listedVal || prod.listedAt,
+    adminNote: noteVal,
+    description: descVal || prod.description,
+    bestseller: bestsellerVal,
+    edition: bestsellerVal ? "Bestseller" : "Showroom Unit",
+    media: nextMedia,
+    images: nextImages,
+    imageUrl: nextImageUrl,
+    studioCoverUrl: (window.editDraftStudioCovers && window.editDraftStudioCovers[id]) || prod.studioCoverUrl || ""
+  };
 
       const idx = ARTWORKS.findIndex(p => p.id === id);
       if (idx !== -1) ARTWORKS[idx] = updated;
