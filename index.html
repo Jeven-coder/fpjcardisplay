@@ -1061,13 +1061,8 @@ body {
         <div>
           <span class="text-xs uppercase tracking-[0.25em] text-crimson font-bold">Featured Showroom</span>
         </div>
-        <div class="flex items-center gap-3">
-          <span id="homeCarouselCounter" class="text-xs font-bold uppercase tracking-widest theme-text-muted"></span>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="moveHomeCarousel(-1)" aria-label="Previous featured vehicle" class="w-10 h-10 rounded-full theme-surface border theme-border hover:border-crimson theme-text-primary hover:text-crimson flex items-center justify-center transition-colors font-bold text-lg">‹</button>
-            <button type="button" onclick="moveHomeCarousel(1)" aria-label="Next featured vehicle" class="w-10 h-10 rounded-full theme-surface border theme-border hover:border-crimson theme-text-primary hover:text-crimson flex items-center justify-center transition-colors font-bold text-lg">›</button>
-          </div>
-        </div>
+              <div class="flex items-center gap-3">
+        <span id="homeCarouselCounter" class="text-xs font-bold uppercase tracking-widest theme-text-muted"></span>
       </div>
 
       <div id="homeCarouselContainer" onmouseenter="pauseHomeCarousel()" onmouseleave="resumeHomeCarousel()" class="relative rounded-2xl theme-surface border theme-border overflow-hidden shadow-2xl">
@@ -2978,11 +2973,15 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
               </span>
 
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="event.stopPropagation(); toggleFpjCompare(${art.id})" class="px-2.5 py-1 rounded-full border text-[11px] font-semibold flex items-center gap-1.5 transition-colors ${isCompared ? 'bg-crimson text-white border-crimson' : 'bg-white/[0.05] hover:bg-white/10 text-[#E3DCDE] border-white/10'}">
-                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 012 2m0 10V7"/></svg>
-                  <span>Compare</span>
-                </button>
-
+                          <button
+            type="button"
+            onclick="event.stopPropagation(); ${art.sold ? '' : `toggleFpjCompare(${art.id});`}"
+            ${art.sold ? 'disabled aria-disabled="true"' : ''}
+            class="px-2.5 py-1 rounded-full border text-[11px] font-semibold flex items-center gap-1.5 transition-colors ${art.sold ? 'bg-white/[0.03] text-[#6E6668] border-white/10 opacity-40 cursor-not-allowed' : isCompared ? 'bg-crimson text-white border-crimson' : 'bg-white/[0.06] text-[#D8D0D2] border-white/10 hover:border-crimson/50 hover:text-white'}"
+          >
+            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 17v0m8 0v0M3 12h18M5 8h14l1 4v5a1 1 0 01-1 1h-1a1 1 0 01-1-1v-1H7v1a1 1 0 01-1 1H5a1 1 0 01-1-1v-5l1-4z" /></svg>
+            <span>Compare</span>
+          </button>
                 <button type="button" onclick="event.stopPropagation(); toggleFpjFavorite(${art.id})" aria-label="Save favorite" class="w-7 h-7 rounded-full bg-white/[0.05] hover:bg-white/10 border border-white/10 flex items-center justify-center transition-colors ${isFav ? 'text-crimson border-crimson/40' : 'text-[#E3DCDE] hover:text-crimson'}">
                   <svg class="w-3.5 h-3.5" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
                 </button>
@@ -6564,17 +6563,17 @@ if (aboutMapLink) {
       const counterEl = document.getElementById("homeCarouselCounter");
       if (!container || !dotsEl || !counterEl) return;
 
-      const items = getOneMonthOldVehicles();
-      if (items.length === 0) {
-        counterEl.textContent = "0 Vehicles";
-        dotsEl.innerHTML = "";
-        container.innerHTML = `
-          <div class="p-10 text-center theme-text-muted text-sm">
-            There are currently no featured vehicles available. Please visit Shop All to explore our latest inventory and available units.
-          </div>
-        `;
-        return;
-      }
+        const items = getOneMonthOldVehicles().filter(item => !item.sold);
+    if (items.length === 0) {
+    counterEl.textContent = "0 VEHICLES";
+    dotsEl.innerHTML = "";
+    container.innerHTML = `
+      <div class="p-10 text-center theme-text-muted text-sm">
+        There are currently no featured vehicles available. Please visit Shop All to explore our latest inventory and available units.
+      </div>
+    `;
+    return;
+  }
 
       if (homeCarouselIndex >= items.length) homeCarouselIndex = 0;
       if (homeCarouselIndex < 0) homeCarouselIndex = items.length - 1;
@@ -6960,19 +6959,23 @@ function checkLocalStorageHealth(warnThresholdPercent = 80, assumedLimitBytes = 
         window.fpjCompareIds = window.fpjCompareIds || [];
 
     function toggleFpjCompare(id) {
-      const idx = window.fpjCompareIds.indexOf(id);
-      if (idx !== -1) {
-        window.fpjCompareIds.splice(idx, 1);
-      } else {
-        if (window.fpjCompareIds.length >= 3) {
-          showToast("You can compare up to 3 vehicles at once");
-          return;
-        }
-        window.fpjCompareIds.push(id);
-      }
-      applyFilters();
-      renderFpjCompareBar();
+  const idx = window.fpjCompareIds.indexOf(id);
+  if (idx !== -1) {
+    window.fpjCompareIds.splice(idx, 1);
+  } else {
+    const item = typeof getFpjCatalogItems === "function"
+      ? getFpjCatalogItems().find(c => String(c.id) === String(id))
+      : null;
+    if (item && item.sold) return;
+    if (window.fpjCompareIds.length >= 3) {
+      showToast("You can compare up to 3 vehicles at once");
+      return;
     }
+    window.fpjCompareIds.push(id);
+  }
+  applyFilters();
+  renderFpjCompareBar();
+}
 
     function clearFpjCompare() {
       window.fpjCompareIds = [];
