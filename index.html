@@ -6704,8 +6704,13 @@ function getOneMonthOldVehicles() {
       <span class="font-bold text-2xl">₱${base.toLocaleString()}</span>
     `;
   }
-
   return `<span class="font-bold text-2xl">₱${base.toLocaleString()}</span>`;
+}
+
+function getShowroomPromoBadgeHtml(art) {
+  const isPromo = typeof isActiveOldStockPromo === 'function' && isActiveOldStockPromo(art);
+  if (!isPromo) return '';
+  return `<span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-crimson/20 text-crimson border border-crimson/40">30-Day Promo • 3% Off</span>`;
 }
 
     function moveHomeCarousel(delta) {
