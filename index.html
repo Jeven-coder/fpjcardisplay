@@ -6565,9 +6565,29 @@ if (aboutMapLink) {
       return Math.floor((Date.now() - listedTime) / 86400000);
     }
 
-    function getOneMonthOldVehicles() {
-      return ARTWORKS.filter(art => !art.sold && getDaysSinceListed(art) >= 30);
-    }
+    function getOldStockPromoExpiresAt(art) {
+  const baseTs = art.listedAt ? new Date(art.listedAt).getTime() : Number(art.id);
+  const validBase = Number.isFinite(baseTs) && baseTs > 0 ? baseTs : Date.now();
+  const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+  const fortyEightHoursMs = 48 * 60 * 60 * 1000;
+  return validBase + thirtyDaysMs + fortyEightHoursMs;
+}
+
+function isActiveOldStockPromo(art) {
+  if (!art || art.sold) return false;
+  const days = getDaysSinceListed(art);
+  if (days < 30) return false;
+  return Date.now() < getOldStockPromoExpiresAt(art);
+}
+
+function getOneMonthOldVehicles() {
+  return ARTWORKS.filter(art => {
+    if (art.sold) return false;
+    const days = getDaysSinceListed(art);
+    const isNewArrival = days <= 7;
+    return isNewArrival || isActiveOldStockPromo(art);
+  });
+}
 
     function renderHomeFeaturedCarousel() {
       const container = document.getElementById("homeCarouselContainer");
@@ -6627,26 +6647,28 @@ if (aboutMapLink) {
             </div>
           </div>
 
-          <div class="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
-            <div>
-              <span class="text-[11px] uppercase tracking-[0.22em] text-crimson font-bold">${art.edition || "Showroom Unit"}</span>
-              <h3 onclick="if (window.__galleryDragged) return; openLightbox(${art.id}, false)" class="font-sans text-2xl sm:text-3xl font-extrabold theme-text-primary mt-2 cursor-pointer hover:text-crimson transition-colors">
-                ${art.title}
-              </h3>
-              <p class="text-xs sm:text-sm theme-text-secondary mt-2">${art.artist || art.brand || art.edition || "Showroom Unit"}</p>
-              <p class="text-xs theme-text-muted mt-4 line-clamp-3 leading-relaxed">${(art.description || "").replace(/\n+/g, " ")}</p>
-            </div>
+                  <div class="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+          <div>
+            <span class="text-[11px] uppercase tracking-[0.22em] text-crimson font-bold">${art.edition || "Showroom Unit"}</span>
+            <h3 onclick="if (window._galleryDragged) return; openLightbox(${art.id}, false)" class="font-sans text-2xl sm:text-3xl font-extrabold theme-text-primary mt-2 cursor-pointer hover:text-crimson transition-colors">
+              ${art.title}
+            </h3>
+            <p class="text-xs sm:text-sm theme-text-secondary mt-2">${art.artist || art.brand || art.edition || "Showroom Unit"}</p>
+            <p class="text-xs theme-text-muted mt-4 line-clamp-3 leading-relaxed">${(art.description || "").replace(/\n+/g, " ")}</p>
+          </div>
 
-            <div class="pt-4 border-t theme-border flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <span class="block text-[10px] uppercase tracking-widest theme-text-muted font-bold">Showroom Price</span>
-                <span class="font-sans text-2xl font-extrabold text-crimson">₱${Number(art.basePrice).toLocaleString()}</span>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <a href="https://m.me/460780050442410?text=${encodeURIComponent(`Hi FPJ Car Display! I would like to inquire about: ${art.title} (₱${Number(art.basePrice).toLocaleString()})`)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-full bg-[#0084FF] hover:bg-[#006AFF] text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
-                  <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.913 1.454 5.512 3.726 7.21V22l3.405-1.869c.909.252 1.871.387 2.869.387 5.523 0 10-4.145 10-9.258S17.523 2 12 2zm1.008 12.466l-2.548-2.718-4.97 2.718 5.467-5.804 2.61 2.718 4.908-2.718-5.467 5.804z"/></svg>
-                  <span>Inquire on Messenger</span>
-                </a>
+          <div class="pt-4 border-t theme-border flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="block text-[10px] uppercase tracking-widest theme-text-muted font-bold">Showroom Price</span>
+              ${getShowroomPromoPriceHtml(art)}
+              ${getShowroomPromoBadgeHtml(art)}
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="https://m.me/460780050442410?text=${encodeURIComponent('Hi FPJ Car Display! I would like to inquire about: ' + art.title + ' (₱' + (isActiveOldStockPromo(art) ? Math.round(Number(art.basePrice) * 0.97) : Number(art.basePrice)).toLocaleString() + ')')}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-full bg-[#0084FF] hover:bg-[#0073E6] text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.913 1.454 5.512 3.726 7.21V22l3.405-1.869c.909.252 1.871.387 2.869.387 5.523 0 10-4.145 10-9.258S17.523 2 12 2zm1.008 12.466l-2.547-2.717-4.97 2.717 5.467-5.803 2.609 2.717 4.908-2.717-5.467 5.803z"/></svg>
+                <span>Inquire on Messenger</span>
+              </a>
+
                 <button type="button" onclick="openLoanCalculator(${art.id})" class="px-4 py-2.5 rounded-full theme-elevated border theme-border hover:border-crimson text-xs font-bold theme-text-primary hover:text-crimson transition-colors">
                   Loan Calculator
                 </button>
