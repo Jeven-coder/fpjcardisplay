@@ -3205,7 +3205,7 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
       lbInquireBtn.setAttribute("aria-disabled", "true");
       lbInquireBtn.classList.add("opacity-40", "pointer-events-none", "cursor-not-allowed");
     } else {
-      lbInquireBtn.href = `https://m.me{lbMsg}`;
+      lbInquireBtn.href = `https://m.me/460780050442410`;
       lbInquireBtn.removeAttribute("aria-disabled");
       lbInquireBtn.classList.remove("opacity-40", "pointer-events-none", "cursor-not-allowed");
     }
@@ -7139,18 +7139,21 @@ function openFpjCompareModal() {
     items.length === 3 ? "sm:grid-cols-3" :
     "sm:grid-cols-2 lg:grid-cols-4";
 
-  const cardsHtml = items.map((car, idx) => {
-    const isBestPrice = car.rawPrice > 0 && car.rawPrice === minPrice && validPrices.length > 1;
+    const cardsHtml = items.map((car, idx) => {
+    const isSold = Boolean(car.sold);
+    const isBestPrice = !isSold && car.rawPrice > 0 && car.rawPrice === minPrice && validPrices.length > 1;
     const isBestYear = car.rawYear > 0 && car.rawYear === maxYear && validYears.length > 1;
     const isBestMileage = car.rawMileage > 0 && car.rawMileage === minMileage && validMileages.length > 1;
 
-    const pricePct = calcPct(car.rawPrice, minPrice, maxPrice, true);
+    const pricePct = isSold ? 0 : calcPct(car.rawPrice, minPrice, maxPrice, true);
     const yearPct = calcPct(car.rawYear, maxYear, minYear, false);
     const mileagePct = calcPct(car.rawMileage, minMileage, maxMileage, true);
 
-    const formattedPrice = car.rawPrice
-      ? "₱" + car.rawPrice.toLocaleString()
-      : (car.price || "Inquire");
+    const formattedPrice = isSold
+      ? "SOLD"
+      : car.rawPrice
+        ? "₱" + car.rawPrice.toLocaleString()
+        : (car.price || "Inquire");
     const formattedYear = car.year || "N/A";
     const formattedMileage = car.rawMileage
       ? car.rawMileage.toLocaleString() + " km"
@@ -7196,15 +7199,18 @@ function openFpjCompareModal() {
           </div>
         </div>
 
-        <div class="p-4 pt-0">
-          <a
-            href="https://m.me/460780050442410?text=${msgText}"
-            target="_blank"
-            rel="noopener"
-            class="block w-full text-center py-2.5 rounded-xl font-semibold text-xs text-white bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-[0_0_15px_rgba(220,38,38,0.4)] transition"
-          >
-            Inquire This Unit
-          </a>
+                <div class="p-4 pt-0">
+          ${isSold
+            ? `<span class="block w-full text-center py-2.5 rounded-xl font-semibold text-xs text-slate-400 bg-slate-800/80 border border-slate-700 cursor-not-allowed">Unit Sold</span>`
+            : `<a
+                href="https://m.me{msgText}"
+                target="_blank"
+                rel="noopener"
+                class="block w-full text-center py-2.5 rounded-xl font-semibold text-xs text-white bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-[0_0_15px_rgba(220,38,38,0.4)] transition"
+              >
+                Inquire This Unit
+              </a>`
+          }
         </div>
       </div>
     `;
