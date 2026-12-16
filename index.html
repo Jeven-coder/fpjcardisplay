@@ -1055,21 +1055,20 @@ body {
       </div>
     </div>
 
-    <!-- Featured 1-Month-Old Vehicles Cover Carousel -->
-    <div id="homeFeaturedCarouselSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-4">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-          <span class="text-xs uppercase tracking-[0.25em] text-crimson font-bold">Featured Showroom</span>
+        <div id="homeFeaturedCarouselSection" style="display: flex; flex-direction: column;" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-4">
+      <div class="w-full flex items-center justify-between gap-4 mb-4">
+        <div class="flex items-center gap-3">
+          <span class="text-xs uppercase tracking-[0.25em] text-crimson font-bold whitespace-nowrap">Featured Showroom</span>
+          <span class="text-white/20">•</span>
+          <span id="homeCarouselCounter" class="text-xs font-bold uppercase tracking-widest theme-text-muted whitespace-nowrap"></span>
         </div>
-              <div class="flex items-center gap-3">
-        <span id="homeCarouselCounter" class="text-xs font-bold uppercase tracking-widest theme-text-muted"></span>
       </div>
 
-      <div id="homeCarouselContainer" onmouseenter="pauseHomeCarousel()" onmouseleave="resumeHomeCarousel()" class="relative rounded-2xl theme-surface border theme-border overflow-hidden shadow-2xl">
+      <div id="homeCarouselContainer" onmouseenter="pauseHomeCarousel()" onmouseleave="resumeHomeCarousel()" class="w-full relative rounded-2xl theme-surface border theme-border overflow-hidden shadow-2xl">
         <!-- Populated by renderHomeFeaturedCarousel() -->
       </div>
 
-      <div id="homeCarouselDots" class="flex items-center justify-center gap-2 mt-5"></div>
+      <div id="homeCarouselDots" class="w-full flex items-center justify-center gap-2 mt-5"></div>
     </div>
 
   </section>
@@ -2436,28 +2435,17 @@ body {
       return (title || "").trim().toLowerCase().replace(/\s+/g, " ");
     }
 
-    // Group items with the exact same normalized title into one catalog slide stack
-    function groupProductsByName(items) {
-      const groups = [];
-      const map = new Map();
+        // Keep each vehicle unit as its own independent catalog card by unique ID
+  function groupProductsByName(items) {
+    return items.map((item, index) => ({
+      groupKey: String(item.id != null ? item.id : `${normalizeTitle(item.title)}_${index}`),
+      items: [item]
+    }));
+  }
 
-      items.forEach(item => {
-        const key = normalizeTitle(item.title);
-        if (!map.has(key)) {
-          const group = { groupKey: key, items: [item] };
-          map.set(key, group);
-          groups.push(group);
-        } else {
-          map.get(key).items.push(item);
-        }
-      });
-
-      return groups;
-    }
-
-    function detectMediaType(url) {
-      if (!url) return "image";
-      const lower = url.toLowerCase();
+  function detectMediaType(url) {
+    if (!url) return "image";
+    const lower = url.toLowerCase();
       if (
         lower.startsWith("data:video/") ||
         lower.startsWith("blob:") ||
@@ -3004,11 +2992,18 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
               </div>
 
                             <div class="text-right shrink-0">
-                ${art.sold ? '' : `
-                  <div class="text-sm font-extrabold text-[#F9F6F6] tabular-nums">
-                    ₱${Number(art.basePrice || 0).toLocaleString("en-PH")}
-                  </div>
-                `}
+                           ${art.sold ? '' : (Number(art.comparePrice) > Number(art.basePrice) ? `
+              <div class="text-[11px] line-through text-[#9E9597] opacity-60 tabular-nums leading-tight">
+                ₱${Number(art.comparePrice).toLocaleString("en-PH")}
+              </div>
+              <div class="text-sm font-extrabold text-crimson tabular-nums leading-tight">
+                ₱${Number(art.basePrice || 0).toLocaleString("en-PH")}
+              </div>
+            ` : `
+              <div class="text-sm font-extrabold text-[#F9F6F6] tabular-nums">
+                ₱${Number(art.basePrice || 0).toLocaleString("en-PH")}
+              </div>
+            `)}
                 <p class="text-[11px] text-[#9E9597] truncate mt-0.5">
                   ${rightSubLabel}
                 </p>
