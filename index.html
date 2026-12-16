@@ -1655,7 +1655,7 @@ body {
       </p>
     </div>
   </div>
-  
+
   <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-xl">
     <div class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto overflow-x-hidden rounded-2xl theme-surface border theme-border shadow-2xl p-4 sm:p-8">
       <div class="flex flex-wrap items-start sm:items-center justify-between gap-3 pb-4 border-b theme-border">
@@ -6684,6 +6684,29 @@ function getOneMonthOldVehicles() {
         <button type="button" onclick="setHomeCarouselIndex(${idx})" aria-label="Show ${item.title.replace(/"/g, "&quot;")}" class="h-2 rounded-full transition-all ${idx === homeCarouselIndex ? "w-8 bg-crimson shadow-[0_0_10px_#E03E3E]" : "w-2 bg-white/25 hover:bg-crimson/60"}"></button>
       `).join("");
     }
+
+    function getShowroomPromoPriceHtml(art) {
+  const base = Number(art.basePrice || 0);
+  const compare = Number(art.comparePrice || 0);
+  const isPromo = typeof isActiveOldStockPromo === 'function' && isActiveOldStockPromo(art);
+
+  if (isPromo) {
+    const promoPrice = Math.round(base * 0.97);
+    return `
+      <span class="line-through opacity-50 text-base mr-2">₱${base.toLocaleString()}</span>
+      <span class="text-crimson font-bold text-2xl">₱${promoPrice.toLocaleString()}</span>
+    `;
+  }
+
+  if (compare > base) {
+    return `
+      <span class="line-through opacity-50 text-base mr-2">₱${compare.toLocaleString()}</span>
+      <span class="font-bold text-2xl">₱${base.toLocaleString()}</span>
+    `;
+  }
+
+  return `<span class="font-bold text-2xl">₱${base.toLocaleString()}</span>`;
+}
 
     function moveHomeCarousel(delta) {
       const items = getOneMonthOldVehicles();
