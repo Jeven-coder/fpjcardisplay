@@ -781,18 +781,54 @@ html:not(.dark) #testimonialsGrid > * h4 {
   }
 }
 
-.fpj-page-pan-in {
-  animation: fpjShowroomPan 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, opacity;
+@keyframes fpjCleanFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
+.fpj-page-pan-in,
 .fpj-page-pan-reverse {
-  animation: fpjShowroomPanReverse 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fpjCleanFadeUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity;
 }
 
 body {
   overflow-x: hidden;
+}
+@keyframes showroomSlideNext {
+  from {
+    opacity: 0.35;
+    transform: translateX(48px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes showroomSlidePrev {
+  from {
+    opacity: 0.35;
+    transform: translateX(-48px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.showroom-slide-next {
+  animation: showroomSlideNext 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.showroom-slide-prev {
+  animation: showroomSlidePrev 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 </style>
 </head>
@@ -3139,7 +3175,7 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
       const sortMode = document.getElementById("sortSelect").value;
 
       let filtered = ARTWORKS.filter(art => {
-        const matchesCat = activeCategory === "Sold Vehicles" ? Boolean(art.sold) : (!art.sold && (activeCategory === "All Works" || art.category === activeCategory));
+        const matchesCat = activeCategory === "Sold Vehicles" ? Boolean(art.sold) : ((Boolean(query) || !art.sold) && (activeCategory === "All Works" || art.category === activeCategory));
         const matchesQuery = !query ||
           (art.title || "").toLowerCase().includes(query) ||
           (art.artist || art.brand || "").toLowerCase().includes(query) ||
@@ -6708,12 +6744,50 @@ function getShowroomPromoBadgeHtml(art) {
   return `<span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-crimson/20 text-crimson border border-crimson/40">30-Day Promo • 3% Off</span>`;
 }
 
-    function moveHomeCarousel(delta) {
-      const items = getOneMonthOldVehicles();
-      if (items.length <= 1) return;
-      homeCarouselIndex = (homeCarouselIndex + delta + items.length) % items.length;
-      renderHomeFeaturedCarousel();
+    let homeCarouselSwipeDir = 0;
+
+function moveHomeCarousel(delta) {
+  const items = getOneMonthOldVehicles().filter(item => !item.sold);
+  if (items.length <= 1) return;
+  homeCarouselSwipeDir = delta;
+  homeCarouselIndex = (homeCarouselIndex + delta + items.length) % items.length;
+  renderHomeFeaturedCarousel();
+
+  const container = document.getElementById("homeCarouselContainer");
+  const slideEl = container?.firstElementChild;
+  if (slideEl) {
+    slideEl.classList.remove("showroom-slide-next", "showroom-slide-prev");
+    void slideEl.offsetWidth;
+    slideEl.classList.add(delta >= 0 ? "showroom-slide-next" : "showroom-slide-prev");
+  }
+}
+
+function initHomeCarouselSwipe() {
+  const container = document.getElementById("homeCarouselContainer");
+  if (!container || container.dataset.swipeBound === "1") return;
+  container.dataset.swipeBound = "1";
+
+  let startX = 0;
+  let startY = 0;
+
+  container.addEventListener("touchstart", (e) => {
+    if (!e.touches || !e.touches.length) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    pauseHomeCarousel();
+  }, { passive: true });
+
+  container.addEventListener("touchend", (e) => {
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      moveHomeCarousel(dx < 0 ? 1 : -1);
     }
+    resumeHomeCarousel();
+  }, { passive: true });
+}
 
     function setHomeCarouselIndex(idx) {
       homeCarouselIndex = idx;
@@ -6821,6 +6895,7 @@ function getShowroomPromoBadgeHtml(art) {
       renderTestimonials();
       renderHomeFeaturedCarousel();
       startHomeCarouselAuto();
+      initHomeCarouselSwipe();
       const h = window.location.hash;
       if (h === "#fpj-admin") {
   openAdminModal();
