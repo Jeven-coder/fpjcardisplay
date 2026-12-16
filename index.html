@@ -253,25 +253,6 @@ html:not(.dark) #lightboxModal button:not([class*="bg-red-"]):not([class*="from-
   }
 }
 
-@keyframes carRollInRight {
-  0% {
-    opacity: 0.4;
-    transform: translateX(28%);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.featured-roll-left {
-  animation: carRollIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.featured-roll-right {
-  animation: carRollInRight 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 /* Hide lightbox photo navigation arrows & tune showroom stage on mobile phones */
 @media (max-width: 768px) {
   #lbPrevPhotoBtn,
@@ -548,34 +529,6 @@ header nav + nav,
   display: none !important;
 }
 
-/* 5. Disable Compare button on Sold vehicles */
-.art-card.is-sold .compare-disabled {
-  opacity: 0.35 !important;
-  pointer-events: none !important;
-  cursor: not-allowed !important;
-  transform: none !important;
-  box-shadow: none !important;
-}
-
-/* 5. Disable Compare button on Sold vehicles */
-.art-card.is-sold .compare-disabled {
-  opacity: 0.35 !important;
-  pointer-events: none !important;
-  cursor: not-allowed !important;
-  transform: none !important;
-  box-shadow: none !important;
-}
-
-/* 6. Disable Lightbox Loan Calculator button on Sold vehicles */
-#lbLoanCalcBtn:disabled,
-#lbLoanCalcBtn.loan-disabled {
-  opacity: 0.35 !important;
-  pointer-events: none !important;
-  cursor: not-allowed !important;
-  transform: none !important;
-  box-shadow: none !important;
-}
-
 </style>
   <script>
     (function() {
@@ -800,146 +753,47 @@ html:not(.dark) #testimonialsGrid > * h4 {
   will-change: transform;
   transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
-</style>
 
-    <script>
-    (function () {
-      const base = ["https://", "unpkg.com", "/leaflet@1.9.4/dist/"].join("");
-      const css = document.createElement("link");
-      css.rel = "stylesheet";
-      css.href = base + "leaflet.css";
-      document.head.appendChild(css);
+/* Showroom Page Switch Pan Effect */
+@keyframes fpjShowroomPan {
+  0% {
+    opacity: 0;
+    transform: translateX(48px) scale(1.02);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
 
-      const js = document.createElement("script");
-      js.src = base + "leaflet.js";
-      document.head.appendChild(js);
-    })();
-  </script>
+@keyframes fpjShowroomPanReverse {
+  0% {
+    opacity: 0;
+    transform: translateX(-48px) scale(1.02);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
 
-  <style>
-  /* Dark Mode Map Tiles (Default) */
-  html.dark #driveTrackerMap .leaflet-tile-pane {
-    filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%);
-  }
-  #driveTrackerMap .leaflet-control-attribution {
-    background: rgba(9, 9, 11, 0.75) !important;
-    color: #71717a !important;
-    font-size: 9px;
-  }
+.fpj-page-pan-in {
+  animation: fpjShowroomPan 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
 
-  /* Light Mode Overrides for Drive Tracker & Test Drive Modal */
-  html:not(.dark) #driveTrackerModal > div {
-    background-color: #ffffff !important;
-    border-color: #e2e8f0 !important;
-    color: #0f172a !important;
-    box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25) !important;
-  }
-  html:not(.dark) #driveTrackerModal .text-white:not(.bg-red-600):not([class*="from-red-"]) {
-    color: #0f172a !important;
-  }
-  html:not(.dark) #driveTrackerModal .text-zinc-300,
-  html:not(.dark) #driveTrackerModal .text-zinc-400 {
-    color: #475569 !important;
-  }
-  html:not(.dark) #driveTrackerModal .text-zinc-500 {
-    color: #64748b !important;
-  }
-  html:not(.dark) #driveTrackerModal .bg-zinc-900,
-  html:not(.dark) #driveTrackerModal .bg-zinc-900\/90,
-  html:not(.dark) #driveTrackerModal .bg-zinc-800 {
-    background-color: #f1f5f9 !important;
-    border-color: #cbd5e1 !important;
-  }
-  html:not(.dark) #driveTrackerModal button:not(.bg-red-600):not([class*="from-red-"]):hover {
-    background-color: #e2e8f0 !important;
-  }
-  html:not(.dark) #driveTrackerModal .border-white\/10 {
-    border-color: #e2e8f0 !important;
-  }
-  html:not(.dark) #driveTrackerModal input {
-    background-color: #f8fafc !important;
-    border-color: #cbd5e1 !important;
-    color: #0f172a !important;
-  }
-  html:not(.dark) #driveTrackerModal input::placeholder {
-    color: #94a3b8 !important;
-  }
-  html:not(.dark) #driveTrackerMap {
-    background-color: #e2e8f0 !important;
-    border-color: #cbd5e1 !important;
-  }
-  html:not(.dark) #driveTrackerMap .leaflet-control-attribution {
-    background: rgba(255, 255, 255, 0.85) !important;
-    color: #475569 !important;
-  }
-    html:not(.dark) #mapRouteBadge {
-    background-color: rgba(255, 255, 255, 0.95) !important;
-    border-color: #cbd5e1 !important;
-  }
-</style>
+.fpj-page-pan-reverse {
+  animation: fpjShowroomPanReverse 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
 
-<style>
-  /* 1. Smooth Page Switch Transition (Blur-Fade + Slide Up) */
-  @keyframes fpjPageReveal {
-    0% {
-      opacity: 0;
-      transform: translateY(10px);
-      filter: blur(4px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-    }
-  }
-
-  /* Triggers whenever a route section becomes visible */
-  section:not(.hidden),
-  [data-route-view]:not(.hidden),
-  #homeView:not(.hidden),
-  #shopView:not(.hidden),
-  #storiesView:not(.hidden),
-  #aboutView:not(.hidden),
-  #faqView:not(.hidden),
-  #connectView:not(.hidden) {
-    animation: fpjPageReveal 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  /* 2. Vehicle Card Opening Effect (#lightboxModal) */
-  @keyframes fpjBackdropFade {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes fpjModalSpringIn {
-    0% {
-      opacity: 0;
-      transform: scale(0.95) translateY(12px);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-  }
-
-  #lightboxModal:not(.hidden) {
-    animation: fpjBackdropFade 0.22s ease-out both;
-  }
-
-  #lightboxModal:not(.hidden) > div {
-    animation: fpjModalSpringIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  /* 3. Subtle Hover Lift on Shop Cards */
-  #shopAllGrid > div,
-  .vehicle-card {
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
-  }
-
-  #shopAllGrid > div:hover,
-  .vehicle-card:hover {
-    transform: translateY(-4px);
-  }
+body {
+  overflow-x: hidden;
+}
 </style>
 </head>
 
@@ -1207,7 +1061,7 @@ html:not(.dark) #testimonialsGrid > * h4 {
         <div>
           <span class="text-xs uppercase tracking-[0.25em] text-crimson font-bold">Featured Showroom</span>
         </div>
-        <div class="hidden flex items-center gap-3">
+        <div class="flex items-center gap-3">
           <span id="homeCarouselCounter" class="text-xs font-bold uppercase tracking-widest theme-text-muted"></span>
           <div class="flex items-center gap-2">
             <button type="button" onclick="moveHomeCarousel(-1)" aria-label="Previous featured vehicle" class="w-10 h-10 rounded-full theme-surface border theme-border hover:border-crimson theme-text-primary hover:text-crimson flex items-center justify-center transition-colors font-bold text-lg">‹</button>
@@ -1545,32 +1399,16 @@ html:not(.dark) #testimonialsGrid > * h4 {
               class="flex items-center justify-center w-full py-3.5 px-6 rounded-full font-bold text-sm text-white bg-gradient-to-r from-red-600 via-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-[0_8px_24px_rgba(220,38,38,0.45)] transition-all">
               Inquire this unit
             </a>
-            <div class="grid grid-cols-2 gap-3 w-full">
-                <!-- Left Half: Existing Loan Calculator Button -->
-                <button
-                  id="lbLoanCalcBtn"
-                  onclick="openLoanCalculator()"
-                  type="button"
-                  class="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-full font-bold text-sm text-white bg-white/[0.07] hover:bg-white/[0.13] backdrop-blur-md border border-white/15 transition">
-                  <svg class="w-4 h-4 text-crimson shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-                  </svg>
-                  <span>Loan Calculator</span>
-                </button>
-
-                <!-- Right Half: New Drive Tracker Button -->
-                <button
-                  id="lbDriveTrackerBtn"
-                  onclick="openDriveTrackerModal()"
-                  type="button"
-                  class="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-full font-bold text-sm text-white bg-white/[0.07] hover:bg-white/[0.13] backdrop-blur-md border border-white/15 transition">
-                  <svg class="w-4 h-4 text-crimson shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                  </svg>
-                  <span>Drive Tracker</span>
-                </button>
-              </div>
+            <button
+              id="lbLoanCalcBtn"
+              onclick="openLoanCalculator()"
+              type="button"
+              class="flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-full font-bold text-sm text-white bg-white/[0.07] hover:bg-white/[0.13] backdrop-blur-md border border-white/15 hover:border-crimson transition-all cursor-pointer">
+              <svg class="w-4 h-4 text-crimson" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              <span>Loan Calculator</span>
+            </button>
           </div>
           <div id="lbSimilarVehiclesWrap" class="mt-4 hidden">
   <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Similar Units</p>
@@ -1581,102 +1419,6 @@ html:not(.dark) #testimonialsGrid > * h4 {
     </div>
   </div>
 </div>
-
-<!-- MONTHLY INSTALLMENT CALCULATOR MODAL (PHILIPPINE PESOS) -->
-  <div id="loanCalcModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-xl">
-    <div class="relative w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl theme-surface border theme-border shadow-2xl p-5 sm:p-7 space-y-5">
-      <div class="flex items-start justify-between gap-3 pb-4 border-b theme-border">
-        <div class="min-w-0">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-crimson">Secondhand Auto Financing</span>
-          <h3 class="font-sans text-xl sm:text-2xl font-extrabold theme-text-primary uppercase leading-tight mt-0.5">Monthly Installment Calculator</h3>
-          <p id="calcVehicleLabel" class="text-xs theme-text-muted mt-1 truncate">Custom Vehicle Estimate</p>
-        </div>
-        <button type="button" onclick="closeLoanCalculator()" aria-label="Close calculator" class="p-2 rounded-full theme-elevated hover:bg-crimson hover:text-white theme-text-primary shrink-0 transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="space-y-4">
-        <!-- Vehicle Price -->
-        <div>
-          <label for="calcVehiclePrice" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Vehicle Price (₱)</label>
-          <input id="calcVehiclePrice" type="number" min="0" step="1000" value="850000" oninput="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson" />
-        </div>
-
-        <!-- Down Payment Percentage -->
-        <div>
-          <label for="calcDownPaymentPct" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Down Payment Percentage</label>
-          <select id="calcDownPaymentPct" onchange="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson cursor-pointer">
-            <option value="20">20% Down Payment</option>
-            <option value="30" selected>30% Down Payment (Standard)</option>
-            <option value="40">40% Down Payment</option>
-            <option value="50">50% Down Payment</option>
-          </select>
-        </div>
-
-        <!-- Loan Term + Annual Add-On Rate -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <span class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Loan Term</span>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" id="calcTerm12Btn" onclick="setCalcLoanTerm(12)" class="py-2.5 px-2 rounded-xl theme-elevated border theme-border text-xs font-bold theme-text-primary transition-all">
-                12 Mos
-              </button>
-              <button type="button" id="calcTerm24Btn" onclick="setCalcLoanTerm(24)" class="py-2.5 px-2 rounded-xl theme-elevated border theme-border text-xs font-bold theme-text-primary transition-all">
-                24 Mos
-              </button>
-              <button type="button" id="calcTerm36Btn" onclick="setCalcLoanTerm(36)" class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-crimson to-burgundy text-white border border-transparent text-xs font-bold transition-all">
-                36 Mos
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label for="calcInterestRate" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Annual Add-On Rate (%)</label>
-            <input id="calcInterestRate" type="number" min="0" max="50" step="0.25" value="10" oninput="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Real-Time Calculation Outputs -->
-      <div class="p-4 sm:p-5 rounded-2xl theme-elevated border border-crimson/40 space-y-3">
-        <div class="flex items-center justify-between text-xs sm:text-sm">
-          <span class="theme-text-muted font-medium">Down Payment Amount</span>
-          <span id="calcDownPaymentOut" class="font-bold theme-text-primary">₱0.00</span>
-        </div>
-        <div class="flex items-center justify-between text-xs sm:text-sm">
-          <span class="theme-text-muted font-medium">Amount Financed</span>
-          <span id="calcFinancedOut" class="font-bold theme-text-primary">₱0.00</span>
-        </div>
-        <div class="pt-3 border-t theme-border flex flex-wrap items-baseline justify-between gap-2">
-          <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider theme-text-primary">Estimated Monthly Amortization</span>
-          <span id="calcMonthlyOut" class="font-sans text-2xl sm:text-3xl font-extrabold text-crimson">₱0.00</span>
-        </div>
-      </div>
-<!-- GDFI Financing Prompt & Download -->
-      <div class="p-4 rounded-2xl theme-elevated border theme-border flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p class="text-sm font-bold theme-text-primary">Want to apply for financing?</p>
-          <p class="text-xs theme-text-muted mt-0.5">Download the GDFI Loan Application Form to fill out when printing.</p>
-        </div>
-        <a
-          href="./GDFI-Loan-Application-Form.pdf"
-          download="GDFI-Loan-Application-Form.pdf"
-          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-crimson to-burgundy text-white text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-all shrink-0"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
-          </svg>
-          <span>Download GDFI Form</span>
-        </a>
-      </div>
-      <p class="text-[11px] theme-text-muted leading-relaxed text-center">
-        Monthly Installment Calculator was estimates only. Final approval and rates depend on partner financing institutions.
-      </p>
-    </div>
-  </div>
 
   <!-- 5. SLIDE-OVER SHOPPING CART DRAWER -->
     <div id="cartDrawerBackdrop" style="display: none !important;" onclick="toggleCart(false)" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm transition-opacity"></div>
@@ -1898,53 +1640,26 @@ html:not(.dark) #testimonialsGrid > * h4 {
         </div>
 
                 <!-- Newsletter Subscribers & Capacity Warning -->
-<details class="group p-4 rounded-2xl theme-elevated border theme-border" open>
-  <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer list-none select-none [&::-webkit-details-marker]:hidden">
-    <div>
-      <div class="flex flex-wrap items-center gap-2.5">
-        <svg class="w-3.5 h-3.5 text-crimson shrink-0 transition-transform duration-200 group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-        </svg>
-        <h4 class="text-xs font-extrabold uppercase tracking-wider theme-text-primary">Newsletter Subscribers</h4>
-        <span id="subscriberCountBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">0 / 200</span>
-        <span id="subscriberWarningBubble" class="hidden px-2.5 py-0.5 rounded-full bg-crimson/20 text-crimson text-[10px] font-bold animate-pulse">
-          ⚠️ Near 200 Email Limit – Remove Inactive
-        </span>
-      </div>
-      <p class="text-[11px] theme-text-muted mt-1">Manage subscriber emails receiving automatic new arrival alerts (200 free emails/month).</p>
-    </div>
-    <button type="button" onclick="event.stopPropagation(); loadAdminSubscribers()" class="px-3 py-1.5 rounded-xl theme-surface border theme-border hover:border-crimson text-[11px] font-bold uppercase">
-      Refresh List
-    </button>
-  </summary>
-
-  <div id="adminSubscribersList" class="mt-3 max-h-48 overflow-y-auto divide-y divide-white/10 rounded-xl theme-surface border theme-border px-3">
-    <p class="py-3 text-[11px] theme-text-muted text-center">Click "Refresh List" or open Admin to load subscribers.</p>
-  </div>
-</details>
-
-<!-- Collapsible Test Drive Bookings Section in Admin Console -->
-<details class="group p-4 rounded-2xl theme-elevated border theme-border mt-4" ontoggle="if(this.open) loadTestDriveBookings()">
-  <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer list-none select-none [&::-webkit-details-marker]:hidden">
-    <div>
-      <div class="flex flex-wrap items-center gap-2.5">
-        <svg class="w-3.5 h-3.5 text-crimson shrink-0 transition-transform duration-200 group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-        </svg>
-        <h4 class="text-xs font-extrabold uppercase tracking-wider theme-text-primary">Test Drive Bookings</h4>
-        <span id="adminTestDriveCount" class="px-2.5 py-0.5 rounded-full bg-red-500/15 text-crimson text-[10px] font-bold">0</span>
-      </div>
-      <p class="text-[11px] theme-text-muted mt-1">View scheduled showroom test drives submitted by buyers</p>
-    </div>
-    <button type="button" onclick="event.stopPropagation(); loadTestDriveBookings()" class="px-3 py-1.5 rounded-xl theme-surface border theme-border text-[11px] font-semibold theme-text-primary hover:opacity-80 transition">
-      Refresh List
-    </button>
-  </summary>
-
-  <div id="adminTestDriveList" class="mt-3 max-h-48 overflow-y-auto divide-y divide-white/10 rounded-xl theme-surface border theme-border p-3 space-y-2 text-xs">
-    <p class="py-3 text-[11px] theme-text-muted text-center">Click "Refresh List" or expand to load scheduled test drives.</p>
-  </div>
-</details>
+        <div class="p-4 rounded-2xl theme-elevated border theme-border space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider theme-text-primary">Newsletter Subscribers</h4>
+                <span id="subscriberCountBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">0 / 200</span>
+                <span id="subscriberWarningBubble" class="hidden px-2.5 py-0.5 rounded-full bg-crimson/20 text-crimson text-[10px] font-bold animate-pulse">
+                  ⚠️ Near 200 Email Limit — Remove Inactive
+                </span>
+              </div>
+              <p class="text-[11px] theme-text-muted">Manage subscriber emails receiving automatic new arrival alerts (200 free emails/month).</p>
+            </div>
+            <button type="button" onclick="loadAdminSubscribers()" class="px-3 py-1.5 rounded-xl theme-surface border theme-border hover:border-crimson text-[11px] font-bold uppercase tracking-wider theme-text-primary hover:text-crimson transition-colors shrink-0">
+              Refresh List
+            </button>
+          </div>
+          <div id="adminSubscribersList" class="max-h-48 overflow-y-auto divide-y divide-white/10 rounded-xl theme-surface border theme-border px-3">
+            <p class="py-3 text-[11px] theme-text-muted text-center">Click "Refresh List" or open Admin to load subscribers.</p>
+          </div>
+        </div>
 
         <!-- Local Photo Vault & Supabase Storage Sync -->
         <div class="p-4 rounded-2xl theme-elevated border border-crimson/35 space-y-3">
@@ -2391,6 +2106,102 @@ html:not(.dark) #testimonialsGrid > * h4 {
     </div>
   </div>
 
+  <!-- MONTHLY INSTALLMENT CALCULATOR MODAL (PHILIPPINE PESOS) -->
+  <div id="loanCalcModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-xl">
+    <div class="relative w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl theme-surface border theme-border shadow-2xl p-5 sm:p-7 space-y-5">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b theme-border">
+        <div class="min-w-0">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-crimson">Secondhand Auto Financing</span>
+          <h3 class="font-sans text-xl sm:text-2xl font-extrabold theme-text-primary uppercase leading-tight mt-0.5">Monthly Installment Calculator</h3>
+          <p id="calcVehicleLabel" class="text-xs theme-text-muted mt-1 truncate">Custom Vehicle Estimate</p>
+        </div>
+        <button type="button" onclick="closeLoanCalculator()" aria-label="Close calculator" class="p-2 rounded-full theme-elevated hover:bg-crimson hover:text-white theme-text-primary shrink-0 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Vehicle Price -->
+        <div>
+          <label for="calcVehiclePrice" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Vehicle Price (₱)</label>
+          <input id="calcVehiclePrice" type="number" min="0" step="1000" value="850000" oninput="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson" />
+        </div>
+
+        <!-- Down Payment Percentage -->
+        <div>
+          <label for="calcDownPaymentPct" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Down Payment Percentage</label>
+          <select id="calcDownPaymentPct" onchange="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson cursor-pointer">
+            <option value="20">20% Down Payment</option>
+            <option value="30" selected>30% Down Payment (Standard)</option>
+            <option value="40">40% Down Payment</option>
+            <option value="50">50% Down Payment</option>
+          </select>
+        </div>
+
+        <!-- Loan Term + Annual Add-On Rate -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Loan Term</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="calcTerm12Btn" onclick="setCalcLoanTerm(12)" class="py-2.5 px-2 rounded-xl theme-elevated border theme-border text-xs font-bold theme-text-primary transition-all">
+                12 Mos
+              </button>
+              <button type="button" id="calcTerm24Btn" onclick="setCalcLoanTerm(24)" class="py-2.5 px-2 rounded-xl theme-elevated border theme-border text-xs font-bold theme-text-primary transition-all">
+                24 Mos
+              </button>
+              <button type="button" id="calcTerm36Btn" onclick="setCalcLoanTerm(36)" class="py-2.5 px-2 rounded-xl bg-gradient-to-r from-crimson to-burgundy text-white border border-transparent text-xs font-bold transition-all">
+                36 Mos
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="calcInterestRate" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Annual Add-On Rate (%)</label>
+            <input id="calcInterestRate" type="number" min="0" max="50" step="0.25" value="10" oninput="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time Calculation Outputs -->
+      <div class="p-4 sm:p-5 rounded-2xl theme-elevated border border-crimson/40 space-y-3">
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <span class="theme-text-muted font-medium">Down Payment Amount</span>
+          <span id="calcDownPaymentOut" class="font-bold theme-text-primary">₱0.00</span>
+        </div>
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <span class="theme-text-muted font-medium">Amount Financed</span>
+          <span id="calcFinancedOut" class="font-bold theme-text-primary">₱0.00</span>
+        </div>
+        <div class="pt-3 border-t theme-border flex flex-wrap items-baseline justify-between gap-2">
+          <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider theme-text-primary">Estimated Monthly Amortization</span>
+          <span id="calcMonthlyOut" class="font-sans text-2xl sm:text-3xl font-extrabold text-crimson">₱0.00</span>
+        </div>
+      </div>
+<!-- GDFI Financing Prompt & Download -->
+      <div class="p-4 rounded-2xl theme-elevated border theme-border flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-bold theme-text-primary">Want to apply for financing?</p>
+          <p class="text-xs theme-text-muted mt-0.5">Download the GDFI Loan Application Form to fill out when printing.</p>
+        </div>
+        <a
+          href="./GDFI-Loan-Application-Form.pdf"
+          download="GDFI-Loan-Application-Form.pdf"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-crimson to-burgundy text-white text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-all shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          <span>Download GDFI Form</span>
+        </a>
+      </div>
+      <p class="text-[11px] theme-text-muted leading-relaxed text-center">
+        Monthly Installment Calculator was estimates only. Final approval and rates depend on partner financing institutions.
+      </p>
+    </div>
+  </div>
+
   <!-- In-Page Reset Confirmation Modal -->
   <div id="adminResetConfirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
     <div class="w-full max-w-md rounded-2xl theme-surface border border-crimson/50 shadow-2xl p-6 space-y-4">
@@ -2629,7 +2440,7 @@ html:not(.dark) #testimonialsGrid > * h4 {
       const map = new Map();
 
       items.forEach(item => {
-            const key = String(item.id); 
+        const key = normalizeTitle(item.title);
         if (!map.has(key)) {
           const group = { groupKey: key, items: [item] };
           map.set(key, group);
@@ -2844,15 +2655,11 @@ function isFpjFavoriteOfferActive(vehicleId) {
   const elapsed = Date.now() - favoritedAt;
   return elapsed >= ONE_HOUR_MS && elapsed < ONE_HOUR_MS + OFFER_WINDOW_MS;
 }
-
 function renderFpjPriceDisplay(vehicleId, basePrice, sizeClass = "text-lg") {
-  const catalog = typeof getFpjCatalogItems === "function" ? getFpjCatalogItems() : (typeof ARTWORKS !== "undefined" ? ARTWORKS : []);
-  const item = catalog.find((entry) => String(entry.id) === String(vehicleId));
-  if (item && Boolean(item.sold)) return "";
-
   const rawPrice = Number(basePrice) || 0;
   const fav = isFpjFavoriteOfferActive(vehicleId);
   const showDiscount = rawPrice > 0 && (!ONLY_DISCOUNT_FAVORITES || fav);
+
   if (!showDiscount) {
     return `
       <div class="leading-tight">
@@ -3002,15 +2809,14 @@ const isSold = Boolean(item.sold);
 const soldBadgeHtml = isSold
   ? `<span class="px-2 py-0.5 rounded-full bg-[#3a1618] text-[#ff4d4d] border border-[#ff4d4d]/40 text-[10px] font-bold leading-none shrink-0">Sold</span>`
   : "";
-              const priceHtml = isSold
-        ? ""
-        : typeof renderFpjPriceDisplay === "function"
-          ? renderFpjPriceDisplay(item.id, basePrice, "text-sm")
-          : `<span class="text-sm font-bold text-crimson">${
-              typeof formatFpjPeso === "function"
-                ? formatFpjPeso(effectivePrice)
-                : effectivePrice
-            }</span>`;
+        const priceHtml =
+          typeof renderFpjPriceDisplay === "function"
+            ? renderFpjPriceDisplay(item.id, basePrice, "text-sm")
+            : `<span class="text-sm font-bold text-crimson">${
+                typeof formatFpjPeso === "function"
+                  ? formatFpjPeso(effectivePrice)
+                  : effectivePrice
+              }</span>`;
 const favTimestamps = (() => {
   try {
     return JSON.parse(localStorage.getItem("fpj_fav_timestamps") || "{}");
@@ -3134,8 +2940,14 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
             grid.innerHTML = buildShopAllCardsHtml(items);
     }
 
-function buildShopAllCardsHtml(items) {
-  return items.map(art => {
+    function buildShopAllCardsHtml(items) {
+      const groups = groupProductsByName(items);
+
+      return groups.map(group => {
+        const slides = group.items;
+        const idx = (slideIndices[group.groupKey] || 0) % slides.length;
+        const art = slides[idx];
+
         const condLabel = art.sold ? "SOLD" : (art.edition && art.edition !== "Showroom Unit" ? art.edition : "Used");
         const parsedBrand = (art.description?.match(/Brand:\s*([^\n\r]+)/i)?.[1] || art.brand || "").trim();
         const parsedYear = (art.description?.match(/Year:\s*([^\n\r]+)/i)?.[1] || art.year || "").trim();
@@ -3185,19 +2997,14 @@ function buildShopAllCardsHtml(items) {
                 </p>
               </div>
 
-                    <div class="text-right shrink-0">
-          ${art.sold ? "" : `
-            <div class="flex flex-col items-end tabular-nums">
-              ${(art.comparePrice && Number(art.comparePrice) > Number(art.basePrice))
-                ? `<span class="text-[11px] text-[#9E9597] line-through">₱${Number(art.comparePrice).toLocaleString("en-PH")}</span>`
-                : ""}
-              <div class="text-sm font-extrabold text-[#F9F6F6]">₱${Number(art.basePrice || 0).toLocaleString("en-PH")}</div>
-            </div>
-          `}
-          <p class="text-[11px] text-[#9E9597] truncate mt-0.5">
-            ${rightSubLabel}
-          </p>
-        </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-extrabold text-[#F9F6F6] tabular-nums">
+                  ₱${Number(art.basePrice || 0).toLocaleString("en-PH")}
+                </div>
+                <p class="text-[11px] text-[#9E9597] truncate mt-0.5">
+                  ${rightSubLabel}
+                </p>
+              </div>
             </div>
           </article>
         `;
@@ -3329,7 +3136,7 @@ function buildShopAllCardsHtml(items) {
       const sortMode = document.getElementById("sortSelect").value;
 
       let filtered = ARTWORKS.filter(art => {
-      const matchesCat = activeCategory === "Sold Vehicles" ? Boolean(art.sold) : ((Boolean(query) || !art.sold) && (activeCategory === "All Works" || art.category === activeCategory));
+        const matchesCat = activeCategory === "Sold Vehicles" ? Boolean(art.sold) : (!art.sold && (activeCategory === "All Works" || art.category === activeCategory));
         const matchesQuery = !query ||
           (art.title || "").toLowerCase().includes(query) ||
           (art.artist || art.brand || "").toLowerCase().includes(query) ||
@@ -3370,30 +3177,15 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
       document.getElementById("lbDescription").textContent = art.description;
       currentLightboxPhotoIdx = photoSlideIndices[art.id] || 0;
       renderLightboxPhotos();
-      const isArtSold = Boolean(art.sold);
-      const lbPriceEl = document.getElementById("lbPrice");
-      if (lbPriceEl) {
-        lbPriceEl.textContent = isArtSold ? "" : `₱${art.basePrice}`;
-        if (lbPriceEl.parentElement) lbPriceEl.parentElement.classList.toggle("hidden", isArtSold);
-      }
-      const lbTitleText = art.title || [art.year, art.brand, art.model].filter(Boolean).join(" ") || "this unit";
-      const lbPriceText = (!isArtSold && art.basePrice) ? ` (₱${Number(String(art.basePrice).replace(/[^0-9.]/g, "") || 0).toLocaleString()})` : "";
+      document.getElementById("lbPrice").textContent = `₱${art.basePrice}`;
+          const lbTitleText = art.title || [art.year, art.brand, art.model].filter(Boolean).join(" ") || "this unit";
+    const lbPriceText = art.basePrice ? ` (₱${Number(String(art.basePrice).replace(/[^0-9.]/g, "") || 0).toLocaleString()})` : "";
     const lbMsg = encodeURIComponent(`Hi! I'm interested in inquiring about the ${lbTitleText}${lbPriceText}.`);
     const lbInquireBtn = document.getElementById("lbInquireMessengerBtn");
     if (lbInquireBtn) lbInquireBtn.href = `https://m.me/460780050442410?text=${lbMsg}`;
-      const lbLoanBtn = document.getElementById("lbLoanCalcBtn");
-  renderSimilarVehicles(art);
-  if (lbLoanBtn) {
-    lbLoanBtn.disabled = isArtSold;
-    lbLoanBtn.classList.toggle("loan-disabled", isArtSold);
-    if (isArtSold) {
-      lbLoanBtn.removeAttribute("onclick");
-      lbLoanBtn.setAttribute("aria-disabled", "true");
-    } else {
-      lbLoanBtn.setAttribute("onclick", `openLoanCalculator(${JSON.stringify(art.id)})`);
-      lbLoanBtn.removeAttribute("aria-disabled");
-    }
-  }
+    const lbLoanBtn = document.getElementById("lbLoanCalcBtn");
+      renderSimilarVehicles(art);
+    if (lbLoanBtn) lbLoanBtn.setAttribute("onclick", `openLoanCalculator(${JSON.stringify(art.id)})`);
 
       const etsyLink = document.getElementById("lbEtsyLink");
       if (art.etsyUrl) {
@@ -4819,13 +4611,12 @@ function persistState() {
         ]);
 
         if (vRes.data && vRes.data.length > 0) {
-              ARTWORKS = vRes.data.map(row => ({
-      id: Number(row.id),
-      title: row.title,
-      category: row.category,
-      basePrice: Number(row.base_price || 0),
-      comparePrice: Number(row.compare_price || 0),
-      year: row.year || "",
+          ARTWORKS = vRes.data.map(row => ({
+            id: Number(row.id),
+            title: row.title,
+            category: row.category,
+            basePrice: Number(row.base_price || 0),
+            year: row.year || "",
             transmission: row.transmission || "",
             mileage: row.mileage || "",
             fuel_type: row.fuel_type || "",
@@ -4886,13 +4677,13 @@ function persistState() {
       const client = getSupabaseClientInstance(silent);
       if (!client) return false;
       try {
-            const vehicleRows = ARTWORKS.map((p, idx) => ({
-      id: Number(p.id),
-      title: p.title || "",
-      category: p.category || "Sedans & Coupes",
-      base_price: Number(p.basePrice || 0),
-      compare_price: p.comparePrice ? Number(p.comparePrice) : null,
-      year: String(p.year || ""),
+        const vehicleRows = ARTWORKS.map((p, idx) => ({
+              id: Number(p.id),
+    title: p.title || "",
+    category: p.category || "Sedans & Coupes",
+    base_price: Number(p.basePrice || 0),
+    year: String(p.year || ""),
+    transmission: p.transmission || "",
     mileage: String(p.mileage || ""),
     fuel_type: p.fuel_type || "",
     brand: p.brand || "",
@@ -5520,29 +5311,24 @@ function persistState() {
       return true;
     }
 
-async function toggleSoldVehicle(id) {
-  if (!(await requireLocalAdminSession())) return;
-  const prod = ARTWORKS.find(p => String(p.id) === String(id));
-  if (!prod) return;
-  const nextSold = !prod.sold;
-  const nextSoldAt = nextSold ? new Date().toISOString().slice(0, 10) : null;
+    async function toggleSoldVehicle(id) {
+      if (!(await requireLocalAdminSession())) return;
+      const prod = ARTWORKS.find(p => p.id === id);
+      if (!prod) return;
+      const nextSold = !prod.sold;
+      const nextSoldAt = nextSold ? new Date().toISOString().slice(0, 10) : null;
 
-  prod.sold = nextSold;
-  if (nextSold) {
-    prod.soldAt = nextSoldAt;
-    if (String(editingProductId) === String(id)) editingProductId = null;
-  } else {
-    delete prod.soldAt;
-    prod.soldAt = null;
-  }
-
-  persistState();
-  if (typeof renderAdminProducts === "function") renderAdminProducts();
-  if (typeof applyFilters === "function") applyFilters();
-  if (typeof renderHomeFeaturedCarousel === "function") renderHomeFeaturedCarousel();
-  if (typeof renderAdminSalesChart === "function") renderAdminSalesChart();
-  showToast(prod.sold ? `Moved "${prod.title}" to Sold Vehicles Catalog` : `Restored "${prod.title}" to Active Catalog`);
-}
+      prod.sold = nextSold;
+      if (nextSold) {
+        prod.soldAt = nextSoldAt;
+        if (editingProductId === id) editingProductId = null;
+      } else {
+        delete prod.soldAt;
+      }
+      persistState();
+      if (typeof renderAdminSalesChart === "function") renderAdminSalesChart();
+      showToast(prod.sold ? `Moved "${prod.title}" to Sold Vehicles Catalog` : `Restored "${prod.title}" to Active Catalog`);
+    }
 
     function toggleEditProduct(id) {
       if (editingProductId === id) {
@@ -5582,9 +5368,6 @@ async function toggleSoldVehicle(id) {
         title: titleVal || prod.title,
         category: catVal,
         basePrice: (!Number.isNaN(priceVal) && priceVal >= 0) ? priceVal : prod.basePrice,
-        comparePrice: (!Number.isNaN(priceVal) && priceVal >= 0 && priceVal < prod.basePrice)
-        ? prod.basePrice
-        : ((!Number.isNaN(priceVal) && prod.comparePrice && priceVal >= prod.comparePrice) ? null : (prod.comparePrice || null)),
         etsyUrl: null,
         listedAt: listedVal || prod.listedAt,
         adminNote: noteVal,
@@ -5643,21 +5426,29 @@ async function toggleSoldVehicle(id) {
         return;
       }
 
-      list.innerHTML = displayItems.map(p => {
-        const isEditing = editingProductId === p.id;
-        return `
-          <div class="p-3.5 rounded-xl theme-elevated border theme-border text-xs space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
+          list.innerHTML = displayItems.map(p => {
+      const isEditing = editingProductId === p.id;
+      const coverUrl = (Array.isArray(p.images) && p.images.length ? p.images[0] : p.image) || '';
+      return `
+        <div class="p-3.5 rounded-xl theme-elevated border theme-border text-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              ${coverUrl ? `
+                <div class="w-16 h-12 rounded-lg theme-surface border theme-border overflow-hidden flex items-center justify-center shrink-0">
+                  <img src="${coverUrl}" alt="${(p.title || 'Vehicle').replace(/"/g, '&quot;')}" class="w-full h-full object-contain p-1" />
+                </div>
+              ` : ''}
+              <div class="min-w-0">
                 <span class="font-bold theme-text-primary">${p.title}</span>
-                <span class="ml-2 text-crimson font-extrabold">(₱${p.basePrice})</span>
+                <span class="ml-2 text-crimson font-extrabold">₱${p.basePrice}</span>
                 ${p.bestseller ? `<span class="ml-2 px-2 py-0.5 rounded bg-crimson/20 text-crimson text-[10px] font-bold uppercase">Bestseller</span>` : ''}
-                <p class="theme-text-muted text-[11px] mt-0.5"><span class="text-crimson font-semibold">${p.category}</span> • ${p.artist || p.brand || p.edition || "Showroom Unit"} • Listed ${p.listedAt || "N/A"}</p>
+                <p class="theme-text-muted text-[11px] mt-0.5"><span class="text-crimson font-semibold">${p.category}</span> · ${p.artist || p.brand || p.edition || "Showroom Unit"} · Listed ${p.listedAt || "N/A"}</p>
               </div>
+            </div>
               <div class="flex flex-wrap items-center gap-2">
-                          <button type="button" onclick="toggleSoldVehicle('${p.id}')" class="px-3 py-1.5 rounded-lg border font-bold transition-colors ${p.sold ? 'bg-black/40 border-crimson/50 text-crimson' : 'theme-surface theme-border theme-text-primary hover:border-crimson'}">
-              ${p.sold ? "✓ SOLD" : "Mark Sold"}
-            </button>
+                <button type="button" onclick="toggleSoldVehicle(${p.id})" class="px-3 py-1.5 rounded-lg border font-bold transition-colors ${p.sold ? 'bg-black text-crimson border-crimson shadow-sm' : 'theme-surface theme-border theme-text-secondary hover:border-crimson hover:text-crimson'}">
+                  ${p.sold ? "✓ SOLD" : "Mark Sold"}
+                </button>
                 <button type="button" onclick="toggleEditProduct(${p.id})" class="px-3 py-1.5 rounded-lg theme-surface border theme-border hover:border-crimson font-bold theme-text-primary hover:text-crimson transition-colors">
                   ${isEditing ? "Cancel" : "Edit"}
                 </button>
@@ -5757,7 +5548,7 @@ async function toggleSoldVehicle(id) {
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="toggleSoldVehicle('${p.id}')" class="px-3 py-1.5 rounded-lg theme-surface border theme-border theme-text-primary font-bold hover:border-crimson transition">
+              <button type="button" onclick="toggleSoldVehicle(${p.id})" class="px-3 py-1.5 rounded-lg theme-surface border theme-border hover:border-crimson font-bold theme-text-primary hover:text-crimson transition-colors">
                 Restore Available
               </button>
               <button type="button" onclick="adminDeleteProduct(${p.id})" class="px-3 py-1.5 rounded-lg bg-crimson/15 text-crimson font-bold hover:bg-crimson hover:text-white transition-colors">
@@ -6721,77 +6512,8 @@ if (aboutMapLink) {
     }
 
     function getOneMonthOldVehicles() {
-  return ARTWORKS.filter(art => {
-    if (art.sold) return false;
-    const days = getDaysSinceListed(art);
-    const isNewRelease = String(art.edition || "").toLowerCase() === "new release";
-        return (isNewRelease && days >= 0 && days <= 7) || (days >= 30 && days <= 44);
-  });
-}
-
-function getShowroomPromoPriceHtml(art) {
-  const base = Number(art.basePrice || 0);
-  if (!base) return "";
-
-  const listedDate = new Date(art.createdAt || art.created_at || Date.now());
-  const hoursSinceListed = (Date.now() - listedDate.getTime()) / (1000 * 60 * 60);
-
-  const inDay30Showroom48h = hoursSinceListed >= (30 * 24) && hoursSinceListed <= (30 * 24 + 48);
-
-  const formatPeso = (val) => "₱" + Math.round(val).toLocaleString("en-PH");
-
-  if (inDay30Showroom48h) {
-    const discounted = base * 0.97;
-    return `
-      <div class="flex flex-wrap items-baseline gap-2.5">
-        <span class="font-sans text-base font-bold text-red-500 line-through">
-          ${formatPeso(base)}
-        </span>
-        <span class="font-sans text-2xl font-extrabold text-crimson">
-          ${formatPeso(discounted)}
-        </span>
-      </div>
-    `;
-  }
-  return `<span class="font-sans text-2xl font-extrabold text-crimson">${formatPeso(base)}</span>`;
-}
-
-function getShowroomPromoBadgeHtml(art) {
-  const listedDate = new Date(art.createdAt || art.created_at || Date.now());
-  const promoEndMs = listedDate.getTime() + (30 * 24 + 48) * 60 * 60 * 1000;
-  const promoStartMs = listedDate.getTime() + (30 * 24) * 60 * 60 * 1000;
-  const now = Date.now();
-
-  if (now < promoStartMs || now > promoEndMs) return "";
-
-  return `
-    <div class="inline-flex flex-col items-end px-2.5 py-1 rounded-lg bg-red-500/10 border border-red-500/30">
-      <span class="text-[9px] font-bold uppercase tracking-wider text-red-400 leading-tight">
-        48hr time offer
-      </span>
-      <span id="showroomPromoCountdown" data-end="${promoEndMs}" class="font-mono text-xs font-extrabold text-crimson tracking-tight leading-tight">
-        48:00:00
-      </span>
-    </div>
-  `;
-}
-
-if (!window._showroomPromoTimerStarted) {
-  window._showroomPromoTimerStarted = true;
-  setInterval(() => {
-    const el = document.getElementById("showroomPromoCountdown");
-    if (!el) return;
-    const diff = Number(el.dataset.end) - Date.now();
-    if (diff <= 0) {
-      renderHomeFeaturedCarousel();
-      return;
+      return ARTWORKS.filter(art => !art.sold && getDaysSinceListed(art) >= 30);
     }
-    const hrs = String(Math.floor(diff / 3600000)).padStart(2, "0");
-    const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
-    const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
-    el.textContent = `${hrs}:${mins}:${secs}`;
-  }, 1000);
-}
 
     function renderHomeFeaturedCarousel() {
       const container = document.getElementById("homeCarouselContainer");
@@ -6800,30 +6522,16 @@ if (!window._showroomPromoTimerStarted) {
       if (!container || !dotsEl || !counterEl) return;
 
       const items = getOneMonthOldVehicles();
-        if (items.length === 0) {
-    counterEl.textContent = "0 Vehicles";
-    dotsEl.innerHTML = "";
+      if (items.length === 0) {
+        counterEl.textContent = "0 Vehicles";
+        dotsEl.innerHTML = "";
         container.innerHTML = `
-      <div class="relative w-full overflow-hidden rounded-xl">
-        <div
-          class="relative w-full overflow-hidden"
-          style="-webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, #000 60%, transparent 100%);"
-        >
-            <img
-            src="https://zxkqdhxixifebyakzews.supabase.co/storage/v1/object/public/vehicle_images/1.jpeg"
-            alt="Covered Showroom Vehicle"
-            class="w-full h-64 sm:h-96 md:h-[28rem] object-cover"
-          />
-        </div>
-        <div class="px-4 pb-6 pt-2 text-center">
-          <p class="theme-text-muted text-sm max-w-md mx-auto">
+          <div class="p-10 text-center theme-text-muted text-sm">
             There are currently no featured vehicles available. Please visit Shop All to explore our latest inventory and available units.
-          </p>
-        </div>
-      </div>
-    `;
-    return;
-  }
+          </div>
+        `;
+        return;
+      }
 
       if (homeCarouselIndex >= items.length) homeCarouselIndex = 0;
       if (homeCarouselIndex < 0) homeCarouselIndex = items.length - 1;
@@ -6836,7 +6544,7 @@ if (!window._showroomPromoTimerStarted) {
 
       const coverMediaHtml = cover.type === "video"
         ? `<video src="${cover.url}" muted loop autoplay playsinline class="w-full h-full object-cover"></video>`
-        : `<img src="${cover.url}" alt="${art.title.replace(/"/g, "&quot;")}" class="w-full h-full object-cover ${homeCarouselRollClass}">`;
+        : `<img src="${cover.url}" alt="${art.title.replace(/"/g, "&quot;")}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />`;
 
       container.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
@@ -6851,21 +6559,20 @@ if (!window._showroomPromoTimerStarted) {
           </div>
 
           <div class="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
-                   <div>
-          <span class="block text-[11px] uppercase tracking-[0.22em] text-crimson font-bold mb-1">${art.edition || "Showroom Unit"}</span>
-          <h3 class="block text-xl sm:text-2xl uppercase tracking-wide font-bold">${art.title}</h3>
-          <p class="text-xs sm:text-sm theme-text-secondary mt-2">${art.artist || art.brand || art.edition || "Showroom Unit"}</p>
-          <p class="text-xs theme-text-muted mt-4 line-clamp-3 leading-relaxed">${(art.description || "").replace(/\n+/g, " ")}</p>
-        </div>
+            <div>
+              <span class="text-[11px] uppercase tracking-[0.22em] text-crimson font-bold">${art.edition || "Showroom Unit"}</span>
+              <h3 onclick="if (window.__galleryDragged) return; openLightbox(${art.id}, false)" class="font-sans text-2xl sm:text-3xl font-extrabold theme-text-primary mt-2 cursor-pointer hover:text-crimson transition-colors">
+                ${art.title}
+              </h3>
+              <p class="text-xs sm:text-sm theme-text-secondary mt-2">${art.artist || art.brand || art.edition || "Showroom Unit"}</p>
+              <p class="text-xs theme-text-muted mt-4 line-clamp-3 leading-relaxed">${(art.description || "").replace(/\n+/g, " ")}</p>
+            </div>
 
-<div class="pt-4 border-t theme-border flex flex-wrap items-center justify-between gap-4">
-  <div>
-    <span class="block text-[10px] uppercase tracking-widest theme-text-muted font-bold">Showroom Price</span>
-    ${getShowroomPromoPriceHtml(art)}
-  </div>
-  ${getShowroomPromoBadgeHtml(art)}
-</div>
-
+            <div class="pt-4 border-t theme-border flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span class="block text-[10px] uppercase tracking-widest theme-text-muted font-bold">Showroom Price</span>
+                <span class="font-sans text-2xl font-extrabold text-crimson">₱${Number(art.basePrice).toLocaleString()}</span>
+              </div>
               <div class="flex flex-wrap items-center gap-2">
                 <a href="https://m.me/460780050442410?text=${encodeURIComponent(`Hi FPJ Car Display! I would like to inquire about: ${art.title} (₱${Number(art.basePrice).toLocaleString()})`)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-full bg-[#0084FF] hover:bg-[#006AFF] text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
                   <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.913 1.454 5.512 3.726 7.21V22l3.405-1.869c.909.252 1.871.387 2.869.387 5.523 0 10-4.145 10-9.258S17.523 2 12 2zm1.008 12.466l-2.548-2.718-4.97 2.718 5.467-5.804 2.61 2.718 4.908-2.718-5.467 5.804z"/></svg>
@@ -6888,21 +6595,17 @@ if (!window._showroomPromoTimerStarted) {
       `).join("");
     }
 
-    let homeCarouselRollClass = "featured-roll-right";
+    function moveHomeCarousel(delta) {
+      const items = getOneMonthOldVehicles();
+      if (items.length <= 1) return;
+      homeCarouselIndex = (homeCarouselIndex + delta + items.length) % items.length;
+      renderHomeFeaturedCarousel();
+    }
 
-function moveHomeCarousel(delta) {
-  const items = getOneMonthOldVehicles();
-  if (items.length <= 1) return;
-  homeCarouselRollClass = delta < 0 ? "featured-roll-left" : "featured-roll-right";
-  homeCarouselIndex = (homeCarouselIndex + delta + items.length) % items.length;
-  renderHomeFeaturedCarousel();
-}
-
-function setHomeCarouselIndex(idx) {
-  homeCarouselRollClass = idx < homeCarouselIndex ? "featured-roll-left" : "featured-roll-right";
-  homeCarouselIndex = idx;
-  renderHomeFeaturedCarousel();
-}
+    function setHomeCarouselIndex(idx) {
+      homeCarouselIndex = idx;
+      renderHomeFeaturedCarousel();
+    }
 
     function startHomeCarouselAuto() {
       if (homeCarouselTimer) clearInterval(homeCarouselTimer);
@@ -6925,74 +6628,42 @@ function setHomeCarouselIndex(idx) {
       startHomeCarouselAuto();
     }
 
-    (function enableHomeCarouselPhoneSwipe() {
-  const container = document.getElementById("homeCarouselContainer");
-  if (!container || container.dataset.touchSwipeBound) return;
-  container.dataset.touchSwipeBound = "true";
-
-  let touchStartX = 0;
-  let touchStartY = 0;
-
-  container.addEventListener("touchstart", (e) => {
-    if (!e.touches || e.touches.length !== 1) return;
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-    window.__galleryDragged = false;
-    pauseHomeCarousel();
-  }, { passive: true });
-
-  container.addEventListener("touchend", (e) => {
-    if (!e.changedTouches || e.changedTouches.length !== 1) return;
-    const diffX = e.changedTouches[0].clientX - touchStartX;
-    const diffY = e.changedTouches[0].clientY - touchStartY;
-
-    if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) {
-      window.__galleryDragged = true;
-      moveHomeCarousel(diffX < 0 ? 1 : -1);
-      setTimeout(() => { window.__galleryDragged = false; }, 150);
-    }
-    resumeHomeCarousel();
-  }, { passive: true });
-})();
-
     let activeCalcTerm = 36;
 
     function formatPeso(val) {
-  const n = Number(val) || 0;
-  return `₱${n.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
-function openLoanCalculator(artId) {
-  const modal = document.getElementById("loanCalcModal");
-  const priceInput = document.getElementById("calcVehiclePrice");
-  const labelEl = document.getElementById("calcVehicleLabel");
-  if (!modal || !priceInput) return;
-
-  if (artId) {
-    const art = ARTWORKS.find(a => a.id === artId);
-    if (art) {
-      priceInput.value = Number(art.basePrice) || 0;
-      if (labelEl) labelEl.textContent = `${art.title} • ${art.category}`;
+      const n = Number(val) || 0;
+      return `₱${n.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
-  } else if (labelEl) {
-    labelEl.textContent = "Custom Vehicle Estimate";
-  }
 
-  updateLoanCalculator();
-  modal.classList.remove("hidden");
-  modal.classList.add("flex");
-  modal.style.display = "flex";
-  document.body.style.overflow = "hidden";
-}
+    function openLoanCalculator(artId) {
+      const modal = document.getElementById("loanCalcModal");
+      const priceInput = document.getElementById("calcVehiclePrice");
+      const labelEl = document.getElementById("calcVehicleLabel");
+      if (!modal || !priceInput) return;
 
-function closeLoanCalculator() {
-  const modal = document.getElementById("loanCalcModal");
-  if (!modal) return;
-  modal.classList.add("hidden");
-  modal.classList.remove("flex");
-  modal.style.display = "none";
-  document.body.style.overflow = "";
-}
+      if (artId) {
+        const art = ARTWORKS.find(a => a.id === artId);
+        if (art) {
+          priceInput.value = Number(art.basePrice) || 0;
+          if (labelEl) labelEl.textContent = `${art.title} • ${art.category}`;
+        }
+      } else if (labelEl) {
+        labelEl.textContent = "Custom Vehicle Estimate";
+      }
+
+      updateLoanCalculator();
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLoanCalculator() {
+      const modal = document.getElementById("loanCalcModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
 
     function setCalcLoanTerm(months) {
       activeCalcTerm = [12, 24, 36].includes(months) ? months : 36;
@@ -7359,14 +7030,10 @@ function openFpjCompareModal() {
   if (existing) existing.remove();
 
   // Extract numeric values for comparison
-    const items = selectedCars.map(car => {
-    const desc = typeof car.description === "string" ? car.description : "";
-    const descYear = (desc.match(/(?:Year(?:\s*Model)?):\s*([^\n\r]+)/i) || [])[1];
-    const descMileage = (desc.match(/Mileage:\s*([^\n\r]+)/i) || [])[1];
-
+  const items = selectedCars.map(car => {
     const rawPrice = Number(String(car.basePrice ?? car.price ?? 0).replace(/[^0-9.]/g, "")) || 0;
-    const rawYear = Number(String(descYear ?? car.year ?? 0).replace(/[^0-9]/g, "")) || 0;
-    const rawMileage = Number(String(descMileage ?? car.mileage ?? 0).replace(/[^0-9.]/g, "")) || 0;
+    const rawYear = Number(String(car.year || 0).replace(/[^0-9]/g, "")) || 0;
+    const rawMileage = Number(String(car.mileage || 0).replace(/[^0-9.]/g, "")) || 0;
     return { ...car, rawPrice, rawYear, rawMileage };
   });
 
@@ -7441,24 +7108,23 @@ function openFpjCompareModal() {
     const formattedPrice = car.rawPrice
       ? "₱" + car.rawPrice.toLocaleString()
       : (car.price || "Inquire");
-    const formattedYear = car.rawYear || car.year || "N/A";
+    const formattedYear = car.year || "N/A";
     const formattedMileage = car.rawMileage
       ? car.rawMileage.toLocaleString() + " km"
       : (car.mileage || "N/A");
 
-    const cleanTitle = String(car.title || [car.make, car.model].filter(Boolean).join(" ") || "Vehicle").trim();
-    const displayYear = car.rawYear || car.year || "";
-    const title = (displayYear && !cleanTitle.startsWith(String(displayYear))) ? `${displayYear} ${cleanTitle}` : cleanTitle;
+    const title = [car.year, car.make, car.model].filter(Boolean).join(" ") || car.title || "Vehicle";
     const imgSrc = car.imageUrl || car.image || (Array.isArray(car.images) && car.images[0]) || "";
     const msgText = encodeURIComponent("Hi! I'm interested in comparing/inquiring about the " + title + ".");
 
     return `
       <div data-card-index="${idx}" class="fpj-compare-card w-[85%] shrink-0 snap-center sm:w-auto sm:shrink bg-slate-900/95 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between shadow-xl">
-           <div class="relative aspect-[16/10] sm:aspect-auto sm:h-44 bg-slate-950 overflow-hidden flex items-center justify-center">
-          ${imgSrc
-            ? `<img src="${imgSrc}" alt="${title}" class="w-full h-full object-contain sm:object-cover" />`
-            : `<div class="w-full h-full flex items-center justify-center text-slate-600 text-xs">No Image</div>`
-          }
+        <div>
+          <div class="relative h-44 bg-slate-950 overflow-hidden">
+            ${imgSrc
+              ? `<img src="${imgSrc}" alt="${title}" class="w-full h-full object-cover" />`
+              : `<div class="w-full h-full flex items-center justify-center text-slate-600 text-xs">No Image</div>`
+            }
             <button
               type="button"
               onclick="toggleFpjCompare('${car.id}'); if ((window.fpjCompareIds || []).length >= 2) { openFpjCompareModal(); } else { document.getElementById('fpjCompareModal')?.remove(); }"
@@ -7474,17 +7140,19 @@ function openFpjCompareModal() {
             ${renderStatBar("Year Model", formattedYear, yearPct, isBestYear)}
             ${renderStatBar("Mileage", formattedMileage, mileagePct, isBestMileage)}
 
-            <div class="pt-3 border-t border-slate-800/80 flex items-start justify-between gap-4 text-xs">
-            <div>
-              <span class="block text-slate-400 mb-0.5">Transmission</span>
-              <span class="text-slate-200 font-semibold">${(typeof car.description === "string" && (car.description.match(/Transmission:\s*([^\n\r]+)/i) || [])[1]?.trim()) || car.transmission || "N/A"}</span>
-            </div>
-            <div class="text-right">
-              <span class="block text-slate-400 mb-0.5">Fuel Type</span>
-              <span class="text-slate-200 font-semibold">${(typeof car.description === "string" && (car.description.match(/(?:Fuel\s*Type|Fuel):\s*([^\n\r]+)/i) || [])[1]?.trim()) || car.fuel || car.fuel_type || "N/A"}</span>
+            <div class="mt-3 pt-3 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span class="text-slate-400 block">Transmission</span>
+                <span class="text-slate-200 font-semibold">${car.transmission || "N/A"}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Fuel Type</span>
+                <span class="text-slate-200 font-semibold">${car.fuel || car.fuel_type || "N/A"}</span>
+              </div>
             </div>
           </div>
         </div>
+
         <div class="p-4 pt-0">
           <a
             href="https://m.me/460780050442410?text=${msgText}"
@@ -7672,249 +7340,45 @@ function openFpjCompareModal() {
 </script>
 
 <script>
-(function() {
-  function disableSoldCompareButtons() {
-    document.querySelectorAll('.art-card').forEach(card => {
-      // Check if the card has a SOLD badge/text
-      const isSold = Array.from(card.querySelectorAll('span, div, p, badge'))
-        .some(el => el.textContent.trim().toUpperCase() === 'SOLD');
+(function () {
+  const PAGE_ORDER = ['home', 'shop', 'stories', 'about', 'faq', 'connect'];
+  let lastIndex = 0;
 
-      if (isSold) {
-        card.classList.add('is-sold');
-        
-        // Find the Compare button inside this card
-        card.querySelectorAll('button, a').forEach(btn => {
-          if (btn.textContent.trim().includes('Compare')) {
-            btn.classList.add('compare-disabled');
-            btn.disabled = true;
-            btn.setAttribute('aria-disabled', 'true');
-            
-            // Extra safety: block any click event listeners
-            btn.addEventListener('click', function(e) {
-              e.preventDefault();
-              e.stopImmediatePropagation();
-            }, true);
-          }
-        });
-      }
+  function triggerShowroomPan(targetEl, reverse = false) {
+    if (!targetEl) return;
+    targetEl.classList.remove('fpj-page-pan-in', 'fpj-page-pan-reverse');
+    void targetEl.offsetWidth;
+    targetEl.classList.add(reverse ? 'fpj-page-pan-reverse' : 'fpj-page-pan-in');
+  }
+
+  document.addEventListener('click', (e) => {
+    const navTrigger = e.target.closest('a, button, [data-page], [data-tab], [onclick]');
+    if (!navTrigger) return;
+
+    const label = (
+      navTrigger.getAttribute('data-page') ||
+      navTrigger.getAttribute('href') ||
+      navTrigger.textContent ||
+      ''
+    ).toLowerCase().trim();
+
+    const currentIndex = PAGE_ORDER.findIndex((key) => label.includes(key));
+    if (currentIndex === -1) return;
+
+    const isReverse = currentIndex < lastIndex;
+    lastIndex = currentIndex;
+
+    requestAnimationFrame(() => {
+      const sections = document.querySelectorAll('main > section, [data-view], .page-section, .tab-pane');
+      sections.forEach((sec) => {
+        const style = window.getComputedStyle(sec);
+        if (style.display !== 'none' && style.visibility !== 'hidden' && sec.offsetHeight > 0) {
+          triggerShowroomPan(sec, isReverse);
+        }
+      });
     });
-  }
-
-  // Run immediately when page loads
-  document.addEventListener('DOMContentLoaded', disableSoldCompareButtons);
-  disableSoldCompareButtons();
-
-  // Also watch for dynamically loaded cars (e.g., filters, search, or lightbox)
-  const observer = new MutationObserver(disableSoldCompareButtons);
-  observer.observe(document.body, { childList: true, subtree: true });
+  });
 })();
-</script>
-
-    <!-- Showroom Distance & Route Map Modal -->
-<div id="driveTrackerModal" style="z-index: 99999;" class="fixed inset-0 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
-  <div class="relative w-full max-w-2xl rounded-2xl bg-zinc-950 border border-white/10 p-5 sm:p-6 text-white shadow-2xl my-auto">
-    
-    <!-- Header -->
-    <div class="flex items-center justify-between mb-4">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded bg-red-500/10 border border-red-500/30 text-[10px] font-bold uppercase tracking-wider text-crimson">
-            Showroom Location
-          </span>
-          <h3 class="text-base font-bold tracking-tight uppercase">Showroom Distance & Route</h3>
-        </div>
-        <p class="text-xs text-zinc-400 mt-1">Check your estimated driving distance and travel time to FPJ Car Display.</p>
-      </div>
-      <button
-        type="button"
-        onclick="closeDriveTrackerModal()"
-        aria-label="Close"
-        class="w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition shrink-0">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </div>
-
-    <!-- Step 1: Location Input -->
-    <div class="flex flex-col sm:flex-row gap-2.5 mb-4">
-      <button
-        type="button"
-        onclick="previewRouteFromGPS()"
-        class="px-4 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-2 shrink-0">
-        <svg class="w-3.5 h-3.5 text-crimson" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
-        </svg>
-        <span>Use GPS</span>
-      </button>
-
-      <input
-        id="trackerStartInput"
-        type="text"
-        placeholder="Enter your city or municipality (e.g., Tagum, Panabo, Toril)..."
-        class="flex-1 px-4 py-2.5 rounded-full bg-zinc-900 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500/60"
-      />
-
-      <button
-        type="button"
-        onclick="previewRouteFromText()"
-        class="px-5 py-2.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-semibold uppercase tracking-wider transition shrink-0">
-        Check
-      </button>
-    </div>
-
-    <!-- Step 2: Distance Preview -->
-    <div id="trackerDistanceCard" class="hidden mb-4 p-4 rounded-xl bg-zinc-900/90 border border-white/10">
-      <div>
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Estimated Distance & Drive</p>
-        <p class="text-2xl font-bold tracking-tight mt-0.5">
-          <span id="trackerDistKm">--</span> km
-          <span class="text-sm font-normal text-zinc-400 ml-1">/ <span id="trackerDistTime">--</span></span>
-        </p>
-      </div>
-    </div>
-
-    <!-- Expanded Interactive Route Map -->
-    <div class="relative w-full h-[55vh] sm:h-96 rounded-xl overflow-hidden border border-white/10 bg-zinc-900">
-      <div id="driveTrackerMap" class="w-full h-full"></div>
-
-      <!-- Floating KM & Hours Travel Overlay -->
-      <div id="mapRouteBadge" class="hidden absolute bottom-3 left-3 z-[1000] px-3.5 py-2 rounded-xl bg-zinc-950/90 backdrop-blur-md border border-white/15 shadow-lg pointer-events-none">
-        <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Est. Travel</p>
-        <p class="text-xs font-bold text-white mt-0.5">
-          <span id="mapBadgeKm">--</span> km <span class="text-zinc-400 mx-1">•</span> <span id="mapBadgeHrs">--</span>
-        </p>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<script>
-  const SHOWROOM_LAT_LNG = new Array(7.1016307, 125.614756);
-  let dtMap = null;
-  let dtRouteLayer = null;
-  let dtDriverMarker = null;
-
-  function openDriveTrackerModal() {
-    const modal = document.getElementById("driveTrackerModal");
-    if (!modal) return;
-    document.body.appendChild(modal);
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
-    modal.style.display = "flex";
-    if (typeof updateScrollCar === "function") updateScrollCar();
-
-    setTimeout(() => {
-      if (!dtMap) {
-        const tileUrl = new Array("https://", "{s}.tile.openstreetmap.org", "/{z}/{x}/{y}.png").join("");
-        dtMap = L.map("driveTrackerMap").setView(SHOWROOM_LAT_LNG, 14);
-        L.tileLayer(tileUrl, {
-          maxZoom: 19,
-          attribution: "&copy; OpenStreetMap contributors"
-        }).addTo(dtMap);
-
-        L.marker(SHOWROOM_LAT_LNG)
-          .addTo(dtMap)
-          .bindPopup("<b>FPJ Car Display</b><br>4J27+FRV, Buhangin, Davao City")
-          .openPopup();
-      } else {
-        dtMap.invalidateSize();
-      }
-      previewRouteFromGPS(true);
-    }, 150);
-  }
-
-  function closeDriveTrackerModal() {
-    const modal = document.getElementById("driveTrackerModal");
-    modal.classList.add("hidden");
-    modal.classList.remove("flex");
-    modal.style.display = "none";
-    if (typeof updateScrollCar === "function") updateScrollCar();
-  }
-
-  function previewRouteFromGPS(silent = false) {
-    if (!navigator.geolocation) {
-      if (!silent) alert("GPS is not supported by your browser.");
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => drawShowroomRoute(new Array(pos.coords.latitude, pos.coords.longitude), true),
-      () => {
-        if (!silent) alert("Unable to access GPS. Please enter your city or town.");
-      }
-    );
-  }
-
-  async function previewRouteFromText() {
-    const query = document.getElementById("trackerStartInput").value.trim();
-    if (!query) return;
-
-    const geoBase = new Array("https://", "nominatim.openstreetmap.org", "/search?format=json&limit=1&q=").join("");
-    const res = await fetch(geoBase + encodeURIComponent(query + ", Philippines"));
-    const data = await res.json();
-    const match = data.at(0);
-    if (!match) return alert("Location not found. Try a nearby town or city.");
-
-    drawShowroomRoute(new Array(parseFloat(match.lat), parseFloat(match.lon)), true);
-  }
-
-  async function drawShowroomRoute(originCoords, fitView = false) {
-    const [origLat, origLng] = originCoords;
-    const [destLat, destLng] = SHOWROOM_LAT_LNG;
-    const routeBase = new Array("https://", "router.project-osrm.org", "/route/v1/driving/").join("");
-    const url = `${routeBase}${origLng},${origLat};${destLng},${destLat}?overview=full&geometries=geojson`;
-    const res = await fetch(url);
-    const data = await res.json();
-    const route = data.routes && data.routes.at(0);
-    if (!route) return;
-
-    const km = (route.distance / 1000).toFixed(1);
-    const totalMins = Math.round(route.duration / 60);
-    const hrs = Math.floor(totalMins / 60);
-    const mins = totalMins % 60;
-    const totalHrsDecimal = (route.duration / 3600).toFixed(1);
-
-    const timeDisplay = hrs > 0
-      ? `${hrs} hr ${mins} min (${totalHrsDecimal} hrs)`
-      : `${mins} min (${totalHrsDecimal} hrs)`;
-
-    document.getElementById("trackerDistKm").textContent = km;
-    document.getElementById("trackerDistTime").textContent = timeDisplay;
-    document.getElementById("trackerDistanceCard").classList.remove("hidden");
-
-    const mapBadge = document.getElementById("mapRouteBadge");
-    if (mapBadge) {
-      document.getElementById("mapBadgeKm").textContent = km;
-      document.getElementById("mapBadgeHrs").textContent = timeDisplay;
-      mapBadge.classList.remove("hidden");
-    }
-
-    if (dtDriverMarker) dtMap.removeLayer(dtDriverMarker);
-    if (dtRouteLayer) dtMap.removeLayer(dtRouteLayer);
-
-    dtDriverMarker = L.marker(originCoords).addTo(dtMap).bindPopup("Your Location");
-    dtRouteLayer = L.geoJSON(route.geometry, {
-      style: { color: "#ef4444", weight: 5, opacity: 0.9 }
-    }).addTo(dtMap);
-
-    if (fitView) {
-      dtMap.fitBounds(dtRouteLayer.getBounds(), { padding: new Array(35, 35) });
-    } else {
-      dtMap.panTo(originCoords);
-    }
-  }
-
-  document.addEventListener("click", function (e) {
-    const btn = e.target.closest("#lbDriveTrackerBtn");
-    if (btn) {
-      e.preventDefault();
-      e.stopPropagation();
-      openDriveTrackerModal();
-    }
-  }, true);
 </script>
 </body>
 </html>
