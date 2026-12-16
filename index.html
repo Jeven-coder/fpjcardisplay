@@ -6632,7 +6632,7 @@ function getOneMonthOldVehicles() {
 
       const coverMediaHtml = cover.type === "video"
         ? `<video src="${cover.url}" muted loop autoplay playsinline class="w-full h-full object-cover"></video>`
-        : `<img src="${cover.url}" alt="${art.title.replace(/"/g, "&quot;")}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />`;
+        : `<img src="${cover.url}" alt="${art.title.replace(/"/g, "&quot;")}" class="w-full h-full object-contain p-3 sm:p-5 transition-transform duration-700 group-hover:scale-105" />`;
 
       container.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
