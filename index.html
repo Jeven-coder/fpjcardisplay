@@ -1429,16 +1429,30 @@ body {
               class="flex items-center justify-center w-full py-3.5 px-6 rounded-full font-bold text-sm text-white bg-gradient-to-r from-red-600 via-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-[0_8px_24px_rgba(220,38,38,0.45)] transition-all">
               Inquire this unit
             </a>
-            <button
-              id="lbLoanCalcBtn"
-              onclick="openLoanCalculator()"
-              type="button"
-              class="flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-full font-bold text-sm text-white bg-white/[0.07] hover:bg-white/[0.13] backdrop-blur-md border border-white/15 hover:border-crimson transition-all cursor-pointer">
-              <svg class="w-4 h-4 text-crimson" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-              <span>Loan Calculator</span>
-            </button>
+                <div class="w-full rounded-full bg-white/[0.07] backdrop-blur-md border border-white/10 overflow-hidden grid grid-cols-2 divide-x divide-white/10">
+                <button
+                  id="lbLoanCalcBtn"
+                  onclick="openLoanCalculator()"
+                  type="button"
+                  class="flex items-center justify-center gap-2 w-full py-3.5 px-3 font-bold text-xs sm:text-sm text-white hover:bg-white/[0.13] transition-colors">
+                  <svg class="w-4 h-4 text-crimson shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                  </svg>
+                  <span>Loan Calculator</span>
+                </button>
+                <a
+                  id="lbDirectionsBtn"
+                  href="https://google.com"
+                  target="_blank"
+                  rel="noopener"
+                  class="flex items-center justify-center gap-2 w-full py-3.5 px-3 font-bold text-xs sm:text-sm text-white hover:bg-white/[0.13] transition-colors">
+                  <svg class="w-4 h-4 text-crimson shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                  <span>Directions</span>
+                </a>
+              </div>
           </div>
           <div id="lbSimilarVehiclesWrap" class="mt-4 hidden">
   <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Similar Units</p>
@@ -6696,7 +6710,7 @@ function getOneMonthOldVehicles() {
             </div>
             <div class="flex flex-col items-end gap-2">
             <div class="flex flex-wrap items-center justify-end gap-2">
-              <a href="https://m.me/460780050442410?text=${encodeURIComponent('Hi FPJ Car Display! I would like to inquire about: ' + art.title + ' (₱' + ((typeof isActiveOldStockPromo === 'function' && isActiveOldStockPromo(art)) ? Math.round(Number(art.basePrice || 0) * 0.9) : Number(art.basePrice || 0)).toLocaleString() + ')')}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-full theme-elevated border theme-border hover:border-crimson text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+              <a href="https://m.me/460780050442410?text=${encodeURIComponent('Hi FPJ Car Display! I would like to inquire about: ' + art.title + ' (₱' + ((typeof isActiveOldStockPromo === 'function' && isActiveOldStockPromo(art)) ? Math.round(Number(art.basePrice || 0) * 0.9) : Number(art.basePrice || 0)).toLocaleString() + ')')}" target="_blank" rel="noopener noreferrer" style="background: linear-gradient(135deg, #00B2FF, #006AFF); color: #ffffff;" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-[#00B2FF] to-[#006AFF] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-md hover:opacity-95 transition-opacity">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.145 2 11.258c0 2.913 1.454 5.512 3.726 7.21V22l3.405-1.869c.909.252 1.871.388 2.869.388 5.523 0 10-4.145 10-9.258S17.523 2 12 2zm1.003 12.463-2.548-2.718-4.972 2.718 5.469-5.805 2.611 2.718 4.909-2.718-5.469 5.805z"/></svg>
                 <span>Inquire on Messenger</span>
               </a>
