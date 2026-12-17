@@ -7424,13 +7424,38 @@ function openFpjCompareModal() {
   modal.className = "fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-6 overflow-y-auto";
 
   modal.innerHTML = `
-                <style>
-        #fpjCompareTrack::-webkit-scrollbar { display: none; }
-        #fpjCompareTrack { -ms-overflow-style: none; scrollbar-width: none; display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; scroll-snap-type: x mandatory; gap: 1rem; }
-        #fpjCompareTrack > div { flex: 0 0 85% !important; min-width: 85% !important; max-width: 85% !important; scroll-snap-align: center; }
+                      <style>
+        body #fpjCompareTrack::-webkit-scrollbar { display: none; }
+        body #fpjCompareTrack {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+          display: flex !important;
+          flex-direction: row !important;
+          flex-wrap: nowrap !important;
+          overflow-x: auto !important;
+          scroll-snap-type: x mandatory;
+          gap: 12px;
+        }
+        body #fpjCompareTrack > * {
+          flex: 0 0 85% !important;
+          width: 85% !important;
+          min-width: 85% !important;
+          max-width: 85% !important;
+          scroll-snap-align: center;
+        }
         @media (min-width: 640px) {
-          #fpjCompareTrack { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important; overflow-x: visible !important; }
-          #fpjCompareTrack > div { flex: unset !important; min-width: 0 !important; max-width: none !important; }
+          body #fpjCompareTrack {
+            display: grid !important;
+            grid-template-columns: repeat(${Math.min(items.length, 3)}, minmax(0, 1fr)) !important;
+            overflow-x: visible !important;
+            gap: 20px;
+          }
+          body #fpjCompareTrack > * {
+            flex: unset !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+          }
         }
       </style>
     <div style="width: 100%; max-width: 1150px;" class="relative w-full max-w-6xl bg-slate-950 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl my-auto">
@@ -7446,11 +7471,7 @@ function openFpjCompareModal() {
         >✕</button>
       </div>
 
-      <!-- Mobile horizontal snap carousel | Desktop multi-column grid -->
-      <div
-        id="fpjCompareTrack"
-        class="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 px-[7.5%] sm:px-0 sm:grid ${gridColsClass} sm:gap-5 sm:overflow-visible"
-      >
+      <div id="fpjCompareTrack" class="pb-2">
         ${cardsHtml}
       </div>
 
