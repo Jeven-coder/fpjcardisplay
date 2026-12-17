@@ -7424,10 +7424,14 @@ function openFpjCompareModal() {
   modal.className = "fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-6 overflow-y-auto";
 
   modal.innerHTML = `
-    <style>
-      #fpjCompareTrack::-webkit-scrollbar { display: none; }
-      #fpjCompareTrack { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+          <style>
+        #fpjCompareTrack::-webkit-scrollbar { display: none; }
+        #fpjCompareTrack { -ms-overflow-style: none; scrollbar-width: none; }
+        @media (max-width: 639px) {
+          #fpjCompareTrack { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; scroll-snap-type: x mandatory; }
+          #fpjCompareTrack .fpj-compare-card { flex: 0 0 85% !important; width: 85% !important; scroll-snap-align: center; }
+        }
+      </style>
     <div class="relative w-full max-w-6xl bg-slate-950 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl my-auto">
       <div class="flex items-center justify-between mb-4">
         <div>
