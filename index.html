@@ -6589,11 +6589,12 @@ if (aboutMapLink) {
     let homeCarouselTimer = null;
 
     function getDaysSinceListed(art) {
-      if (!art || !art.listedAt) return 0;
-      const listedTime = new Date(art.listedAt + "T00:00:00").getTime();
-      if (Number.isNaN(listedTime)) return 0;
-      return Math.floor((Date.now() - listedTime) / 86400000);
-    }
+  if (!art || !art.listedAt) return 999;
+  const rawDate = String(art.listedAt).includes("T") ? String(art.listedAt) : `${art.listedAt}T00:00:00`;
+  const listedTime = new Date(rawDate).getTime();
+  if (Number.isNaN(listedTime)) return 999;
+  return Math.floor((Date.now() - listedTime) / 86400000);
+}
 
     function getOldStockPromoExpiresAt(art) {
   const baseTs = art.listedAt ? new Date(art.listedAt).getTime() : Number(art.id);
@@ -6679,7 +6680,7 @@ function getOneMonthOldVehicles() {
 
                   <div class="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
           <div>
-            <span class="text-[11px] uppercase tracking-[0.22em] text-crimson font-bold">${art.edition || "Showroom Unit"}</span>
+          <span class="text-[11px] uppercase tracking-[0.22em] text-crimson font-bold">${isActiveOldStockPromo(art) ? "Limited Time Offer • 48H Promo" : (getDaysSinceListed(art) <= 7 ? "New Release" : (art.edition || "Showroom Unit"))}</span>
             <h3 onclick="if (window._galleryDragged) return; openLightbox(${art.id}, false)" class="font-sans text-2xl sm:text-3xl font-extrabold theme-text-primary mt-2 cursor-pointer hover:text-crimson transition-colors">
               ${art.title}
             </h3>
