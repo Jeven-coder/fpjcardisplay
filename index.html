@@ -6745,7 +6745,6 @@ function getShowroomPromoBadgeHtml(art) {
 }
 
     let homeCarouselSwipeDir = 0;
-
 function moveHomeCarousel(delta) {
   const items = getOneMonthOldVehicles().filter(item => !item.sold);
   if (items.length <= 1) return;
@@ -6754,11 +6753,11 @@ function moveHomeCarousel(delta) {
   renderHomeFeaturedCarousel();
 
   const container = document.getElementById("homeCarouselContainer");
-  const slideEl = container?.firstElementChild;
-  if (slideEl) {
-    slideEl.classList.remove("showroom-slide-next", "showroom-slide-prev");
-    void slideEl.offsetWidth;
-    slideEl.classList.add(delta >= 0 ? "showroom-slide-next" : "showroom-slide-prev");
+  const mediaEl = container?.querySelector("img, video");
+  if (mediaEl) {
+    mediaEl.classList.remove("showroom-slide-next", "showroom-slide-prev");
+    void mediaEl.offsetWidth;
+    mediaEl.classList.add(delta >= 0 ? "showroom-slide-next" : "showroom-slide-prev");
   }
 }
 
@@ -6790,9 +6789,18 @@ function initHomeCarouselSwipe() {
 }
 
     function setHomeCarouselIndex(idx) {
-      homeCarouselIndex = idx;
-      renderHomeFeaturedCarousel();
-    }
+  const delta = idx >= homeCarouselIndex ? 1 : -1;
+  homeCarouselIndex = idx;
+  renderHomeFeaturedCarousel();
+
+  const container = document.getElementById("homeCarouselContainer");
+  const mediaEl = container?.querySelector("img, video");
+  if (mediaEl) {
+    mediaEl.classList.remove("showroom-slide-next", "showroom-slide-prev");
+    void mediaEl.offsetWidth;
+    mediaEl.classList.add(delta >= 0 ? "showroom-slide-next" : "showroom-slide-prev");
+  }
+}
 
     function startHomeCarouselAuto() {
       if (homeCarouselTimer) clearInterval(homeCarouselTimer);
@@ -7317,7 +7325,7 @@ function openFpjCompareModal() {
         <div>
           <div class="relative h-44 bg-slate-950 overflow-hidden">
             ${imgSrc
-              ? `<img src="${imgSrc}" alt="${title}" class="w-full h-full object-cover" />`
+              ? `<img src="${imgSrc}" alt="${title}" class="w-full h-full object-contain p-3" />`
               : `<div class="w-full h-full flex items-center justify-center text-slate-600 text-xs">No Image</div>`
             }
             <button
