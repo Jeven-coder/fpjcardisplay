@@ -1091,7 +1091,7 @@ body {
       </div>
     </div>
 
-        <div id="homeFeaturedCarouselSection" style="display: flex; flex-direction: column;" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-4">
+      <div id="homeFeaturedCarouselSection" style="display: flex; flex-direction: column;" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-6">
       <div class="w-full flex items-center justify-between gap-4 mb-4">
         <div class="flex items-center gap-3">
           <span class="text-xs uppercase tracking-[0.25em] text-crimson font-bold whitespace-nowrap">Featured Showroom</span>
@@ -7557,8 +7557,8 @@ function openFpjCompareModal() {
     targetEl.classList.add(reverse ? 'fpj-page-pan-reverse' : 'fpj-page-pan-in');
   }
 
-  document.addEventListener('click', (e) => {
-    const navTrigger = e.target.closest('a, button, [data-page], [data-tab], [onclick]');
+    document.addEventListener('click', (e) => {
+    const navTrigger = e.target.closest('header a, header button, nav a, nav button, [data-page]');
     if (!navTrigger) return;
 
     const label = (
@@ -7569,7 +7569,7 @@ function openFpjCompareModal() {
     ).toLowerCase().trim();
 
     const currentIndex = PAGE_ORDER.findIndex((key) => label.includes(key));
-    if (currentIndex === -1) return;
+    if (currentIndex === -1 || currentIndex === lastIndex) return;
 
     const isReverse = currentIndex < lastIndex;
     lastIndex = currentIndex;
