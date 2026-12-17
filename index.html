@@ -7429,7 +7429,7 @@ function openFpjCompareModal() {
         #fpjCompareTrack { -ms-overflow-style: none; scrollbar-width: none; }
         @media (max-width: 639px) {
           #fpjCompareTrack { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; scroll-snap-type: x mandatory; }
-          #fpjCompareTrack .fpj-compare-card { flex: 0 0 85% !important; width: 85% !important; scroll-snap-align: center; }
+        #fpjCompareTrack > div { flex: 0 0 85% !important; min-width: 85% !important; max-width: 85% !important; scroll-snap-align: center; }
         }
       </style>
     <div class="relative w-full max-w-6xl bg-slate-950 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl my-auto">
