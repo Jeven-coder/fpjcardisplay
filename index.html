@@ -11,6 +11,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -1442,9 +1445,7 @@ body {
                 </button>
                 <a
                   id="lbDirectionsBtn"
-                  href="https://google.com"
-                  target="_blank"
-                  rel="noopener"
+                  href="#" onclick="openMap(event)"
                   class="flex items-center justify-center gap-2 w-full py-3.5 px-3 font-bold text-xs sm:text-sm text-white hover:bg-white/[0.13] transition-colors">
                   <svg class="w-4 h-4 text-crimson shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
@@ -7657,6 +7658,49 @@ function openFpjCompareModal() {
     });
   });
 })();
+</script>
+
+<div id="map-modal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4">
+  <div class="bg-[#161719] rounded-xl w-full max-w-lg overflow-hidden border border-white/10">
+    <div class="flex justify-between items-center p-4 border-b border-white/10 text-white">
+      <span id="route-info" class="text-sm font-medium">Calculating distance...</span>
+      <button onclick="document.getElementById('map-modal').classList.add('hidden')" class="text-xl">&times;</button>
+    </div>
+    <div id="map-box" class="w-full h-80"></div>
+  </div>
+</div>
+
+<script>
+let map, layer;
+function openMap(e) {
+  if(e) e.preventDefault();
+  const shop = [7.1012375,125.6145469]; // <-- YOUR SHOWROOM LAT, LNG
+  document.getElementById('map-modal').classList.remove('hidden');
+  
+      setTimeout(() => {
+      if (!map) {
+        map = L.map('map-box').setView(shop, 14);
+        const tileUrl = ['https://', '{s}.basemaps.cartocdn.com', '/dark_all/{z}/{x}/{y}{r}.png'].join('');
+        L.tileLayer(tileUrl).addTo(map);
+      }
+      map.invalidateSize();
+      if (layer) map.removeLayer(layer);
+      layer = L.layerGroup().addTo(map);
+      L.marker(shop).addTo(layer).bindPopup("FPJ Showroom").openPopup();
+
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const user = [pos.coords.latitude, pos.coords.longitude];
+        L.marker(user).addTo(layer).bindPopup("You");
+        const osrmBase = ['https://', 'router.project-osrm.org', '/route/v1/driving/'].join('');
+        const res = await fetch(`${osrmBase}${user[1]},${user[0]};${shop[1]},${shop[0]}?geometries=geojson`);
+        const data = await res.json();
+        const route = data.routes[0];
+        L.geoJSON(route.geometry, { color: '#10b981', weight: 4 }).addTo(layer);
+        map.fitBounds([user, shop], { padding: [30, 30] });
+        document.getElementById('route-info').innerText = `${(route.distance/1000).toFixed(1)} km • ${Math.round(route.duration/60)} mins away`;
+      });
+    }, 100);
+  }
 </script>
 </body>
 </html>
