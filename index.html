@@ -7660,35 +7660,39 @@ function openFpjCompareModal() {
 })();
 </script>
 
-<div id="map-modal" class="fixed inset-0 z-99999 hidden bg-black/80 flex items-center justify-center p-4">
+<div id="map-modal" style="z-index: 99999;" class="fixed inset-0 hidden bg-black/80 flex items-center justify-center p-4">
   <div class="bg-[#161719] rounded-xl w-full max-w-lg overflow-hidden border border-white/10">
     <div class="flex justify-between items-center p-4 border-b border-white/10 text-white">
       <span id="route-info" class="text-sm font-medium">Calculating distance...</span>
-      <button onclick="document.getElementById('map-modal').classList.add('hidden')" class="text-xl">&times;</button>
+      <button onclick="document.getElementById('map-modal').classList.add('hidden')" class="text-xl px-2">&times;</button>
     </div>
-    <div id="map-box" class="w-full h-80"></div>
+    <div id="map-box" style="height: 320px; width: 100%;"></div>
   </div>
 </div>
 
 <script>
 let map, layer;
 function openMap(e) {
-  if(e) e.preventDefault();
-  const shop = [7.1012375,125.6145469]; // <-- YOUR SHOWROOM LAT, LNG
-  document.getElementById('map-modal').classList.remove('hidden');
-  
-      setTimeout(() => {
-      if (!map) {
-        map = L.map('map-box').setView(shop, 14);
-        const tileUrl = ['https://', '{s}.basemaps.cartocdn.com', '/dark_all/{z}/{x}/{y}{r}.png'].join('');
-        L.tileLayer(tileUrl).addTo(map);
-      }
-      map.invalidateSize();
-      if (layer) map.removeLayer(layer);
-      layer = L.layerGroup().addTo(map);
-      L.marker(shop).addTo(layer).bindPopup("FPJ Showroom").openPopup();
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  const shop = [7.1012375, 125.6145469];
+  const modal = document.getElementById('map-modal');
+  const info = document.getElementById('route-info');
+  modal.classList.remove('hidden');
+  info.innerText = "Locating your position...";
 
-      navigator.geolocation.getCurrentPosition(async pos => {
+  setTimeout(() => {
+    if (!map) {
+      map = L.map('map-box').setView(shop, 14);
+      const tileUrl = ['https://', '{s}.basemaps.cartocdn.com', '/dark_all/{z}/{x}/{y}{r}.png'].join('');
+      L.tileLayer(tileUrl).addTo(map);
+    }
+    map.invalidateSize();
+    if (layer) map.removeLayer(layer);
+    layer = L.layerGroup().addTo(map);
+    L.marker(shop).addTo(layer).bindPopup("FPJ Showroom").openPopup();
+
+    navigator.geolocation.getCurrentPosition(
+      async pos => {
         const user = [pos.coords.latitude, pos.coords.longitude];
         L.marker(user).addTo(layer).bindPopup("You");
         const osrmBase = ['https://', 'router.project-osrm.org', '/route/v1/driving/'].join('');
@@ -7697,10 +7701,14 @@ function openMap(e) {
         const route = data.routes[0];
         L.geoJSON(route.geometry, { color: '#10b981', weight: 4 }).addTo(layer);
         map.fitBounds([user, shop], { padding: [30, 30] });
-        document.getElementById('route-info').innerText = `${(route.distance/1000).toFixed(1)} km • ${Math.round(route.duration/60)} mins away`;
-      });
-    }, 100);
-  }
+        info.innerText = `${(route.distance/1000).toFixed(1)} km • ${Math.round(route.duration/60)} mins away`;
+      },
+      err => {
+        info.innerText = "Location blocked — click the pin icon in your address bar to allow.";
+      }
+    );
+  }, 100);
+}
 </script>
 </body>
 </html>
