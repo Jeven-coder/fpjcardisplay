@@ -8309,5 +8309,159 @@ function clearAdminPhotoScan() {
   }, { passive: true });
 })();
 </script>
+
+<!-- FPJ AI SHOWROOM CONCIERGE -->
+<div id="fpjAiWidget" class="fixed bottom-5 right-5 z-[9990] font-sans">
+  <!-- Floating Chat Toggle Button -->
+  <button
+    type="button"
+    id="fpjAiToggleBtn"
+    onclick="toggleFpjAiChat()"
+    class="flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-[#b91c1c] to-[#991b1b] hover:from-[#dc2626] hover:to-[#b91c1c] text-white font-bold text-xs sm:text-sm shadow-[0_10px_30px_rgba(185,28,28,0.5)] border border-white/15 transition-all">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span>Ask AI Showroom</span>
+  </button>
+
+  <!-- Chat Window -->
+  <div
+    id="fpjAiChatBox"
+    class="hidden fixed bottom-20 right-4 left-4 sm:left-auto sm:right-5 sm:w-96 rounded-[24px] bg-[#1c1616] border border-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden flex-col">
+
+    <!-- Header -->
+    <div class="px-5 py-4 bg-[#141010] border-b border-white/[0.08] flex items-center justify-between">
+      <div>
+        <p class="text-[10px] font-bold tracking-[0.12em] uppercase text-[#ef4444]">FPJ CAR DISPLAY • AI ASSISTANT</p>
+        <h4 class="text-sm font-black text-white">Showroom Concierge</h4>
+      </div>
+      <button type="button" onclick="toggleFpjAiChat()" class="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.14] text-zinc-300 flex items-center justify-center text-xs font-bold">
+        ✕
+      </button>
+    </div>
+
+    <!-- Messages Area -->
+    <div id="fpjAiMessages" class="p-4 h-72 overflow-y-auto space-y-3 text-xs leading-relaxed">
+      <div class="p-3 rounded-2xl rounded-tl-sm bg-[#141010] border border-white/[0.06] text-zinc-200">
+        Hi! I'm the <strong>FPJ Car Display AI</strong>. Ask me about available units, budget recommendations, or monthly installment estimates!
+      </div>
+      <!-- Quick Suggestion Chips -->
+      <div class="flex flex-wrap gap-1.5 pt-1">
+        <button type="button" onclick="sendFpjAiQuick('What SUVs or pickups are available right now?')" class="px-2.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] text-zinc-300">
+          Available SUVs &amp; Pickups?
+        </button>
+        <button type="button" onclick="sendFpjAiQuick('Which units have the lowest monthly installment?')" class="px-2.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] text-zinc-300">
+          Lowest monthly payment?
+        </button>
+      </div>
+    </div>
+
+    <!-- Messenger Handoff Strip -->
+    <div class="px-4 py-2 bg-[#141010]/80 border-t border-white/[0.06] flex items-center justify-between">
+      <span class="text-[10px] text-zinc-400">Ready to reserve or test drive?</span>
+      <a href="https://m.me" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-[#ef4444] hover:underline">
+        Chat on Messenger →
+      </a>
+    </div>
+
+    <!-- Input Bar -->
+    <form onsubmit="submitFpjAiChat(event)" class="p-3 bg-[#141010] border-t border-white/[0.08] flex items-center gap-2">
+      <input
+        id="fpjAiInput"
+        type="text"
+        placeholder="Ask about price, specs, or monthly..."
+        class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#1c1616] border border-white/10 focus:border-[#ef4444] focus:outline-none text-xs text-white placeholder:text-zinc-500"
+      />
+      <button type="submit" id="fpjAiSendBtn" class="px-3.5 py-2.5 rounded-xl bg-[#b91c1c] hover:bg-[#dc2626] text-white text-xs font-bold uppercase tracking-wider shrink-0">
+        Send
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const FPJ_AI_WORKER_URL = "https://" + "fpj-ai-chat.cardisplayfpj.workers.dev";
+
+  window.toggleFpjAiChat = function () {
+    const box = document.getElementById("fpjAiChatBox");
+    if (!box) return;
+    const isHidden = box.classList.contains("hidden");
+    box.classList.toggle("hidden", !isHidden);
+    box.classList.toggle("flex", isHidden);
+    if (isHidden) document.getElementById("fpjAiInput")?.focus();
+  };
+
+  window.sendFpjAiQuick = function (text) {
+    const input = document.getElementById("fpjAiInput");
+    if (input) input.value = text;
+    submitFpjAiChat(new Event("submit"));
+  };
+
+  function buildActiveInventorySummary() {
+    if (!Array.isArray(window.ARTWORKS)) return "No inventory loaded.";
+    const active = window.ARTWORKS.filter(p => !p.sold);
+    if (!active.length) return "All units are currently marked sold.";
+    return active.map(p =>
+      `- ${p.title} | Brand: ${p.brand || p.artist || "N/A"} | Category: ${p.category || "N/A"} | Price: ₱${Number(p.basePrice || 0).toLocaleString()} | Specs/Note: ${p.description || p.edition || "Available at Davao City showroom"}`
+    ).join("\n");
+  }
+
+  window.submitFpjAiChat = async function (e) {
+    e.preventDefault();
+    const input = document.getElementById("fpjAiInput");
+    const messagesEl = document.getElementById("fpjAiMessages");
+    const sendBtn = document.getElementById("fpjAiSendBtn");
+    const text = (input?.value || "").trim();
+    if (!text || !messagesEl) return;
+
+    messagesEl.insertAdjacentHTML("beforeend", `
+      <div class="ml-auto max-w-[85%] p-3 rounded-2xl rounded-tr-sm bg-[#b91c1c] text-white">
+        ${text.replace(/</g, "&lt;")}
+      </div>
+    `);
+    input.value = "";
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+
+    const loadingId = "fpjAiLoad_" + Date.now();
+    messagesEl.insertAdjacentHTML("beforeend", `
+      <div id="${loadingId}" class="max-w-[85%] p-3 rounded-2xl rounded-tl-sm bg-[#141010] border border-white/[0.06] text-zinc-400 italic">
+        Checking showroom inventory...
+      </div>
+    `);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    if (sendBtn) sendBtn.disabled = true;
+
+    try {
+      const res = await fetch(FPJ_AI_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: text,
+          inventory: buildActiveInventorySummary()
+        })
+      });
+      const data = await res.json();
+      const formatted = (data.reply || data.answer || data.response || "")
+        .replace(/</g, "&lt;")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br>");
+
+      document.getElementById(loadingId)?.remove();
+      messagesEl.insertAdjacentHTML("beforeend", `
+        <div class="max-w-[85%] p-3 rounded-2xl rounded-tl-sm bg-[#141010] border border-white/[0.06] text-zinc-200">
+          ${formatted || "Sorry, I couldn't check that right now. Please tap Chat on Messenger!"}
+        </div>
+      `);
+    } catch (err) {
+      document.getElementById(loadingId)?.remove();
+      messagesEl.insertAdjacentHTML("beforeend", `
+        <div class="max-w-[85%] p-3 rounded-2xl rounded-tl-sm bg-[#141010] border border-red-500/30 text-red-300">
+          Unable to connect right now. Tap <strong>Chat on Messenger</strong> below for fast assistance!
+        </div>
+      `);
+    } finally {
+      if (sendBtn) sendBtn.disabled = false;
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+  };
+</script>
 </body>
 </html>
