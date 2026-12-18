@@ -8535,51 +8535,136 @@ function clearAdminPhotoScan() {
 
       document.getElementById(loadId)?.remove();
 
-      const wantsShopPage = /suv|pickup|sedan|van|available|stock|unit|units|car|cars|model|price|budget|inventory|toyota|ford|mitsubishi|honda|nissan|isuzu|suzuki|hyundai|kia/i.test(text);
-      const shopActionHtml = wantsShopPage
-        ? `<div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
-             <button type="button" onclick="goToFpjShopGallery()" style="width:100%; padding:8px 12px; border-radius:10px; background:rgba(220, 38, 38, 0.16); border:1px solid rgba(239, 68, 68, 0.45); color:#fca5a5; font-size:11.5px; font-weight:800; cursor:pointer; text-align:center;">
-               Browse All Units in Shop
-             </button>
-           </div>`
-        : "";
+          const wantsShopPage = /suv|pickup|sedan|van|available|stock|unit|units|car|cars|model|price|budget|inventory|toyota|ford|mitsubishi|honda|nissan/i.test(text);
+    const wantsDriveTracker = /address|location|where|directions|visit|map|navigate|drive tracker|buhangin|davao|watusi/i.test(text);
+    const wantsLoanCalc = /installment|financing|finance|loan|monthly|down\s*payment|dp|term|terms|amortization|compute|calculator/i.test(text);
 
-      messagesEl.insertAdjacentHTML("beforeend", `
-        <div style="align-self:flex-start; max-width:85%; padding:10px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(255,255,255,0.07); color:#e4e4e7;">
-          ${formatted || buildSmartFallbackReply()}
-          ${shopActionHtml}
-        </div>
-      `);
-    } catch (err) {
-      clearTimeout(timeoutId);
-      document.getElementById(loadId)?.remove();
+    let shopActionHtml = "";
+    if (wantsLoanCalc) {
+      shopActionHtml += `<div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
+        <button type="button" onclick="openFpjLoanCalculator()" style="width:100%; padding:8px 12px; border-radius:10px; background:rgba(220, 38, 38, 0.18); border:1px solid rgba(220,38,38,0.45); color:#fca5a5; font-weight:600; cursor:pointer;">
+          Open Loan Calculator
+        </button>
+      </div>`;
+    }
+    if (wantsShopPage) {
+      shopActionHtml += `<div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
+        <button type="button" onclick="goToFpjShopGallery()" style="width:100%; padding:8px 12px; border-radius:10px; background:rgba(220, 38, 38, 0.18); border:1px solid rgba(220,38,38,0.45); color:#fca5a5; font-weight:600; cursor:pointer;">
+          Browse All Units in Shop
+        </button>
+      </div>`;
+    }
+    if (wantsDriveTracker) {
+      shopActionHtml += `<div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
+        <button type="button" onclick="openFpjDriveTracker()" style="width:100%; padding:8px 12px; border-radius:10px; background:rgba(220, 38, 38, 0.18); border:1px solid rgba(220,38,38,0.45); color:#fca5a5; font-weight:600; cursor:pointer;">
+          Open Drive Tracker
+        </button>
+      </div>`;
+    }
 
-      messagesEl.insertAdjacentHTML("beforeend", `
-        <div style="align-self:flex-start; max-width:85%; padding:10px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(255,255,255,0.07); color:#e4e4e7;">
-          ${buildSmartFallbackReply()}
-          <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
-            <button type="button" onclick="goToFpjShopGallery()" style="width:100%; padding:8px 12px; border-radius:10px; background:rgba(220, 38, 38, 0.16); border:1px solid rgba(239, 68, 68, 0.45); color:#fca5a5; font-size:11.5px; font-weight:800; cursor:pointer; text-align:center;">
-              Browse All Units in Shop
-            </button>
-          </div>
-        </div>
-      `);
+    messagesEl.insertAdjacentHTML("beforeend", `
+      <div style="align-self:flex-start; max-width:85%; padding:10px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(255,255,255,0.08); color:#f5f5f5; font-size:13.5px; line-height:1.5;">
+        ${formatted || buildSmartFallbackReply()}
+        ${shopActionHtml}
+      </div>
+    `);
+  } catch (err) {
+    clearTimeout(timeoutId);
+    document.getElementById(loadId)?.remove();
+
+    const wantsShopPage = /suv|pickup|sedan|van|available|stock|unit|units|car|cars|model|price|budget|inventory|toyota|ford|mitsubishi|honda|nissan/i.test(text);
+    const wantsDriveTracker = /address|location|where|directions|visit|map|navigate|drive tracker|buhangin|davao|watusi/i.test(text);
+    const wantsLoanCalc = /installment|financing|finance|loan|monthly|down\s*payment|dp|term|terms|amortization|compute|calculator/i.test(text);
+
+    let fallbackActionHtml = "";
+    if (wantsLoanCalc) {
+      fallbackActionHtml += `<div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
+        <button type="button" onclick="openFpjLoanCalculator()" style="width:100%; padding:8px 12px; border-radius:10px; background:rgba(220, 38, 38, 0.18); border:1px solid rgba(220,38,38,0.45); color:#fca5a5; font-weight:600; cursor:pointer;">
+          Open Loan Calculator
+        </button>
+      </div>`;
+    }
+    if (wantsShopPage) {
+      fallbackActionHtml += `<div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
+        <button type="button" onclick="goToFpjShopGallery()" style="width:100%; padding:8px 12px; border-radius:10px; background:rgba(220, 38, 38, 0.18); border:1px solid rgba(220,38,38,0.45); color:#fca5a5; font-weight:600; cursor:pointer;">
+          Browse All Units in Shop
+        </button>
+      </div>`;
+    }
+    if (wantsDriveTracker) {
+      fallbackActionHtml += `<div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
+        <button type="button" onclick="openFpjDriveTracker()" style="width:100%; padding:8px 12px; border-radius:10px; background:rgba(220, 38, 38, 0.18); border:1px solid rgba(220,38,38,0.45); color:#fca5a5; font-weight:600; cursor:pointer;">
+          Open Drive Tracker
+        </button>
+      </div>`;
+    }
+
+    messagesEl.insertAdjacentHTML("beforeend", `
+      <div style="align-self:flex-start; max-width:85%; padding:10px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(255,255,255,0.07); color:#f5f5f5; font-size:13.5px; line-height:1.5;">
+        ${buildSmartFallbackReply()}
+        ${fallbackActionHtml}
+      </div>
+    `);
     } finally {
       sendBtn.disabled = false;
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
   }
   window.goToFpjShopGallery = function () {
-    box.style.display = "none";
-    const shopEl =
-      document.getElementById("shop") ||
-      document.getElementById("gallery") ||
-      document.getElementById("inventory") ||
-      document.querySelector('[id*="shop" i], [id*="catalog" i]');
-    if (shopEl) {
-      shopEl.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
+  box.style.display = "none";
+  // 1. Try clicking your Shop All nav link/tab first (in case Shop All is a separate page view)
+  const shopNav = Array.from(document.querySelectorAll("a, button, [onclick]")).find(el =>
+    /shop\s*all|gallery|inventory/i.test(el.textContent || "") && el.id !== "fpjAiBtn"
+  );
+  if (shopNav && typeof shopNav.click === "function") {
+    shopNav.click();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  // 2. Fallback: scroll to the shop section if it's on the current page
+  const shopEl =
+    document.getElementById("shop") ||
+    document.getElementById("gallery") ||
+    document.getElementById("inventory") ||
+    document.querySelector('[id*="shop" i], [id*="catalog" i]');
+  if (shopEl) {
+    shopEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+};
+window.openFpjDriveTracker = function () {
+  box.style.display = "none";
+  // Finds and clicks your existing Drive Tracker button/link on the website
+  const trackerTrigger = Array.from(document.querySelectorAll("a, button, [onclick]")).find(el =>
+    /drive\s*tracker/i.test(el.textContent || "") && !el.closest("#fpjAiBox")
+  );
+  if (trackerTrigger && typeof trackerTrigger.click === "function") {
+    trackerTrigger.click();
+    return;
+  }
+  // Fallback: scroll to Drive Tracker section if it is embedded on the page
+  const trackerEl = document.querySelector('[id*="tracker" i], [id*="drive" i]');
+  if (trackerEl) {
+    trackerEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+};
+window.openFpjLoanCalculator = function () {
+  box.style.display = "none";
+  // 1. Finds and clicks your existing Loan Calculator button/trigger on the page
+  const calcTrigger = Array.from(document.querySelectorAll("a, button, [onclick]")).find(el =>
+    /loan\s*calculator|calculator/i.test(el.textContent || "") && !el.closest("#fpjAiBox")
+  );
+  if (calcTrigger && typeof calcTrigger.click === "function") {
+    calcTrigger.click();
+    return;
+  }
+  // 2. Fallback: directly opens the Loan Calculator modal if found by ID
+  const calcModal = document.querySelector('[id*="loan" i][id*="modal" i], [id*="calc" i][id*="modal" i]');
+  if (calcModal) {
+    calcModal.style.display = "flex";
+    calcModal.classList.add("open", "active");
+  }
+};
+
   document.getElementById("fpjAiForm").addEventListener("submit", function (e) {
     e.preventDefault();
     sendQuestion(input.value.trim());
