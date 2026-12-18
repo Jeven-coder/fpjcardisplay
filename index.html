@@ -8109,6 +8109,15 @@ async function handleAdminPhotoScan(input) {
     return;
   }
 
+  if (top.score < 100) {
+    resultBox.innerHTML = `
+      <div class="flex items-center gap-3 p-3.5 rounded-xl border border-red-500/30 bg-red-950/20 text-xs sm:text-sm font-semibold text-red-300">
+        <span>Sorry there's no match on the photo you upload</span>
+      </div>
+    `;
+    return;
+  }
+
   const isSold = Boolean(top.car.sold);
   const badgeHtml = isSold
     ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-red-500/20 text-red-400 border border-red-500/40">SOLD</span>`
@@ -8145,6 +8154,87 @@ function clearAdminPhotoScan() {
   }
   if (clearBtn) clearBtn.classList.add("hidden");
 }
+</script>
+
+<script>
+(function () {
+  const lightbox = document.getElementById("lightboxModal");
+  if (!lightbox) return;
+
+  let modalHistoryPushed = false;
+  let closingFromPopstate = false;
+
+  function isLightboxOpen() {
+    return !lightbox.classList.contains("hidden") &&
+           getComputedStyle(lightbox).display !== "none";
+  }
+
+  function closeOpenCard() {
+    if (typeof closeLightbox === "function") {
+      closeLightbox();
+    } else {
+      const closeBtn = lightbox.querySelector("[onclick*='close'], #closeLightboxBtn, button[aria-label='Close']");
+      if (closeBtn) {
+        closeBtn.click();
+      } else {
+        lightbox.classList.add("hidden");
+        document.body.style.overflow = "";
+      }
+    }
+  }
+
+  // 1. Watch when the vehicle card opens or closes
+  const observer = new MutationObserver(() => {
+    if (isLightboxOpen()) {
+      if (!modalHistoryPushed) {
+        history.pushState({ fpjModalOpen: true }, "", window.location.href);
+        modalHistoryPushed = true;
+      }
+    } else {
+      // If user closed the card via the X button or backdrop tap, clean up the extra history entry
+      if (modalHistoryPushed && !closingFromPopstate) {
+        modalHistoryPushed = false;
+        history.back();
+      }
+      closingFromPopstate = false;
+    }
+  });
+
+  observer.observe(lightbox, { attributes: true, attributeFilter: ["class", "style"] });
+
+  // 2. Intercept phone's edge-swipe Back gesture / Android Back button
+  window.addEventListener("popstate", () => {
+    if (isLightboxOpen()) {
+      closingFromPopstate = true;
+      modalHistoryPushed = false;
+      closeOpenCard();
+    }
+  });
+
+  // 3. Also allow swiping left across the open card (ignoring horizontal photo/thumbnail carousels)
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let ignoreSwipe = false;
+
+  lightbox.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) return;
+    // Don't hijack swipes inside horizontal photo strips or sliders
+    ignoreSwipe = Boolean(e.target.closest(".overflow-x-auto, input[type='range'], #fpjCompareTrack"));
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  lightbox.addEventListener("touchend", (e) => {
+    if (ignoreSwipe || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+
+    // Trigger close on a deliberate horizontal swipe left (> 80px)
+    if (dx < -80 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      closeOpenCard();
+    }
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>
