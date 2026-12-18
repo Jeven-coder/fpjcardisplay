@@ -2222,8 +2222,12 @@ html:not(.dark) #testimonialsGrid > * h4 {
               <input type="text" id="newProdBrand" name="brand" placeholder="brand" class="w-full min-w-0 px-3.5 py-2.5 rounded-xl theme-surface border theme-border text-xs theme-text-primary focus:outline-none focus:border-crimson" />
             </div>
           </div>
-          <div class="flex justify-end">
-            <button type="submit" id="publishVehicleBtn" class="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-crimson text-white font-bold text-xs uppercase tracking-wider hover:bg-burgundy transition-colors">
+          <div class="flex flex-wrap items-center justify-end gap-2.5">
+
+            <button
+              type="submit"
+              id="publishVehicleBtn"
+              class="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-crimson text-white font-bold text-xs uppercase tracking-wider hover:bg-burgundy transition-colors">
               Publish Vehicle
             </button>
           </div>
@@ -5724,6 +5728,7 @@ function persistState() {
                 ? `<img src="${thumbUrl}" alt="${(p.title || "Vehicle").replace(/"/g, "&quot;")}" class="w-full h-full object-contain" loading="lazy" />`
                 : `<span class="text-[9px] font-bold uppercase tracking-wider theme-text-muted">No Img</span>`
               }
+                
             </div>
             <div class="min-w-0">
               <span class="font-bold theme-text-primary">${p.title}</span>
@@ -5733,17 +5738,30 @@ function persistState() {
             </div>
           </div>
 
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="toggleSoldVehicle(${p.id})" class="px-3 py-1.5 rounded-lg border font-bold transition-colors ${p.sold ? 'bg-black text-crimson border-crimson shadow-sm' : 'theme-surface theme-border theme-text-secondary hover:border-crimson hover:text-crimson'}">
-                  ${p.sold ? "✓ SOLD" : "Mark Sold"}
-                </button>
-                <button type="button" onclick="toggleEditProduct(${p.id})" class="px-3 py-1.5 rounded-lg theme-surface border theme-border hover:border-crimson font-bold theme-text-primary hover:text-crimson transition-colors">
-                  ${isEditing ? "Cancel" : "Edit"}
-                </button>
-                <button type="button" onclick="adminDeleteProduct(${p.id})" class="px-3 py-1.5 rounded-lg bg-crimson/15 text-crimson font-bold hover:bg-crimson hover:text-white transition-colors">
-                  Remove
-                </button>
-              </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 ml-auto">
+            <button
+              type="button"
+              id="fbGenBtn_${p.id}"
+              data-generated="${(JSON.parse(localStorage.getItem('fpj_fb_posted_ids') || '[]')).includes(String(p.id)) ? 'true' : 'false'}"
+              onclick="openFpjPostStyleModal('${p.id}', this)"
+              title="Generate & Copy FB Marketplace Post"
+              class="w-8 h-8 rounded-full border transition-all flex items-center justify-center shrink-0 ${(JSON.parse(localStorage.getItem('fpj_fb_posted_ids') || '[]')).includes(String(p.id)) ? 'border-emerald-500/40 bg-emerald-950/20 text-emerald-400' : 'bg-white/[0.06] hover:bg-white/[0.14] border-white/10 text-zinc-200 hover:text-white'}">
+              ${(JSON.parse(localStorage.getItem('fpj_fb_posted_ids') || '[]')).includes(String(p.id))
+                ? `<svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`
+                : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/><circle cx="12" cy="12" r="7.5"/><path d="M8.5 13.5l1-3h5l1 3M8.5 13.5h7v2h-7z"/><circle cx="9.8" cy="14.5" r="0.6" fill="currentColor"/><circle cx="14.2" cy="14.5" r="0.6" fill="currentColor"/></svg>`
+              }
+            </button>
+
+            <button type="button" onclick="toggleSoldVehicle(${p.id})" class="px-3 py-1.5 rounded-lg border font-bold transition-colors ${p.sold ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'theme-surface theme-border hover:border-crimson theme-text-primary'}">
+              ${p.sold ? "✓ SOLD" : "Mark Sold"}
+            </button>
+            <button type="button" onclick="toggleEditProduct(${p.id})" class="px-3 py-1.5 rounded-lg theme-surface border theme-border hover:border-crimson text-xs font-bold theme-text-primary transition-colors">
+              ${isEditing ? "Cancel" : "Edit"}
+            </button>
+            <button type="button" onclick="adminDeleteProduct(${p.id})" class="px-3 py-1.5 rounded-lg bg-crimson/15 text-crimson font-bold hover:bg-crimson/25 text-xs transition-colors">
+              Remove
+            </button>
+          </div>
             </div>
 
             ${isEditing ? `
@@ -8310,157 +8328,625 @@ function clearAdminPhotoScan() {
 })();
 </script>
 
-<!-- FPJ AI SHOWROOM CONCIERGE -->
-<div id="fpjAiWidget" style="position:fixed !important; bottom:20px !important; right:20px !important; z-index:2147483647 !important; display:block !important; visibility:visible !important; opacity:1 !important; pointer-events:auto !important;">
-  <!-- Floating Chat Toggle Button -->
-  <button
-    type="button"
-    id="fpjAiToggleBtn"
-    onclick="toggleFpjAiChat()"
-    style="display:flex; align-items:center; gap:10px; padding:12px 18px; border-radius:9999px; background:linear-gradient(135deg,#dc2626,#991b1b); color:#ffffff; font-weight:700; font-size:13px; border:1px solid rgba(255,255,255,0.18); box-shadow:0 12px 32px rgba(185,28,28,0.55); cursor:pointer;">
-    <span style="width:8px; height:8px; border-radius:9999px; background:#34d399; display:inline-block;"></span>
-    <span>Ask FPJ AI</span>
-  </button>
-
-  <!-- Chat Window -->
-  <div
-    id="fpjAiChatBox"
-    style="display:none; position:fixed; bottom:78px; right:20px; width:min(380px, calc(100vw - 32px)); border-radius:24px; background:#1c1616; border:1px solid rgba(255,255,255,0.12); box-shadow:0 25px 70px rgba(0,0,0,0.88); overflow:hidden; flex-direction:column; z-index:99999;">
-
-    <!-- Header -->
-    <div style="padding:16px 20px; background:#141010; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between;">
-      <div>
-        <p style="margin:0 0 2px 0; font-size:10px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#ef4444;">FPJ CAR DISPLAY • AI ASSISTANT</p>
-        <h4 style="margin:0; font-size:15px; font-weight:900; color:#ffffff;">Showroom Concierge</h4>
-      </div>
-      <button type="button" onclick="toggleFpjAiChat()" style="width:32px; height:32px; border-radius:9999px; background:rgba(255,255,255,0.08); border:none; color:#d4d4d8; font-size:13px; font-weight:700; cursor:pointer;">
-        ✕
-      </button>
-    </div>
-
-    <!-- Messages Area -->
-    <div id="fpjAiMessages" style="padding:16px; height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5;">
-      <div style="padding:12px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(255,255,255,0.07); color:#e4e4e7;">
-        Hi! I'm the <strong>FPJ Car Display AI</strong>. Ask me about available units, budget recommendations, or monthly installment estimates!
-      </div>
-      <!-- Quick Suggestion Chips -->
-      <div style="display:flex; flex-wrap:wrap; gap:6px; padding-top:2px;">
-        <button type="button" onclick="sendFpjAiQuick('What SUVs or pickups are available right now?')" style="padding:6px 11px; border-radius:9999px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); color:#d4d4d8; font-size:11px; cursor:pointer;">
-          Available SUVs &amp; Pickups?
-        </button>
-        <button type="button" onclick="sendFpjAiQuick('Which units have the lowest monthly installment?')" style="padding:6px 11px; border-radius:9999px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); color:#d4d4d8; font-size:11px; cursor:pointer;">
-          Lowest monthly payment?
-        </button>
-      </div>
-    </div>
-
-    <!-- Messenger Handoff Strip -->
-    <div style="padding:8px 16px; background:#141010; border-top:1px solid rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:space-between;">
-      <span style="font-size:11px; color:#a1a1aa;">Ready to reserve or test drive?</span>
-      <a href="https://m.me" target="_blank" rel="noopener noreferrer" style="font-size:11px; font-weight:700; color:#ef4444; text-decoration:none;">
-        Chat on Messenger →
-      </a>
-    </div>
-
-    <!-- Input Bar -->
-    <form onsubmit="submitFpjAiChat(event)" style="padding:12px; background:#141010; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:8px;">
-      <input
-        id="fpjAiInput"
-        type="text"
-        placeholder="Ask about price, specs, or monthly..."
-        style="flex:1; min-width:0; padding:10px 14px; border-radius:12px; background:#1c1616; border:1px solid rgba(255,255,255,0.12); color:#ffffff; font-size:12.5px; outline:none;"
-      />
-      <button type="submit" id="fpjAiSendBtn" style="padding:10px 16px; border-radius:12px; background:#b91c1c; border:none; color:#ffffff; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; cursor:pointer;">
-        Send
-      </button>
-    </form>
-  </div>
-</div>
-
 <script>
+(function () {
+  // Remove any old trapped copy if present
+  const old = document.getElementById("fpjAiWidget");
+  if (old) old.remove();
+
   const FPJ_AI_WORKER_URL = "https://" + "fpj-ai-chat.cardisplayfpj.workers.dev";
 
-    window.toggleFpjAiChat = function () {
-    const box = document.getElementById("fpjAiChatBox");
-    if (!box) return;
-    const isHidden = box.style.display === "none" || box.style.display === "";
+  const wrapper = document.createElement("div");
+  wrapper.id = "fpjAiWidget";
+  wrapper.setAttribute("style", "position:fixed !important; bottom:20px !important; right:20px !important; z-index:2147483647 !important; display:block !important; visibility:visible !important; opacity:1 !important; pointer-events:auto !important;");
+
+  wrapper.innerHTML = `
+        <style>
+      @keyframes fpjCrimsonBlink {
+        0%, 100% {
+          opacity: 1;
+          transform: scale(1);
+          box-shadow: 0 0 10px rgba(220, 38, 38, 0.95), 0 0 4px rgba(239, 68, 68, 0.8);
+        }
+        50% {
+          opacity: 0.25;
+          transform: scale(0.85);
+          box-shadow: 0 0 2px rgba(220, 38, 38, 0.2);
+        }
+      }
+      #fpjAiToggleBtn:hover {
+        background: rgba(52, 52, 58, 0.72) !important;
+        border-color: rgba(255, 255, 255, 0.32) !important;
+      }
+    </style>
+
+    <button
+      type="button"
+      id="fpjAiToggleBtn"
+      style="display:flex !important; align-items:center; gap:10px; padding:12px 20px; border-radius:9999px; background:rgba(38, 38, 42, 0.58); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:#ffffff; font-weight:700; font-size:13px; border:1px solid rgba(255, 255, 255, 0.2); box-shadow:0 10px 28px rgba(0, 0, 0, 0.5); cursor:pointer; transition:all 0.2s ease;">
+      <span style="width:8px; height:8px; border-radius:9999px; background:#dc2626; display:inline-block; animation:fpjCrimsonBlink 1.3s infinite ease-in-out;"></span>
+      <span>Ask FPJ AI</span>
+    </button>
+
+    <div
+      id="fpjAiChatBox"
+      style="display:none; position:fixed; bottom:78px; right:20px; width:min(380px, calc(100vw - 32px)); border-radius:24px; background:#1c1616; border:1px solid rgba(255,255,255,0.12); box-shadow:0 25px 70px rgba(0,0,0,0.88); overflow:hidden; flex-direction:column; z-index:2147483647;">
+
+      <div style="padding:16px 20px; background:#141010; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <p style="margin:0 0 2px 0; font-size:10px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#ef4444;">FPJ CAR DISPLAY • AI ASSISTANT</p>
+          <h4 style="margin:0; font-size:15px; font-weight:900; color:#ffffff;">Showroom Concierge</h4>
+        </div>
+        <button type="button" id="fpjAiCloseBtn" style="width:32px; height:32px; border-radius:9999px; background:rgba(255,255,255,0.08); border:none; color:#d4d4d8; font-size:13px; font-weight:700; cursor:pointer;">
+          ✕
+        </button>
+      </div>
+
+      <div id="fpjAiMessages" style="padding:16px; height:270px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5;">
+        <div style="padding:12px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(255,255,255,0.07); color:#e4e4e7;">
+          Hi! I'm the <strong>FPJ Car Display AI</strong>. Ask me about available units, budget recommendations, or monthly installment estimates!
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; padding-top:2px;">
+          <button type="button" data-q="What SUVs or pickups are available right now?" class="fpj-ai-chip" style="padding:6px 11px; border-radius:9999px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); color:#d4d4d8; font-size:11px; cursor:pointer;">
+            Available SUVs &amp; Pickups?
+          </button>
+          <button type="button" data-q="Which units have the lowest monthly installment?" class="fpj-ai-chip" style="padding:6px 11px; border-radius:9999px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); color:#d4d4d8; font-size:11px; cursor:pointer;">
+            Lowest monthly payment?
+          </button>
+        </div>
+      </div>
+
+      <div style="padding:8px 16px; background:#141010; border-top:1px solid rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:11px; color:#a1a1aa;">Ready to reserve or test drive?</span>
+        <a href="https://m.me/460780050442410" target="_blank" rel="noopener noreferrer" style="font-size:11px; font-weight:700; color:#ef4444; text-decoration:none;">
+          Chat on Messenger →
+        </a>
+      </div>
+
+      <form id="fpjAiForm" style="padding:12px; background:#141010; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:8px;">
+        <input
+          id="fpjAiInput"
+          type="text"
+          placeholder="Ask about price, specs, or monthly..."
+          style="flex:1; min-width:0; padding:10px 14px; border-radius:12px; background:#1c1616; border:1px solid rgba(255,255,255,0.12); color:#ffffff; font-size:12.5px; outline:none;"
+        />
+        <button type="submit" id="fpjAiSendBtn" style="padding:10px 16px; border-radius:12px; background:#b91c1c; border:none; color:#ffffff; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; cursor:pointer;">
+          Send
+        </button>
+      </form>
+    </div>
+  `;
+
+  document.body.appendChild(wrapper);
+
+  const box = document.getElementById("fpjAiChatBox");
+  const input = document.getElementById("fpjAiInput");
+  const messagesEl = document.getElementById("fpjAiMessages");
+  const sendBtn = document.getElementById("fpjAiSendBtn");
+
+  function toggleChat() {
+    const isHidden = box.style.display === "none";
     box.style.display = isHidden ? "flex" : "none";
-    if (isHidden) document.getElementById("fpjAiInput")?.focus();
-  };
-
-  window.sendFpjAiQuick = function (text) {
-    const input = document.getElementById("fpjAiInput");
-    if (input) input.value = text;
-    submitFpjAiChat(new Event("submit"));
-  };
-
-  function buildActiveInventorySummary() {
-    if (!Array.isArray(window.ARTWORKS)) return "No inventory loaded.";
-    const active = window.ARTWORKS.filter(p => !p.sold);
-    if (!active.length) return "All units are currently marked sold.";
-    return active.map(p =>
-      `- ${p.title} | Brand: ${p.brand || p.artist || "N/A"} | Category: ${p.category || "N/A"} | Price: ₱${Number(p.basePrice || 0).toLocaleString()} | Specs/Note: ${p.description || p.edition || "Available at Davao City showroom"}`
-    ).join("\n");
+    if (isHidden) input.focus();
   }
 
-  window.submitFpjAiChat = async function (e) {
-    e.preventDefault();
-    const input = document.getElementById("fpjAiInput");
-    const messagesEl = document.getElementById("fpjAiMessages");
-    const sendBtn = document.getElementById("fpjAiSendBtn");
-    const text = (input?.value || "").trim();
-    if (!text || !messagesEl) return;
+  document.getElementById("fpjAiToggleBtn").addEventListener("click", toggleChat);
+  document.getElementById("fpjAiCloseBtn").addEventListener("click", toggleChat);
 
+  function buildInventory() {
+        if (!Array.isArray(window.ARTWORKS)) return "No inventory loaded.";
+    const active = window.ARTWORKS.filter(p => !p.sold);
+    if (!active.length) return "All units are currently marked sold.";
+    return active.map(p => {
+      const specs = [
+        p.brand || p.artist ? `Brand: ${p.brand || p.artist}` : "",
+        p.year ? `Year: ${p.year}` : "",
+        p.transmission ? `Transmission: ${p.transmission}` : "",
+        p.mileage ? `Mileage: ${p.mileage}` : "",
+        p.fuel || p.fuelType ? `Fuel: ${p.fuel || p.fuelType}` : "",
+        p.category ? `Category: ${p.category}` : "",
+        p.edition ? `Variant/Edition: ${p.edition}` : "",
+        p.description ? `Details: ${p.description}` : ""
+      ].filter(Boolean).join(" | ");
+
+      return `- ${p.title} | Price: ₱${Number(p.basePrice || 0).toLocaleString()} | ${specs}`;
+    }).join("\n");
+  }
+
+  async function sendQuestion(text) {
+    if (!text) return;
     messagesEl.insertAdjacentHTML("beforeend", `
-      <div class="ml-auto max-w-[85%] p-3 rounded-2xl rounded-tr-sm bg-[#b91c1c] text-white">
+      <div style="align-self:flex-end; max-width:85%; padding:10px 14px; border-radius:16px 16px 4px 16px; background:#b91c1c; color:#ffffff;">
         ${text.replace(/</g, "&lt;")}
       </div>
     `);
     input.value = "";
     messagesEl.scrollTop = messagesEl.scrollHeight;
 
-    const loadingId = "fpjAiLoad_" + Date.now();
+    const loadId = "fpjLoad_" + Date.now();
     messagesEl.insertAdjacentHTML("beforeend", `
-      <div id="${loadingId}" class="max-w-[85%] p-3 rounded-2xl rounded-tl-sm bg-[#141010] border border-white/[0.06] text-zinc-400 italic">
+      <div id="${loadId}" style="align-self:flex-start; max-width:85%; padding:10px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(255,255,255,0.07); color:#a1a1aa; font-style:italic;">
         Checking showroom inventory...
       </div>
     `);
     messagesEl.scrollTop = messagesEl.scrollHeight;
-    if (sendBtn) sendBtn.disabled = true;
+    sendBtn.disabled = true;
 
     try {
       const res = await fetch(FPJ_AI_WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: text,
-          inventory: buildActiveInventorySummary()
-        })
+        body: JSON.stringify({ message: text, inventory: buildInventory() })
       });
       const data = await res.json();
-      const formatted = (data.reply || data.answer || data.response || "")
+      const formatted = (data.reply || "")
         .replace(/</g, "&lt;")
         .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
         .replace(/\n/g, "<br>");
 
-      document.getElementById(loadingId)?.remove();
+            document.getElementById(loadId)?.remove();
+
+      const wantsShopPage = /suv|pickup|sedan|van|available|stock|unit|units|car|cars|model|price|budget|inventory|toyota|ford|mitsubishi|honda|nissan|isuzu|suzuki|hyundai|kia/i.test(text);
+
+      const shopActionHtml = wantsShopPage
+        ? `<div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
+             <button
+               type="button"
+               onclick="goToFpjShopGallery()"
+               style="width:100%; padding:8px 12px; border-radius:10px; background:rgba(220, 38, 38, 0.16); border:1px solid rgba(239, 68, 68, 0.45); color:#fca5a5; font-size:11.5px; font-weight:800; cursor:pointer; text-align:center;">
+               Browse All Units in Shop →
+             </button>
+           </div>`
+        : "";
+
       messagesEl.insertAdjacentHTML("beforeend", `
-        <div class="max-w-[85%] p-3 rounded-2xl rounded-tl-sm bg-[#141010] border border-white/[0.06] text-zinc-200">
-          ${formatted || "Sorry, I couldn't check that right now. Please tap Chat on Messenger!"}
+        <div style="align-self:flex-start; max-width:85%; padding:10px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(255,255,255,0.07); color:#e4e4e7;">
+          ${formatted || "Please tap Chat on Messenger below for fast assistance!"}
+          ${shopActionHtml}
         </div>
       `);
     } catch (err) {
-      document.getElementById(loadingId)?.remove();
+      document.getElementById(loadId)?.remove();
       messagesEl.insertAdjacentHTML("beforeend", `
-        <div class="max-w-[85%] p-3 rounded-2xl rounded-tl-sm bg-[#141010] border border-red-500/30 text-red-300">
-          Unable to connect right now. Tap <strong>Chat on Messenger</strong> below for fast assistance!
+        <div style="align-self:flex-start; max-width:85%; padding:10px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(239,68,68,0.3); color:#fca5a5;">
+          Unable to connect right now. Tap <strong>Chat on Messenger</strong> below!
         </div>
       `);
     } finally {
-      if (sendBtn) sendBtn.disabled = false;
+      sendBtn.disabled = false;
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
+  }
+  window.goToFpjShopGallery = function () {
+    box.style.display = "none";
+    const shopEl =
+      document.getElementById("shop") ||
+      document.getElementById("gallery") ||
+      document.getElementById("inventory") ||
+      document.querySelector('[id*="shop" i], [id*="catalog" i]');
+    if (shopEl) {
+      shopEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
+  document.getElementById("fpjAiForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    sendQuestion(input.value.trim());
+  });
+
+  wrapper.querySelectorAll(".fpj-ai-chip").forEach(btn => {
+    btn.addEventListener("click", () => sendQuestion(btn.getAttribute("data-q")));
+  });
+    // Automatically hide Ask FPJ AI bubble only when an actual modal/card is visibly open
+    function isModalVisiblyOpen(el) {
+    if (!el) return false;
+    if (el.classList.contains("hidden")) return false;
+    const style = getComputedStyle(el);
+    return style.display !== "none" && style.visibility !== "hidden";
+  }
+
+    function syncAiWidgetWithModals() {
+    const modalIds = [
+      "lightboxModal",
+      "adminModal",
+      "fpjDirectionsModal",
+      "loanCalculatorModal",
+      "fpjCompareModal",
+      "map-modal",
+      "videoModal",
+      "welcomeVideoModal",
+      "welcomeModal",
+      "introVideoModal",
+      "storyModal",
+      "storiesModal",
+      "mediaModal"
+    ];
+
+    const anyNamedModalOpen = modalIds.some((id) => isModalVisiblyOpen(document.getElementById(id)));
+
+    // Hide whenever any fixed/overlay video modal or full-screen welcome video is visible
+    const anyVideoVisible = Array.from(document.querySelectorAll("video")).some((vid) => {
+      if (!isModalVisiblyOpen(vid)) return false;
+      const rect = vid.getBoundingClientRect();
+      // Ignore tiny background thumbnails; hide if it's a large/welcome/modal video player
+      return rect.width > 220 && rect.height > 150;
+    });
+
+    if (anyNamedModalOpen || anyVideoVisible) {
+      wrapper.style.setProperty("display", "none", "important");
+      box.style.display = "none";
+    } else {
+      wrapper.style.setProperty("display", "block", "important");
+    }
+  }
+
+    // 1. Instant 0ms hide on tap/click before modal fade-in animation starts
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("#fpjAiWidget")) return;
+    requestAnimationFrame(syncAiWidgetWithModals);
+  }, true);
+
+  // 2. Targeted observer watching modal & video state changes
+  const modalWatcher = new MutationObserver(syncAiWidgetWithModals);
+  modalWatcher.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class", "style", "open"]
+  });
+
+  syncAiWidgetWithModals();
+})();
+</script>
+
+<script>
+  window.generateFpjAiListingCaption = async function () {
+    const title = (document.getElementById("newProdTitle")?.value || "").trim();
+    const price = parseFloat(document.getElementById("newProdPrice")?.value) || 0;
+    const year = (document.getElementById("newProdYear")?.value || "").trim();
+    const transmission = document.getElementById("newProdTransmission")?.value || "";
+    const mileage = (document.getElementById("newProdMileage")?.value || "").trim();
+    const fuelType = document.getElementById("newProdFuelType")?.value || "";
+    const category = document.getElementById("newProdCat")?.value || "";
+    const brand = (document.getElementById("newProdBrand")?.value || "").trim();
+    const extra = (document.getElementById("aiExtraHighlights")?.value || "").trim();
+
+    if (!title) {
+      if (typeof showToast === "function") {
+        showToast("Please enter the vehicle title first!");
+      } else {
+        alert("Please enter the vehicle title first!");
+      }
+      document.getElementById("newProdTitle")?.focus();
+      return;
+    }
+
+    const box = document.getElementById("aiFbCaptionBox");
+    const out = document.getElementById("aiFbCaptionOutput");
+    const btn = document.getElementById("aiGenFbPostBtn");
+
+    if (box) box.classList.remove("hidden");
+    if (out) out.value = "✨ Writing your Facebook Marketplace & Page caption...";
+    if (btn) btn.disabled = true;
+
+    const dp30 = price > 0 ? Math.round(price * 0.30) : 0;
+    const financed = Math.max(0, price - dp30);
+    const monthly36 = financed > 0 ? Math.round((financed + financed * 0.10 * 3) / 36) : 0;
+
+    const prompt = `Write a catchy, clean, ready-to-post Facebook Marketplace & Facebook Page listing caption for FPJ Car Display in Davao City.
+Do NOT act like a chatbot—output ONLY the Facebook post caption itself with clean bullet emojis and spacing.
+
+Vehicle Details:
+- Unit: ${title}
+- Brand: ${brand || "N/A"}
+- Year: ${year || "N/A"}
+- Category: ${category || "N/A"}
+- Transmission: ${transmission || "N/A"}
+- Fuel Type: ${fuelType || "N/A"}
+- Mileage: ${mileage || "N/A"}
+- Selling Price: ${price > 0 ? "₱" + price.toLocaleString() : "Message for price"}
+${price > 0 ? `- Estimated 30% Down Payment: ₱${dp30.toLocaleString()}\n- Estimated Monthly (36 mos): ₱${monthly36.toLocaleString()}/mo` : ""}
+${extra ? `- Extra Highlights: ${extra}` : ""}
+
+Include:
+1. Strong attention-grabbing headline
+2. Clean bullet list of specs & highlights
+3. Cash & Financing option summary (30% DP estimate if price is given)
+4. Showroom location: Watusi Street, Buhangin, Davao City
+5. Call to action to message FPJ Car Display or visit fpjcardisplay.pages.dev`;
+
+    try {
+      const workerUrl = "https://" + "fpj-ai-chat.cardisplayfpj.workers.dev";
+      const res = await fetch(workerUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: prompt,
+          inventory: "Admin Listing Generator Mode"
+        })
+      });
+      const data = await res.json();
+      if (out) out.value = (data.reply || "").trim() || "Could not generate caption. Please try again.";
+    } catch (err) {
+      if (out) out.value = "Connection error while generating caption. Check your internet and try again.";
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  window.copyFpjAiFbCaption = function () {
+    const out = document.getElementById("aiFbCaptionOutput");
+    const copyBtn = document.getElementById("copyAiFbBtn");
+    if (!out || !out.value) return;
+
+    navigator.clipboard.writeText(out.value).then(() => {
+      if (typeof showToast === "function") showToast("FB Marketplace caption copied!");
+      if (copyBtn) {
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = orig; }, 1800);
+      }
+    });
+  };
+</script>
+
+<script>
+  function showFpjRisingToast(text) {
+    const existing = document.getElementById("fpjRisingToast");
+    if (existing) existing.remove();
+
+    const toast = document.createElement("div");
+    toast.id = "fpjRisingToast";
+    toast.textContent = text;
+    toast.setAttribute(
+      "style",
+      "position:fixed; bottom:24px; left:50%; transform:translate(-50%, 24px); opacity:0; z-index:2147483647; padding:10px 20px; border-radius:9999px; background:rgba(28, 22, 22, 0.96); border:1px solid rgba(239, 68, 68, 0.45); color:#ffffff; font-size:12.5px; font-weight:700; letter-spacing:0.03em; box-shadow:0 14px 36px rgba(0,0,0,0.8); pointer-events:none; transition:transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;"
+    );
+    document.body.appendChild(toast);
+
+    requestAnimationFrame(() => {
+      toast.style.transform = "translate(-50%, 0)";
+      toast.style.opacity = "1";
+    });
+
+    setTimeout(() => {
+      toast.style.transform = "translate(-50%, -12px)";
+      toast.style.opacity = "0";
+      setTimeout(() => toast.remove(), 380);
+    }, 2600);
+  }
+
+  window.openFpjPostStyleModal = function (productId, btnEl) {
+    const list = typeof ARTWORKS !== "undefined" ? ARTWORKS : (window.ARTWORKS || []);
+    const car = list.find((item) => String(item.id) === String(productId));
+    if (!car) {
+      showFpjRisingToast("Vehicle data not found");
+      return;
+    }
+
+    const oldModal = document.getElementById("fpjPostStyleModal");
+    if (oldModal) oldModal.remove();
+
+    const options = [
+      {
+        id: "marketplace",
+        label: "#1: Full Facebook Marketplace Listing",
+        desc: "Complete specs, highlights, price & Davao showroom address"
+      },
+      {
+        id: "financing",
+        label: "#2: Financing & Monthly Installment Promo",
+        desc: "Highlights 30% down payment & estimated 36-month payment"
+      },
+      {
+        id: "short",
+        label: "#3: Short & Catchy FB Page / Reels Caption",
+        desc: "Punchy 5-line post with emojis & hashtags for fast scrolling"
+      },
+      {
+        id: "messenger",
+        label: "#4: Direct Messenger Buyer Inquiry Reply",
+        desc: "Polite, ready-to-send reply when a buyer asks for details"
+      }
+    ];
+
+    let selectedId = "marketplace";
+
+    const overlay = document.createElement("div");
+    overlay.id = "fpjPostStyleModal";
+    overlay.setAttribute(
+      "style",
+      "position:fixed; inset:0; z-index:2147483646; background:rgba(10, 8, 8, 0.78); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:16px;"
+    );
+
+    overlay.innerHTML = `
+      <div style="width:min(440px, 100%); border-radius:22px; background:#1c1616; border:1px solid rgba(255,255,255,0.12); box-shadow:0 25px 70px rgba(0,0,0,0.88); padding:20px; color:#f4f4f5;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px;">
+          <div>
+            <p style="margin:0 0 3px 0; font-size:10px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#ef4444;">
+              ${(car.title || "Selected Vehicle").replace(/</g, "&lt;")}
+            </p>
+            <h3 style="margin:0; font-size:15px; font-weight:800; color:#ffffff;">
+              Which post format would you like to generate &amp; copy?
+            </h3>
+          </div>
+          <button type="button" id="fpjCloseStyleModal" style="width:30px; height:30px; border-radius:9999px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1); color:#a1a1aa; font-size:12px; font-weight:700; cursor:pointer; flex-shrink:0;">
+            ✕
+          </button>
+        </div>
+
+        <div id="fpjStyleOptionsList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+          ${options.map((opt, idx) => `
+            <button
+              type="button"
+              data-opt-id="${opt.id}"
+              class="fpj-style-opt"
+              style="width:100%; text-align:left; padding:12px 14px; border-radius:14px; background:${idx === 0 ? "rgba(220, 38, 38, 0.14)" : "#141010"}; border:1px solid ${idx === 0 ? "rgba(239, 68, 68, 0.55)" : "rgba(255,255,255,0.08)"}; display:flex; align-items:center; gap:12px; cursor:pointer; transition:all 0.15s ease;">
+              <span class="fpj-radio-outer" style="width:18px; height:18px; border-radius:9999px; border:2px solid ${idx === 0 ? "#ef4444" : "#52525b"}; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <span class="fpj-radio-inner" style="width:8px; height:8px; border-radius:9999px; background:${idx === 0 ? "#ef4444" : "transparent"};"></span>
+              </span>
+              <span style="min-width:0;">
+                <span style="display:block; font-size:13px; font-weight:700; color:#ffffff;">${opt.label}</span>
+                <span style="display:block; font-size:11px; color:#a1a1aa; margin-top:2px;">${opt.desc}</span>
+              </span>
+            </button>
+          `).join("")}
+        </div>
+
+        <button
+          type="button"
+          id="fpjConfirmGeneratePostBtn"
+          style="width:100%; padding:12px 16px; border-radius:9999px; background:linear-gradient(135deg, #dc2626, #991b1b); border:1px solid rgba(255,255,255,0.15); color:#ffffff; font-size:13px; font-weight:800; letter-spacing:0.03em; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 10px 25px rgba(185, 28, 28, 0.45);">
+          <span>↳ Generate &amp; Copy Post</span>
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) overlay.remove();
+    });
+    document.getElementById("fpjCloseStyleModal").addEventListener("click", () => overlay.remove());
+
+    overlay.querySelectorAll(".fpj-style-opt").forEach((optBtn) => {
+      optBtn.addEventListener("click", () => {
+        selectedId = optBtn.getAttribute("data-opt-id");
+        overlay.querySelectorAll(".fpj-style-opt").forEach((b) => {
+          const isSel = b.getAttribute("data-opt-id") === selectedId;
+          b.style.background = isSel ? "rgba(220, 38, 38, 0.14)" : "#141010";
+          b.style.borderColor = isSel ? "rgba(239, 68, 68, 0.55)" : "rgba(255,255,255,0.08)";
+          b.querySelector(".fpj-radio-outer").style.borderColor = isSel ? "#ef4444" : "#52525b";
+          b.querySelector(".fpj-radio-inner").style.background = isSel ? "#ef4444" : "transparent";
+        });
+      });
+    });
+
+    document.getElementById("fpjConfirmGeneratePostBtn").addEventListener("click", async () => {
+      overlay.remove();
+      await runFpjPostGeneration(car, selectedId, btnEl || document.getElementById(`fbGenBtn_${productId}`));
+    });
+  };
+  async function runFpjPostGeneration(car, styleMode, btn) {
+    const checkSvg = `
+      <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6L9 17l-5-5"/>
+      </svg>
+    `;
+    const spinnerSvg = `
+      <svg class="w-4 h-4 text-crimson animate-spin" viewBox="0 0 24 24" fill="none">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+      </svg>
+    `;
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = spinnerSvg;
+    }
+
+    const price = parseFloat(car.basePrice) || 0;
+    const dp30 = price > 0 ? Math.round(price * 0.30) : 0;
+    const financed = Math.max(0, price - dp30);
+    const monthly36 = financed > 0 ? Math.round((financed + financed * 0.10 * 3) / 36) : 0;
+
+    const styleInstructions = {
+      marketplace: "Write a complete, well-organized Facebook Marketplace listing with headline, bulleted specs, cash price, 30% DP / 36-month financing summary, Watusi Street Buhangin Davao City location, and call to action.",
+      financing: "Write a financing-focused Facebook post highlighting low down payment and easy monthly installments (30% DP and estimated 36-month payment), fast approval, cash/financing/trade-in accepted, and Watusi Street Buhangin Davao City viewing.",
+      short: "Write a short, punchy 5-line Facebook Page / Reels caption with clean emojis, price, key highlights, Davao City location, and relevant car hashtags.",
+      messenger: "Write a warm, polite direct Messenger reply to a buyer inquiring about this unit, stating availability, cash price, estimated 30% DP & monthly installment, and inviting them to visit Watusi Street, Buhangin, Davao City for a viewing/test drive."
+    };
+
+        const siteLink = "https://" + "fpjcardisplay.pages.dev";
+        // Build only real, non-empty spec lines so AI never outputs [Insert ...] placeholders
+    const factLines = [
+      car.title ? `Unit / Title: ${car.title}` : "",
+      (car.brand || car.artist) ? `Brand: ${car.brand || car.artist}` : "",
+      car.year ? `Year Model: ${car.year}` : "",
+      car.category ? `Category: ${car.category}` : "",
+      car.transmission ? `Transmission: ${car.transmission}` : "",
+      (car.fuel || car.fuelType) ? `Fuel Type: ${car.fuel || car.fuelType}` : "",
+      car.mileage ? `Mileage: ${car.mileage}` : "",
+      price > 0 ? `Cash Price: ₱${price.toLocaleString()}` : "",
+      price > 0 ? `30% Down Payment: ₱${dp30.toLocaleString()}` : "",
+      price > 0 ? `Estimated 36-Month Installment: ₱${monthly36.toLocaleString()}/mo` : "",
+      car.description ? `Additional Details: ${car.description}` : ""
+    ].filter(Boolean).join("\n");
+
+    const prompt = `IGNORE the customer chat role for this request. You are writing a ready-to-publish Facebook post for FPJ Car Display using the EXACT facts below.
+
+RULES:
+1. ${styleInstructions[styleMode] || styleInstructions.marketplace}
+2. Use ONLY the facts listed under VERIFIED VEHICLE FACTS below.
+3. NEVER write placeholders like [Insert ...], [YEAR MAKE MODEL], or N/A. If a detail is not listed below, simply skip it.
+4. Do NOT use markdown asterisks (**). Use plain text and clean bullet points (•).
+5. End with a Call to Action that includes our website: ${siteLink}
+
+VERIFIED VEHICLE FACTS:
+${factLines}`;
+
+    try {
+      const workerUrl = "https://" + "fpj-ai-chat.cardisplayfpj.workers.dev";
+      const res = await fetch(workerUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: prompt,
+          inventory: factLines
+        })
+      });
+      const data = await res.json();
+            let caption = (data.reply || "").replace(/\*\*/g, "").trim();
+
+      if (caption && !caption.includes("fpjcardisplay.pages.dev")) {
+        caption += `\n\n🌐 View full details & Loan Calculator of this unit here: ${siteLink}`;
+      }
+
+      if (caption) {
+        let copied = false;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(caption);
+            copied = true;
+          }
+        } catch (e) {}
+
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = caption;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+
+        if (btn) {
+          btn.dataset.generated = "true";
+          btn.innerHTML = checkSvg;
+          btn.classList.add("border-emerald-500/40", "bg-emerald-950/20");
+        }
+        try {
+          const savedIds = JSON.parse(localStorage.getItem("fpj_fb_posted_ids") || "[]");
+          if (!savedIds.includes(String(car.id))) {
+            savedIds.push(String(car.id));
+            localStorage.setItem("fpj_fb_posted_ids", JSON.stringify(savedIds));
+          }
+        } catch (e) {}
+        showFpjRisingToast("Copy marketplace post");
+            } else if (btn) {
+        btn.innerHTML = btn.dataset.generated === "true" ? checkSvg : "!";
+      }
+    } catch (err) {
+      if (btn && btn.dataset.generated === "true") {
+        btn.innerHTML = checkSvg;
+      }
+      showFpjRisingToast("Connection error — try again");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
 </script>
 </body>
 </html>
