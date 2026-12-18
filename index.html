@@ -8067,28 +8067,42 @@ async function handleAdminPhotoScan(input) {
   const targetFp = computeImageFingerprint(uploadedImg);
   const catalog = Array.isArray(window.ARTWORKS) ? window.ARTWORKS : (typeof ARTWORKS !== "undefined" ? ARTWORKS : []);
 
-  // Scan all vehicles in parallel for instant results
+    // Memory cache so repeat scans run instantly without re-downloading images
+  window._fpjScanCache = window._fpjScanCache || new Map();
+
+  // Scan all vehicles and all gallery photos in parallel with caching
   const scored = await Promise.all(
     catalog.map(async (car) => {
       const urls = [];
       if (car.imageUrl) urls.push(car.imageUrl);
       if (car.image && !urls.includes(car.image)) urls.push(car.image);
       if (Array.isArray(car.images)) {
-        car.images.slice(0, 4).forEach((u) => {
-          if (u && !urls.includes(u)) urls.push(u);
+        car.images.forEach((u) => {
+          // Skip videos (.mp4, .mov, .webm) so only photos are scanned
+          if (u && typeof u === "string" && !/\.(mp4|mov|webm|avi)(\?|$)/i.test(u) && !urls.includes(u)) {
+            urls.push(u);
+          }
         });
       }
 
-      const imgs = await Promise.all(urls.map((u) => loadImageForScan(u, 3000)));
       let bestForCar = 0;
-      for (const catImg of imgs) {
-        if (!catImg) continue;
-        try {
-          const catFp = computeImageFingerprint(catImg);
-          const score = compareFingerprints(targetFp, catFp);
-          if (score > bestForCar) bestForCar = score;
-        } catch (e) {}
-      }
+
+      await Promise.all(
+        urls.map(async (u) => {
+          try {
+            let catFp = window._fpjScanCache.get(u);
+            if (!catFp) {
+              const catImg = await loadImageForScan(u, 3000);
+              if (!catImg) return;
+              catFp = computeImageFingerprint(catImg);
+              if (catFp) window._fpjScanCache.set(u, catFp);
+            }
+            const score = compareFingerprints(targetFp, catFp);
+            if (score > bestForCar) bestForCar = score;
+          } catch (e) {}
+        })
+      );
+
       return { car, score: bestForCar };
     })
   );
@@ -8096,7 +8110,7 @@ async function handleAdminPhotoScan(input) {
   const validMatches = scored.filter((item) => item.score > 0).sort((a, b) => b.score - a.score);
   const top = validMatches[0];
 
-  if (!top || top.score < 60) {
+  if (!top || top.score < 90) {
     resultBox.innerHTML = `
       <div class="flex items-center gap-3 p-3 rounded-xl border border-slate-800 bg-slate-900/60">
         <img src="${previewUrl}" alt="Uploaded preview" class="w-14 h-14 rounded-lg object-cover shrink-0" />
@@ -8109,10 +8123,10 @@ async function handleAdminPhotoScan(input) {
     return;
   }
 
-  if (top.score < 100) {
+  if (top.score < 95) {
     resultBox.innerHTML = `
       <div class="flex items-center gap-3 p-3.5 rounded-xl border border-red-500/30 bg-red-950/20 text-xs sm:text-sm font-semibold text-red-300">
-        <span>Sorry there's no match on the photo you upload</span>
+        <span>Sorry there's no match of the photo you upload :(</span>
       </div>
     `;
     return;
