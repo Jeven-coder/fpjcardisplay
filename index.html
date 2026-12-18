@@ -1171,10 +1171,6 @@ html:not(.dark) #testimonialsGrid > * h4 {
             <span class="font-bold text-[#F9F6F6]">01 / Showroom</span>
             <span class="hidden sm:inline text-[#E3DCDE]/75">With 150-point inspected rides and transparent pricing</span>
           </div>
-
-          <button type="button" onclick="navigateToPage('contact')" class="font-bold text-[#F9F6F6] hover:text-crimson transition-colors">
-            Book A Driving Experience →
-          </button>
         </div>
       </div>
     </div>
@@ -1535,17 +1531,33 @@ html:not(.dark) #testimonialsGrid > * h4 {
 
           <div class="h-px w-full bg-white/10"></div>
 
-          <!-- Action Buttons -->
-          <div class="pt-1 flex flex-col gap-3">
+                    <!-- Unified Split Pill: Inquire (Left) | Trade-In (Right) -->
+          <div class="flex items-stretch w-full rounded-full overflow-hidden bg-gradient-to-r from-red-600 via-red-600 to-rose-600 shadow-lg">
             <a
               id="lbInquireMessengerBtn"
               href="https://m.me/460780050442410"
               target="_blank"
               rel="noopener"
-              class="flex items-center justify-center w-full py-3.5 px-6 rounded-full font-bold text-sm text-white bg-gradient-to-r from-red-600 via-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-[0_8px_24px_rgba(220,38,38,0.45)] transition-all">
+              class="flex-1 flex items-center justify-center py-3.5 px-4 font-bold text-sm text-white hover:bg-black/15 transition-colors">
               Inquire this unit
             </a>
-            <div class="grid grid-cols-2 gap-3 w-full">
+            <div class="w-px bg-white/30 my-2.5 shrink-0"></div>
+            <button
+              type="button"
+              id="lbTradeInUnitBtn"
+              onclick="triggerTradeInFromCard()"
+              class="flex-1 flex items-center justify-center gap-2 py-3.5 px-4 font-bold text-sm text-white hover:bg-black/15 transition-colors cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 3l4 4-4 4"/>
+                <path d="M20 7H4"/>
+                <path d="M8 21l-4-4 4-4"/>
+                <path d="M4 17h16"/>
+              </svg>
+              <span>Trade-In</span>
+            </button>
+          </div>
+
+<div class="grid grid-cols-2 gap-3 w-full">
                 <!-- Left Half: Existing Loan Calculator Button -->
                 <button
                   id="lbLoanCalcBtn"
@@ -8393,6 +8405,8 @@ function clearAdminPhotoScan() {
           <button type="button" data-q="Which units have the lowest monthly installment?" class="fpj-ai-chip" style="padding:6px 11px; border-radius:9999px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); color:#d4d4d8; font-size:11px; cursor:pointer;">
             Lowest monthly payment?
           </button>
+                    
+          
         </div>
       </div>
 
@@ -8472,44 +8486,82 @@ function clearAdminPhotoScan() {
     messagesEl.scrollTop = messagesEl.scrollHeight;
     sendBtn.disabled = true;
 
+        // Hard 2.8s cap so buyers NEVER wait more than 3 seconds
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 2800);
+
+    function buildSmartFallbackReply() {
+      const list = typeof ARTWORKS !== "undefined" ? ARTWORKS : (window.ARTWORKS || []);
+      const active = list.filter((p) => !p.sold);
+      const words = text.toLowerCase().split(/\W+/).filter((w) => w.length > 2);
+
+      const matches = active
+        .filter((p) => {
+          const hay = `${p.title || ""} ${p.brand || ""} ${p.category || ""} ${p.transmission || ""} ${p.fuel || p.fuelType || ""}`.toLowerCase();
+          return words.some((w) => hay.includes(w));
+        })
+        .slice(0, 3);
+
+      const picks = matches.length ? matches : active.slice(0, 3);
+      if (!picks.length) {
+        return "Tap <strong>Chat on Messenger →</strong> below to connect directly with our Davao City showroom team!";
+      }
+
+      const itemsHtml = picks.map((p) => {
+        const price = Number(p.basePrice || 0);
+        const dp = Math.round(price * 0.30);
+        const fin = price - dp;
+        const mo = Math.round((fin + fin * 0.10 * 3) / 36);
+        return `• <strong>${p.title}</strong> — ₱${price.toLocaleString()}${price > 0 ? ` (Est. 30% DP: ₱${dp.toLocaleString()} | ~₱${mo.toLocaleString()}/mo)` : ""}`;
+      }).join("<br>");
+
+      return `Here are matching units currently available at <strong>FPJ Car Display</strong>:<br><br>${itemsHtml}<br><br>Tap <strong>Browse All Units in Shop</strong> below for full photos &amp; specs!`;
+    }
+
     try {
       const res = await fetch(FPJ_AI_WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({ message: text, inventory: buildInventory() })
       });
+      clearTimeout(timeoutId);
+
       const data = await res.json();
       const formatted = (data.reply || "")
         .replace(/</g, "&lt;")
         .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
         .replace(/\n/g, "<br>");
 
-            document.getElementById(loadId)?.remove();
+      document.getElementById(loadId)?.remove();
 
       const wantsShopPage = /suv|pickup|sedan|van|available|stock|unit|units|car|cars|model|price|budget|inventory|toyota|ford|mitsubishi|honda|nissan|isuzu|suzuki|hyundai|kia/i.test(text);
-
       const shopActionHtml = wantsShopPage
         ? `<div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
-             <button
-               type="button"
-               onclick="goToFpjShopGallery()"
-               style="width:100%; padding:8px 12px; border-radius:10px; background:rgba(220, 38, 38, 0.16); border:1px solid rgba(239, 68, 68, 0.45); color:#fca5a5; font-size:11.5px; font-weight:800; cursor:pointer; text-align:center;">
-               Browse All Units in Shop →
+             <button type="button" onclick="goToFpjShopGallery()" style="width:100%; padding:8px 12px; border-radius:10px; background:rgba(220, 38, 38, 0.16); border:1px solid rgba(239, 68, 68, 0.45); color:#fca5a5; font-size:11.5px; font-weight:800; cursor:pointer; text-align:center;">
+               Browse All Units in Shop
              </button>
            </div>`
         : "";
 
       messagesEl.insertAdjacentHTML("beforeend", `
         <div style="align-self:flex-start; max-width:85%; padding:10px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(255,255,255,0.07); color:#e4e4e7;">
-          ${formatted || "Please tap Chat on Messenger below for fast assistance!"}
+          ${formatted || buildSmartFallbackReply()}
           ${shopActionHtml}
         </div>
       `);
     } catch (err) {
+      clearTimeout(timeoutId);
       document.getElementById(loadId)?.remove();
+
       messagesEl.insertAdjacentHTML("beforeend", `
-        <div style="align-self:flex-start; max-width:85%; padding:10px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(239,68,68,0.3); color:#fca5a5;">
-          Unable to connect right now. Tap <strong>Chat on Messenger</strong> below!
+        <div style="align-self:flex-start; max-width:85%; padding:10px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(255,255,255,0.07); color:#e4e4e7;">
+          ${buildSmartFallbackReply()}
+          <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
+            <button type="button" onclick="goToFpjShopGallery()" style="width:100%; padding:8px 12px; border-radius:10px; background:rgba(220, 38, 38, 0.16); border:1px solid rgba(239, 68, 68, 0.45); color:#fca5a5; font-size:11.5px; font-weight:800; cursor:pointer; text-align:center;">
+              Browse All Units in Shop
+            </button>
+          </div>
         </div>
       `);
     } finally {
@@ -8536,6 +8588,273 @@ function clearAdminPhotoScan() {
   wrapper.querySelectorAll(".fpj-ai-chip").forEach(btn => {
     btn.addEventListener("click", () => sendQuestion(btn.getAttribute("data-q")));
   });
+        window.triggerTradeInFromCard = function () {
+    const modal = document.getElementById("lightboxModal");
+    const rawTitle = (
+      document.getElementById("lbTitle")?.textContent ||
+      modal?.querySelector("h2, h3")?.textContent ||
+      ""
+    ).trim();
+
+    if (typeof closeLightbox === "function") {
+      closeLightbox();
+    } else if (modal) {
+      modal.classList.add("hidden");
+    }
+
+    // Keep AI chat closed so the dedicated Trade-In modal takes center stage
+    box.style.display = "none";
+    window.openFpjTradeInModal(rawTitle);
+  };
+
+  window.closeFpjTradeInModal = function () {
+    const tiModal = document.getElementById("fpjTradeInModal");
+    if (tiModal) tiModal.remove();
+    syncAiWidgetWithModals();
+  };
+
+  window.openFpjTradeInModal = function (preselectedTitle) {
+    const existing = document.getElementById("fpjTradeInModal");
+    if (existing) existing.remove();
+
+    const list = typeof ARTWORKS !== "undefined" ? ARTWORKS : (window.ARTWORKS || []);
+    const activeUnits = list.filter((p) => !p.sold);
+    const unitOptions = activeUnits
+      .map((p) => `<option value="${(p.title || "").replace(/"/g, "&quot;")}">${p.title} (₱${Number(p.basePrice || 0).toLocaleString()})</option>`)
+      .join("");
+
+    const cameraIconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+    const docIconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`;
+    const checkIconSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+    const overlay = document.createElement("div");
+    overlay.id = "fpjTradeInModal";
+    overlay.setAttribute(
+      "style",
+      "position:fixed; inset:0; z-index:2147483645; background:rgba(8, 6, 6, 0.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; padding:16px;"
+    );
+
+    overlay.innerHTML = `
+      <div style="width:min(480px, 100%); max-height:90vh; overflow-y:auto; border-radius:24px; background:#1c1616; border:1px solid rgba(255,255,255,0.12); box-shadow:0 28px 80px rgba(0,0,0,0.92); padding:22px; color:#f4f4f5; display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+          <div>
+            <p style="margin:0 0 3px 0; font-size:10px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:#ef4444;">
+              FPJ CAR DISPLAY • TRADE-IN APPRAISAL
+            </p>
+            <h3 style="margin:0; font-size:18px; font-weight:900; color:#ffffff;">
+              Submit Unit for Trade-In
+            </h3>
+          </div>
+          <button type="button" onclick="closeFpjTradeInModal()" style="width:34px; height:34px; border-radius:9999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); color:#d4d4d8; font-size:13px; font-weight:700; cursor:pointer; flex-shrink:0;">
+            ✕
+          </button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <label style="display:block; font-size:11px; font-weight:700; color:#a1a1aa; margin-bottom:5px;">Target Showroom Unit <span style="color:#ef4444;">*</span></label>
+            <select id="tiTargetUnit" style="width:100%; padding:11px 12px; border-radius:12px; background:#141010; border:1px solid rgba(255,255,255,0.14); color:#ffffff; font-size:12.5px; outline:none;">
+              <option value="">-- Select Target Showroom Unit --</option>
+              ${unitOptions}
+            </select>
+          </div>
+
+          <div>
+            <label style="display:block; font-size:11px; font-weight:700; color:#a1a1aa; margin-bottom:5px;">Your Unit Details (Year, Make/Model, Trans, Mileage) <span style="color:#ef4444;">*</span></label>
+            <input id="tiCurrentCar" type="text" placeholder="e.g. 2019 Toyota Vios XLE AT, 42,000 km" style="width:100%; padding:11px 12px; border-radius:12px; background:#141010; border:1px solid rgba(255,255,255,0.14); color:#ffffff; font-size:12.5px; box-sizing:border-box; outline:none;" />
+          </div>
+
+          <div>
+            <label style="display:block; font-size:11px; font-weight:700; color:#a1a1aa; margin-bottom:5px;">Required Photos &amp; Documents <span style="color:#ef4444;">*</span></label>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <label id="tiUnitPhotosBox" style="padding:12px 10px; border-radius:12px; background:#141010; border:1px dashed rgba(239,68,68,0.45); cursor:pointer; font-size:11.5px; font-weight:700; color:#e4e4e7; display:flex; align-items:center; justify-content:center; gap:6px; transition:border-color 0.2s;">
+                <span id="tiUnitPhotosLabel" style="display:inline-flex; align-items:center; gap:6px;">${cameraIconSvg}<span>Unit Photos *</span></span>
+                <input id="tiUnitPhotosInput" type="file" accept="image/*" multiple style="display:none;" />
+              </label>
+              <label id="tiOrcrPhotoBox" style="padding:12px 10px; border-radius:12px; background:#141010; border:1px dashed rgba(239,68,68,0.45); cursor:pointer; font-size:11.5px; font-weight:700; color:#e4e4e7; display:flex; align-items:center; justify-content:center; gap:6px; transition:border-color 0.2s;">
+                <span id="tiOrcrPhotoLabel" style="display:inline-flex; align-items:center; gap:6px;">${docIconSvg}<span>OR / CR Photo *</span></span>
+                <input id="tiOrcrPhotoInput" type="file" accept="image/*" style="display:none;" />
+              </label>
+            </div>
+          </div>
+
+          <div id="tiPhotoPreviewStrip" style="display:none; flex-wrap:wrap; gap:8px; padding-top:2px;"></div>
+        </div>
+
+        <div id="tiErrorBanner" style="display:none; padding:9px 12px; border-radius:10px; background:rgba(220,38,38,0.18); border:1px solid rgba(239,68,68,0.5); color:#fca5a5; font-size:11.5px; font-weight:700;"></div>
+
+        <div id="tiResultBox" style="display:none; padding:12px 14px; border-radius:14px; background:#141010; border:1px solid rgba(255,255,255,0.1); font-size:12px; line-height:1.55; color:#e4e4e7;"></div>
+
+        <button type="button" id="tiSubmitBtn" style="width:100%; padding:13px 16px; border-radius:9999px; background:linear-gradient(135deg,#dc2626,#991b1b); border:1px solid rgba(255,255,255,0.15); color:#ffffff; font-weight:800; font-size:13px; letter-spacing:0.03em; cursor:pointer; box-shadow:0 10px 28px rgba(185,28,28,0.45);">
+          Evaluate Trade-In &amp; Copy Summary →
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+    syncAiWidgetWithModals();
+
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeFpjTradeInModal();
+    });
+
+    if (preselectedTitle) {
+      const sel = document.getElementById("tiTargetUnit");
+      if (sel) {
+        const match = Array.from(sel.options).find(
+          (o) => o.value && o.value.toLowerCase() === preselectedTitle.toLowerCase()
+        );
+        if (match) sel.value = match.value;
+      }
+    }
+    const targetSelect = document.getElementById("tiTargetUnit");
+    const currentInput = document.getElementById("tiCurrentCar");
+    const unitInput = document.getElementById("tiUnitPhotosInput");
+    const orcrInput = document.getElementById("tiOrcrPhotoInput");
+    const unitBox = document.getElementById("tiUnitPhotosBox");
+    const orcrBox = document.getElementById("tiOrcrPhotoBox");
+    const previewStrip = document.getElementById("tiPhotoPreviewStrip");
+    const errorBanner = document.getElementById("tiErrorBanner");
+    const resultBox = document.getElementById("tiResultBox");
+    const submitBtn = document.getElementById("tiSubmitBtn");
+
+    function renderSelectedPreviews() {
+      const unitFiles = Array.from(unitInput?.files || []);
+      const orcrFiles = Array.from(orcrInput?.files || []);
+      document.getElementById("tiUnitPhotosLabel").innerHTML = unitFiles.length
+        ? `${checkIconSvg}<span>${unitFiles.length} Unit Photo(s)</span>`
+        : `${cameraIconSvg}<span>Unit Photos *</span>`;
+      document.getElementById("tiOrcrPhotoLabel").innerHTML = orcrFiles.length
+        ? `${checkIconSvg}<span>OR/CR Attached</span>`
+        : `${docIconSvg}<span>OR / CR Photo *</span>`;
+
+      if (unitFiles.length && unitBox) unitBox.style.borderColor = "rgba(52,211,153,0.55)";
+      if (orcrFiles.length && orcrBox) orcrBox.style.borderColor = "rgba(52,211,153,0.55)";
+
+      const allFiles = [...unitFiles, ...orcrFiles];
+      if (!allFiles.length) {
+        previewStrip.style.display = "none";
+        return;
+      }
+      previewStrip.style.display = "flex";
+      previewStrip.innerHTML = allFiles.slice(0, 6).map((f) => {
+        const url = URL.createObjectURL(f);
+        return `<img src="${url}" style="width:52px; height:52px; object-fit:cover; border-radius:10px; border:1px solid rgba(255,255,255,0.18);" />`;
+      }).join("");
+    }
+
+    unitInput?.addEventListener("change", renderSelectedPreviews);
+    orcrInput?.addEventListener("change", renderSelectedPreviews);
+
+    submitBtn?.addEventListener("click", async function () {
+      const targetUnit = (targetSelect?.value || "").trim();
+      const currentCar = (currentInput?.value || "").trim();
+      const unitCount = unitInput?.files?.length || 0;
+      const hasOrcr = (orcrInput?.files?.length || 0) > 0;
+
+      [targetSelect, currentInput].forEach((el) => {
+        if (el) el.style.borderColor = "rgba(255,255,255,0.14)";
+      });
+
+      const missing = [];
+      if (!targetUnit) {
+        missing.push("Target Showroom Unit");
+        if (targetSelect) targetSelect.style.borderColor = "#ef4444";
+      }
+      if (!currentCar) {
+        missing.push("Your Unit Details");
+        if (currentInput) currentInput.style.borderColor = "#ef4444";
+      }
+      if (unitCount === 0) {
+        missing.push("Unit Photos");
+        if (unitBox) unitBox.style.borderColor = "#ef4444";
+      }
+      if (!hasOrcr) {
+        missing.push("OR / CR Photo");
+        if (orcrBox) orcrBox.style.borderColor = "#ef4444";
+      }
+
+      if (missing.length > 0) {
+        if (errorBanner) {
+          errorBanner.style.display = "block";
+          errorBanner.textContent = `Required: Please complete ${missing.join(", ")}.`;
+        }
+        return;
+      }
+
+      if (errorBanner) errorBanner.style.display = "none";
+
+      const summaryText = [
+        `FPJ CAR DISPLAY — TRADE-IN SUBMISSION`,
+        `• Target Showroom Unit: ${targetUnit}`,
+        `• Trade-In Unit Details: ${currentCar}`,
+        `• Verified Attachments: ${unitCount} Unit Photo(s) + OR/CR Photo Ready`
+      ].join("\n");
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(summaryText);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = summaryText;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+      } catch (e) {}
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Evaluating Trade-In...";
+      if (resultBox) {
+        resultBox.style.display = "block";
+        resultBox.innerHTML = `<span style="color:#a1a1aa; font-style:italic;">Checking showroom inventory &amp; preparing appraisal summary...</span>`;
+      }
+
+      try {
+        const res = await fetch(FPJ_AI_WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: `Evaluate this Trade-In request for FPJ Car Display in Davao City:\n${summaryText}\n\nProvide a concise, realistic trade-in & swap overview based on the target showroom unit price. Mention that their summary has been copied to their clipboard so they can open Messenger below and attach their ${unitCount} unit photo(s) and OR/CR photo for final inspection.`,
+            inventory: buildInventory()
+          })
+        });
+        const data = await res.json();
+        const formatted = (data.reply || "")
+          .replace(/</g, "&lt;")
+          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\n/g, "<br>");
+
+        const messengerUrl = "https://" + "m.me/460780050442410";
+        if (resultBox) {
+          resultBox.innerHTML = `
+            <div>${formatted || "Your trade-in summary has been copied to your clipboard!"}</div>
+            <a href="${messengerUrl}" target="_blank" rel="noopener noreferrer" style="display:block; margin-top:12px; width:100%; padding:10px 14px; border-radius:12px; background:rgba(220, 38, 38, 0.22); border:1px solid rgba(239, 68, 68, 0.55); color:#fca5a5; font-size:12px; font-weight:800; text-align:center; text-decoration:none; box-sizing:border-box;">
+              Open Messenger &amp; Send Photos / OR-CR →
+            </a>
+          `;
+        }
+      } catch (err) {
+        const messengerUrl = "https://" + "m.me/460780050442410";
+        if (resultBox) {
+          resultBox.innerHTML = `
+            <div>Your trade-in summary has been copied! Tap below to send your unit photos and OR/CR directly in Messenger.</div>
+            <a href="${messengerUrl}" target="_blank" rel="noopener noreferrer" style="display:block; margin-top:12px; width:100%; padding:10px 14px; border-radius:12px; background:rgba(220, 38, 38, 0.22); border:1px solid rgba(239, 68, 68, 0.55); color:#fca5a5; font-size:12px; font-weight:800; text-align:center; text-decoration:none; box-sizing:border-box;">
+              Open Messenger &amp; Send Photos / OR-CR →
+            </a>
+          `;
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Re-Evaluate & Copy Summary →";
+      }
+    });
+  };
+
+
     // Automatically hide Ask FPJ AI bubble only when an actual modal/card is visibly open
     function isModalVisiblyOpen(el) {
     if (!el) return false;
@@ -8544,13 +8863,14 @@ function clearAdminPhotoScan() {
     return style.display !== "none" && style.visibility !== "hidden";
   }
 
-    function syncAiWidgetWithModals() {
+      function syncAiWidgetWithModals() {
     const modalIds = [
       "lightboxModal",
       "adminModal",
       "fpjDirectionsModal",
       "loanCalculatorModal",
       "fpjCompareModal",
+      "fpjTradeInModal",
       "map-modal",
       "videoModal",
       "welcomeVideoModal",
@@ -8579,13 +8899,26 @@ function clearAdminPhotoScan() {
     }
   }
 
-    // 1. Instant 0ms hide on tap/click before modal fade-in animation starts
+     // 1. Close AI chat when tapping outside & hide bubble when opening modals
   document.addEventListener("click", function (e) {
-    if (e.target.closest("#fpjAiWidget")) return;
+    if (!e.target.closest("#fpjAiWidget")) {
+      box.style.display = "none";
+    }
     requestAnimationFrame(syncAiWidgetWithModals);
   }, true);
 
-  // 2. Targeted observer watching modal & video state changes
+  // 2. Close AI chat automatically when switching pages, tabs, or browser back/forward
+  window.addEventListener("hashchange", function () {
+    box.style.display = "none";
+    syncAiWidgetWithModals();
+  });
+
+  window.addEventListener("popstate", function () {
+    box.style.display = "none";
+    syncAiWidgetWithModals();
+  });
+
+  // 3. Targeted observer watching modal & video state changes
   const modalWatcher = new MutationObserver(syncAiWidgetWithModals);
   modalWatcher.observe(document.body, {
     childList: true,
