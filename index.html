@@ -8311,66 +8311,66 @@ function clearAdminPhotoScan() {
 </script>
 
 <!-- FPJ AI SHOWROOM CONCIERGE -->
-<div id="fpjAiWidget" class="fixed bottom-5 right-5 z-[9990] font-sans">
+<div id="fpjAiWidget" style="position:fixed; bottom:20px; right:20px; z-index:99999; font-family:inherit;">
   <!-- Floating Chat Toggle Button -->
   <button
     type="button"
     id="fpjAiToggleBtn"
     onclick="toggleFpjAiChat()"
-    class="flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-[#b91c1c] to-[#991b1b] hover:from-[#dc2626] hover:to-[#b91c1c] text-white font-bold text-xs sm:text-sm shadow-[0_10px_30px_rgba(185,28,28,0.5)] border border-white/15 transition-all">
-    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-    <span>Ask AI Showroom</span>
+    style="display:flex; align-items:center; gap:10px; padding:12px 18px; border-radius:9999px; background:linear-gradient(135deg,#dc2626,#991b1b); color:#ffffff; font-weight:700; font-size:13px; border:1px solid rgba(255,255,255,0.18); box-shadow:0 12px 32px rgba(185,28,28,0.55); cursor:pointer;">
+    <span style="width:8px; height:8px; border-radius:9999px; background:#34d399; display:inline-block;"></span>
+    <span>Ask FPJ AI</span>
   </button>
 
   <!-- Chat Window -->
   <div
     id="fpjAiChatBox"
-    class="hidden fixed bottom-20 right-4 left-4 sm:left-auto sm:right-5 sm:w-96 rounded-[24px] bg-[#1c1616] border border-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden flex-col">
+    style="display:none; position:fixed; bottom:78px; right:20px; width:min(380px, calc(100vw - 32px)); border-radius:24px; background:#1c1616; border:1px solid rgba(255,255,255,0.12); box-shadow:0 25px 70px rgba(0,0,0,0.88); overflow:hidden; flex-direction:column; z-index:99999;">
 
     <!-- Header -->
-    <div class="px-5 py-4 bg-[#141010] border-b border-white/[0.08] flex items-center justify-between">
+    <div style="padding:16px 20px; background:#141010; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between;">
       <div>
-        <p class="text-[10px] font-bold tracking-[0.12em] uppercase text-[#ef4444]">FPJ CAR DISPLAY • AI ASSISTANT</p>
-        <h4 class="text-sm font-black text-white">Showroom Concierge</h4>
+        <p style="margin:0 0 2px 0; font-size:10px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#ef4444;">FPJ CAR DISPLAY • AI ASSISTANT</p>
+        <h4 style="margin:0; font-size:15px; font-weight:900; color:#ffffff;">Showroom Concierge</h4>
       </div>
-      <button type="button" onclick="toggleFpjAiChat()" class="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.14] text-zinc-300 flex items-center justify-center text-xs font-bold">
+      <button type="button" onclick="toggleFpjAiChat()" style="width:32px; height:32px; border-radius:9999px; background:rgba(255,255,255,0.08); border:none; color:#d4d4d8; font-size:13px; font-weight:700; cursor:pointer;">
         ✕
       </button>
     </div>
 
     <!-- Messages Area -->
-    <div id="fpjAiMessages" class="p-4 h-72 overflow-y-auto space-y-3 text-xs leading-relaxed">
-      <div class="p-3 rounded-2xl rounded-tl-sm bg-[#141010] border border-white/[0.06] text-zinc-200">
+    <div id="fpjAiMessages" style="padding:16px; height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5;">
+      <div style="padding:12px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(255,255,255,0.07); color:#e4e4e7;">
         Hi! I'm the <strong>FPJ Car Display AI</strong>. Ask me about available units, budget recommendations, or monthly installment estimates!
       </div>
       <!-- Quick Suggestion Chips -->
-      <div class="flex flex-wrap gap-1.5 pt-1">
-        <button type="button" onclick="sendFpjAiQuick('What SUVs or pickups are available right now?')" class="px-2.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] text-zinc-300">
+      <div style="display:flex; flex-wrap:wrap; gap:6px; padding-top:2px;">
+        <button type="button" onclick="sendFpjAiQuick('What SUVs or pickups are available right now?')" style="padding:6px 11px; border-radius:9999px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); color:#d4d4d8; font-size:11px; cursor:pointer;">
           Available SUVs &amp; Pickups?
         </button>
-        <button type="button" onclick="sendFpjAiQuick('Which units have the lowest monthly installment?')" class="px-2.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] text-zinc-300">
+        <button type="button" onclick="sendFpjAiQuick('Which units have the lowest monthly installment?')" style="padding:6px 11px; border-radius:9999px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); color:#d4d4d8; font-size:11px; cursor:pointer;">
           Lowest monthly payment?
         </button>
       </div>
     </div>
 
     <!-- Messenger Handoff Strip -->
-    <div class="px-4 py-2 bg-[#141010]/80 border-t border-white/[0.06] flex items-center justify-between">
-      <span class="text-[10px] text-zinc-400">Ready to reserve or test drive?</span>
-      <a href="https://m.me" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-[#ef4444] hover:underline">
+    <div style="padding:8px 16px; background:#141010; border-top:1px solid rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:space-between;">
+      <span style="font-size:11px; color:#a1a1aa;">Ready to reserve or test drive?</span>
+      <a href="https://m.me" target="_blank" rel="noopener noreferrer" style="font-size:11px; font-weight:700; color:#ef4444; text-decoration:none;">
         Chat on Messenger →
       </a>
     </div>
 
     <!-- Input Bar -->
-    <form onsubmit="submitFpjAiChat(event)" class="p-3 bg-[#141010] border-t border-white/[0.08] flex items-center gap-2">
+    <form onsubmit="submitFpjAiChat(event)" style="padding:12px; background:#141010; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:8px;">
       <input
         id="fpjAiInput"
         type="text"
         placeholder="Ask about price, specs, or monthly..."
-        class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#1c1616] border border-white/10 focus:border-[#ef4444] focus:outline-none text-xs text-white placeholder:text-zinc-500"
+        style="flex:1; min-width:0; padding:10px 14px; border-radius:12px; background:#1c1616; border:1px solid rgba(255,255,255,0.12); color:#ffffff; font-size:12.5px; outline:none;"
       />
-      <button type="submit" id="fpjAiSendBtn" class="px-3.5 py-2.5 rounded-xl bg-[#b91c1c] hover:bg-[#dc2626] text-white text-xs font-bold uppercase tracking-wider shrink-0">
+      <button type="submit" id="fpjAiSendBtn" style="padding:10px 16px; border-radius:12px; background:#b91c1c; border:none; color:#ffffff; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; cursor:pointer;">
         Send
       </button>
     </form>
@@ -8380,12 +8380,11 @@ function clearAdminPhotoScan() {
 <script>
   const FPJ_AI_WORKER_URL = "https://" + "fpj-ai-chat.cardisplayfpj.workers.dev";
 
-  window.toggleFpjAiChat = function () {
+    window.toggleFpjAiChat = function () {
     const box = document.getElementById("fpjAiChatBox");
     if (!box) return;
-    const isHidden = box.classList.contains("hidden");
-    box.classList.toggle("hidden", !isHidden);
-    box.classList.toggle("flex", isHidden);
+    const isHidden = box.style.display === "none" || box.style.display === "";
+    box.style.display = isHidden ? "flex" : "none";
     if (isHidden) document.getElementById("fpjAiInput")?.focus();
   };
 
