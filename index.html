@@ -1605,16 +1605,35 @@ html:not(.dark) #testimonialsGrid > * h4 {
           <input id="calcVehiclePrice" type="number" min="0" step="1000" value="850000" oninput="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson" />
         </div>
 
-        <!-- Down Payment Percentage -->
-        <div>
-          <label for="calcDownPaymentPct" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Down Payment Percentage</label>
-          <select id="calcDownPaymentPct" onchange="updateLoanCalculator()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson cursor-pointer">
-            <option value="20">20% Down Payment</option>
-            <option value="30" selected>30% Down Payment (Standard)</option>
-            <option value="40">40% Down Payment</option>
-            <option value="50">50% Down Payment</option>
-          </select>
-        </div>
+                  <!-- Down Payment Percentage + Exact Amount -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="calcDownPaymentPct" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary mb-1.5">Down Payment Percentage</label>
+              <select id="calcDownPaymentPct" onchange="onCalcDownPctChange()" class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson transition-colors">
+                <option value="20">20% Down Payment</option>
+                <option value="30" selected>30% Down Payment (Standard)</option>
+                <option value="40">40% Down Payment</option>
+                <option value="50">50% Down Payment</option>
+                <option value="custom">Custom Exact Amount</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="calcExactDownAmount" class="block text-xs font-bold uppercase tracking-wider theme-text-secondary">Exact Down Payment (₱)</label>
+                <span id="calcEffectiveDpBadge" class="text-[11px] font-bold text-crimson">30.0%</span>
+              </div>
+              <input
+                id="calcExactDownAmount"
+                type="number"
+                min="0"
+                step="1000"
+                placeholder="e.g. 255000"
+                oninput="onCalcExactDownInput()"
+                class="w-full min-w-0 px-4 py-2.5 rounded-xl theme-elevated border theme-border text-sm font-bold theme-text-primary focus:outline-none focus:border-crimson transition-colors"
+              />
+            </div>
+          </div>
 
         <!-- Loan Term + Annual Add-On Rate -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -6969,7 +6988,7 @@ function setHomeCarouselIndex(idx) {
       homeCarouselTimer = setInterval(() => {
         const homeSection = document.getElementById("homePageSection");
         if (homeSection && !homeSection.classList.contains("hidden")) {
-          moveHomeCarousel(1);
+          moveHomeCarousel(-1);
         }
       }, 5500);
     }
@@ -7067,23 +7086,63 @@ function closeLoanCalculator() {
       updateLoanCalculator();
     }
 
-    function updateLoanCalculator() {
-      const price = Math.max(0, parseFloat(document.getElementById("calcVehiclePrice")?.value) || 0);
-      const dpPct = Math.max(0, Math.min(100, parseFloat(document.getElementById("calcDownPaymentPct")?.value) || 30));
-      const annualRate = Math.max(0, parseFloat(document.getElementById("calcInterestRate")?.value) || 0);
+    function onCalcDownPctChange() {
+  const pctSelect = document.getElementById("calcDownPaymentPct");
+  const exactInput = document.getElementById("calcExactDownAmount");
+  const price = Math.max(0, parseFloat(document.getElementById("calcVehiclePrice")?.value) || 0);
 
-      const dpAmount = price * (dpPct / 100);
-      const financed = Math.max(0, price - dpAmount);
-      const totalInterest = financed * (annualRate / 100) * (activeCalcTerm / 12);
-      const monthly = activeCalcTerm > 0 ? (financed + totalInterest) / activeCalcTerm : 0;
+  if (pctSelect && pctSelect.value !== "custom" && exactInput) {
+    const pct = Math.max(0, Math.min(100, parseFloat(pctSelect.value) || 30));
+    exactInput.value = price > 0 ? Math.round(price * (pct / 100)) : "";
+  }
+  updateLoanCalculator();
+}
 
-      const dpOut = document.getElementById("calcDownPaymentOut");
-      const finOut = document.getElementById("calcFinancedOut");
-      const monOut = document.getElementById("calcMonthlyOut");
-      if (dpOut) dpOut.textContent = formatPeso(dpAmount);
-      if (finOut) finOut.textContent = formatPeso(financed);
-      if (monOut) monOut.textContent = formatPeso(monthly);
+function onCalcExactDownInput() {
+  const pctSelect = document.getElementById("calcDownPaymentPct");
+  if (pctSelect) {
+    pctSelect.value = "custom";
+  }
+  updateLoanCalculator();
+}
+
+function updateLoanCalculator() {
+  const price = Math.max(0, parseFloat(document.getElementById("calcVehiclePrice")?.value) || 0);
+  const annualRate = Math.max(0, parseFloat(document.getElementById("calcInterestRate")?.value) || 0);
+  const pctSelect = document.getElementById("calcDownPaymentPct");
+  const exactInput = document.getElementById("calcExactDownAmount");
+  const badgeEl = document.getElementById("calcEffectiveDpBadge");
+
+  let dpAmount = 0;
+
+  if (pctSelect && pctSelect.value === "custom") {
+    dpAmount = Math.max(0, parseFloat(exactInput?.value) || 0);
+    if (dpAmount > price) {
+      dpAmount = price;
+      if (exactInput) exactInput.value = price;
     }
+  } else {
+    const dpPct = Math.max(0, Math.min(100, parseFloat(pctSelect?.value) || 30));
+    dpAmount = price * (dpPct / 100);
+    if (exactInput && document.activeElement !== exactInput) {
+      exactInput.value = price > 0 ? Math.round(dpAmount) : "";
+    }
+  }
+
+  const effectivePct = price > 0 ? ((dpAmount / price) * 100).toFixed(1) : "0.0";
+  if (badgeEl) badgeEl.textContent = `${effectivePct}%`;
+
+  const financed = Math.max(0, price - dpAmount);
+  const totalInterest = financed * (annualRate / 100) * (activeCalcTerm / 12);
+  const monthly = activeCalcTerm > 0 ? (financed + totalInterest) / activeCalcTerm : 0;
+
+  const dpOut = document.getElementById("calcDownPaymentOut");
+  const finOut = document.getElementById("calcFinancedOut");
+  const monOut = document.getElementById("calcMonthlyOut");
+  if (dpOut) dpOut.textContent = formatPeso(dpAmount);
+  if (finOut) finOut.textContent = formatPeso(financed);
+  if (monOut) monOut.textContent = formatPeso(monthly);
+}
 
     window.addEventListener("DOMContentLoaded", async () => {
       await loadStagedMediaFromVault();
