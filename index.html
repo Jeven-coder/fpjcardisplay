@@ -9302,10 +9302,22 @@ RULES:
 VERIFIED VEHICLE FACTS:
 ${factLines}`;
 
-        try {
+            try {
       const titleLine = (car.title || car.name || "Featured Unit").toUpperCase();
-      let caption = `🚗 FOR SALE: ${titleLine}\n\n${factLines}\n\n✅ Clean Papers & Ready for Transfer\n✅ Financing / Installment Available\n✅ Trade-in Accepted\n\n📩 Message us directly for viewing & test drive!\n\n🌐 View full details & Loan Calculator of this unit here: ${siteLink}`;
+      const priceTxt = price > 0 ? `₱${price.toLocaleString()}` : "Message for Price";
+      const dpTxt = dp30 > 0 ? `₱${dp30.toLocaleString()}` : "Low DP";
+      const moTxt = monthly36 > 0 ? `₱${monthly36.toLocaleString()}/mo` : "Flexible Terms";
+      let caption = "";
 
+      if (styleMode === "financing") {
+        caption = `💳 EASY FINANCING PROMO: ${titleLine}\n\n• Cash Price: ${priceTxt}\n• 30% Down Payment: ${dpTxt}\n• Est. 36-Month Installment: ${moTxt}\n\n✅ Fast & Easy Approval\n✅ Cash, Financing, or Trade-in Accepted\n✅ Clean Papers & Ready for Transfer\n\n📍 Watusi Street, Buhangin, Davao City\n📩 Message us now to check your monthly computation!\n\n🌐 View full details & Loan Calculator: ${siteLink}`;
+      } else if (styleMode === "short") {
+        caption = `🔥 ${titleLine} — NOW AVAILABLE!\n💰 ${priceTxt} (30% DP: ${dpTxt} | Est. ${moTxt})\n✨ Clean papers, well-maintained & test-drive ready!\n📍 Watusi Street, Buhangin, Davao City\n👉 Full specs & Loan Calculator: ${siteLink}\n\n#FPJCarDisplay #DavaoCars #UsedCarsDavao #CarsForSalePH`;
+      } else if (styleMode === "messenger") {
+        caption = `Hi! Thank you for inquiring about our ${titleLine} 😊\n\nYes, this unit is still available at our Davao showroom! Here are the quick details:\n• Cash Price: ${priceTxt}\n• Est. 30% Down Payment: ${dpTxt}\n• Est. 36-Month Payment: ${moTxt}\n\n📍 Location: Watusi Street, Buhangin, Davao City\n🌐 Full photos, specs & Loan Calculator: ${siteLink}\n\nWould you like to schedule a viewing or test drive today?`;
+      } else {
+        caption = `🚗 FOR SALE: ${titleLine}\n\n${factLines}\n\n✅ Clean Papers & Ready for Transfer\n✅ Financing / Installment Available\n✅ Trade-in Accepted\n\n📍 Watusi Street, Buhangin, Davao City\n📩 Message us directly for viewing & test drive!\n\n🌐 View full details & Loan Calculator of this unit here: ${siteLink}`;
+      }
       if (caption) {
         let copied = false;
         try {
