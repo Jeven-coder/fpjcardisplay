@@ -9302,22 +9302,9 @@ RULES:
 VERIFIED VEHICLE FACTS:
 ${factLines}`;
 
-    try {
-      const workerUrl = "https://" + "fpj-ai-chat.cardisplayfpj.workers.dev";
-      const res = await fetch(workerUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: prompt,
-          inventory: factLines
-        })
-      });
-      const data = await res.json();
-            let caption = (data.reply || "").replace(/\*\*/g, "").trim();
-
-      if (caption && !caption.includes("fpjcardisplay.pages.dev")) {
-        caption += `\n\n🌐 View full details & Loan Calculator of this unit here: ${siteLink}`;
-      }
+        try {
+      const titleLine = (car.title || car.name || "Featured Unit").toUpperCase();
+      let caption = `🚗 FOR SALE: ${titleLine}\n\n${factLines}\n\n✅ Clean Papers & Ready for Transfer\n✅ Financing / Installment Available\n✅ Trade-in Accepted\n\n📩 Message us directly for viewing & test drive!\n\n🌐 View full details & Loan Calculator of this unit here: ${siteLink}`;
 
       if (caption) {
         let copied = false;
