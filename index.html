@@ -9579,92 +9579,62 @@ ${factLines}`;
     return;
   }
 
-  // 2. Decode ElevenLabs MP3 audio & route into Web Audio stream so it bakes into the video
+    // 2. Decode ElevenLabs MP3 audio into raw PCM samples
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   const audioCtx = new AudioCtx();
   const decodedAudio = await audioCtx.decodeAudioData(audioArrayBuffer);
-  const audioDest = audioCtx.createMediaStreamDestination();
-  const audioSource = audioCtx.createBufferSource();
-  audioSource.buffer = decodedAudio;
-  audioSource.connect(audioDest);
-  audioSource.connect(audioCtx.destination); // Also lets you hear preview while rendering
+  try { await audioCtx.close(); } catch (e) {}
 
-  // 3. Setup 9:16 Vertical Reels Canvas (720x1280) + Combined Video & Audio Stream
+  const durationSec = Math.max(8, decodedAudio.duration + 0.8);
+  const fps = 30;
+  const totalFrames = Math.ceil(durationSec * fps);
+  const slideFrames = totalFrames / slides.length;
+
   const canvas = document.createElement("canvas");
   canvas.width = 720;
   canvas.height = 1280;
   const ctx = canvas.getContext("2d");
 
-  const canvasStream = canvas.captureStream(30);
-  const combinedStream = new MediaStream([
-    ...canvasStream.getVideoTracks(),
-    ...audioDest.stream.getAudioTracks()
-  ]);
+  const drawSlideFrame = (frameIdx) => {
+    const slideIdx = Math.min(slides.length - 1, Math.floor(frameIdx / slideFrames));
+    const slideProgress = (frameIdx % slideFrames) / slideFrames;
+    const img = slides[slideIdx];
 
-  const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
-    ? "video/webm;codecs=vp9,opus"
-    : "video/webm";
-  const recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 3500000 });
-  const chunks = [];
-  recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    ctx.fillStyle = "#0b0b0c";
+    ctx.fillRect(0, 0, 720, 1280);
 
-  // Match video length to the exact human voice duration (+0.8s outro buffer)
-  const totalDuration = Math.max(8000, (decodedAudio.duration + 0.8) * 1000);
-  const slideDuration = totalDuration / slides.length;
-  const startTime = performance.now();
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.filter = "blur(24px)";
+    ctx.drawImage(img, -60, 0, 840, 1280);
+    ctx.restore();
 
-  recorder.start();
-  audioSource.start(0);
-  showFpjRisingToast("Recording Reel with human voice-over...");
+    const scale = 1 + slideProgress * 0.07;
+    const targetW = 720 * scale;
+    const targetH = (img.height / img.width) * targetW;
+    const drawX = (720 - targetW) / 2;
+    const drawY = (1280 - targetH) / 2 - 40;
+    ctx.drawImage(img, drawX, drawY, targetW, targetH);
 
-  await new Promise(resolve => {
-    function drawFrame(now) {
-      const elapsed = now - startTime;
-      if (elapsed >= totalDuration) {
-        recorder.stop();
-        resolve();
-        return;
-      }
+    const topGrad = ctx.createLinearGradient(0, 0, 0, 260);
+    topGrad.addColorStop(0, "rgba(0,0,0,0.85)");
+    topGrad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = topGrad;
+    ctx.fillRect(0, 0, 720, 260);
 
-      const slideIdx = Math.min(slides.length - 1, Math.floor(elapsed / slideDuration));
-      const slideProgress = (elapsed % slideDuration) / slideDuration;
-      const img = slides[slideIdx];
+    const botGrad = ctx.createLinearGradient(0, 880, 0, 1280);
+    botGrad.addColorStop(0, "rgba(0,0,0,0)");
+    botGrad.addColorStop(1, "rgba(0,0,0,0.92)");
+    ctx.fillStyle = botGrad;
+    ctx.fillRect(0, 880, 720, 400);
 
-      ctx.fillStyle = "#0b0b0c";
-      ctx.fillRect(0, 0, 720, 1280);
+    ctx.fillStyle = "#dc2626";
+    ctx.fillRect(40, 58, 12, 42);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText("FPJ CAR DISPLAY • DAVAO CITY", 66, 89);
 
-      ctx.save();
-      ctx.globalAlpha = 0.28;
-      ctx.filter = "blur(24px)";
-      ctx.drawImage(img, -60, 0, 840, 1280);
-      ctx.restore();
-
-      const scale = 1 + slideProgress * 0.07;
-      const targetW = 720 * scale;
-      const targetH = (img.height / img.width) * targetW;
-      const drawX = (720 - targetW) / 2;
-      const drawY = (1280 - targetH) / 2 - 40;
-      ctx.drawImage(img, drawX, drawY, targetW, targetH);
-
-      const topGrad = ctx.createLinearGradient(0, 0, 0, 260);
-      topGrad.addColorStop(0, "rgba(0,0,0,0.85)");
-      topGrad.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = topGrad;
-      ctx.fillRect(0, 0, 720, 260);
-
-      const botGrad = ctx.createLinearGradient(0, 880, 0, 1280);
-      botGrad.addColorStop(0, "rgba(0,0,0,0)");
-      botGrad.addColorStop(1, "rgba(0,0,0,0.92)");
-      ctx.fillStyle = botGrad;
-      ctx.fillRect(0, 880, 720, 400);
-
-      ctx.fillStyle = "#dc2626";
-      ctx.fillRect(40, 58, 12, 42);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 28px sans-serif";
-      ctx.fillText("FPJ CAR DISPLAY • DAVAO CITY", 66, 89);
-
-          // Auto-wrap long vehicle titles onto 2 lines so nothing gets cut off
+    // Auto-wrap long vehicle titles onto 2 lines so nothing gets cut off
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 34px sans-serif";
     const words = title.split(" ");
@@ -9687,44 +9657,123 @@ ${factLines}`;
       ctx.fillText(line, 42, titleStartY + idx * 42);
     });
 
-      if (price > 0) {
-        ctx.fillStyle = "#34d399";
-        ctx.font = "bold 44px sans-serif";
-        ctx.fillText(`₱${price.toLocaleString()}`, 42, 1105);
+    if (price > 0) {
+      ctx.fillStyle = "#34d399";
+      ctx.font = "bold 44px sans-serif";
+      ctx.fillText("₱" + price.toLocaleString(), 42, 1105);
 
-        ctx.fillStyle = "#d1d5db";
-        ctx.font = "26px sans-serif";
-        ctx.fillText(`30% DP: ₱${dp30.toLocaleString()}  •  Est. ₱${monthly36.toLocaleString()}/mo`, 42, 1152);
+      ctx.fillStyle = "#d1d5db";
+      ctx.font = "26px sans-serif";
+      ctx.fillText("30% DP: ₱" + dp30.toLocaleString() + "  •  Est. ₱" + monthly36.toLocaleString() + "/mo", 42, 1152);
+    }
+
+    ctx.fillStyle = "#f87171";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("📍 Watusi St., Buhangin  •  fpjcardisplay.pages.dev", 42, 1210);
+  };
+
+  showFpjRisingToast("Encoding MP4 Reel: 0%...");
+
+  // 3. Fast Native MP4 Encoding (Works on Android, iPhone, Windows & Mac)
+  if (window.Mp4Muxer && typeof VideoEncoder !== "undefined" && typeof AudioEncoder !== "undefined") {
+    const sampleRate = decodedAudio.sampleRate;
+    const numberOfChannels = Math.min(2, decodedAudio.numberOfChannels);
+
+    const muxer = new Mp4Muxer.Muxer({
+      target: new Mp4Muxer.ArrayBufferTarget(),
+      video: { codec: "avc", width: 720, height: 1280 },
+      audio: { codec: "aac", numberOfChannels, sampleRate },
+      fastStart: "in-memory"
+    });
+
+    const videoEncoder = new VideoEncoder({
+      output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+      error: e => console.error(e)
+    });
+    videoEncoder.configure({
+      codec: "avc1.4d002a",
+      width: 720,
+      height: 1280,
+      bitrate: 3_500_000,
+      framerate: fps
+    });
+
+    const audioEncoder = new AudioEncoder({
+      output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+      error: e => console.error(e)
+    });
+    audioEncoder.configure({
+      codec: "mp4a.40.2",
+      numberOfChannels,
+      sampleRate,
+      bitrate: 128_000
+    });
+
+    // Encode full AAC audio track
+    const totalSamples = decodedAudio.length;
+    const chunkSize = sampleRate;
+    for (let offset = 0; offset < totalSamples; offset += chunkSize) {
+      const length = Math.min(chunkSize, totalSamples - offset);
+      const planarData = new Float32Array(length * numberOfChannels);
+      for (let ch = 0; ch < numberOfChannels; ch++) {
+        const chData = decodedAudio.getChannelData(ch);
+        planarData.set(chData.subarray(offset, offset + length), ch * length);
+      }
+      const audioData = new AudioData({
+        format: "f32-planar",
+        sampleRate,
+        numberOfFrames: length,
+        numberOfChannels,
+        timestamp: Math.round((offset / sampleRate) * 1_000_000),
+        data: planarData
+      });
+      audioEncoder.encode(audioData);
+      audioData.close();
+    }
+
+    // Encode all H.264 video frames rapidly with live % progress
+    let lastPct = -1;
+    for (let f = 0; f < totalFrames; f++) {
+      drawSlideFrame(f);
+      const timestamp = Math.round((f / fps) * 1_000_000);
+      const videoFrame = new VideoFrame(canvas, { timestamp });
+      videoEncoder.encode(videoFrame, { keyFrame: f % 60 === 0 });
+      videoFrame.close();
+
+      const pct = Math.min(99, Math.round(((f + 1) / totalFrames) * 100));
+      if (pct !== lastPct && (pct % 5 === 0 || pct === 99)) {
+        lastPct = pct;
+        showFpjRisingToast("Encoding MP4 Reel: " + pct + "%...");
+        if (btn) btn.innerHTML = '<span style="font-size:10px; font-weight:800;">' + pct + '%</span>';
       }
 
-      ctx.fillStyle = "#f87171";
-      ctx.font = "bold 24px sans-serif";
-      ctx.fillText("📍 Watusi St., Buhangin  •  fpjcardisplay.pages.dev", 42, 1210);
-
-      requestAnimationFrame(drawFrame);
+      if (f % 15 === 0) await new Promise(r => setTimeout(r, 0));
     }
-    requestAnimationFrame(drawFrame);
-  });
 
-  await new Promise(r => { recorder.onstop = r; });
-  try { await audioCtx.close(); } catch (e) {}
+    await videoEncoder.flush();
+    await audioEncoder.flush();
+    muxer.finalize();
 
-  const blob = new Blob(chunks, { type: "video/webm" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${title.replace(/[^a-z0-9]+/gi, "_")}_${reelLang}_Reel.webm`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+    const mp4Blob = new Blob([muxer.target.buffer], { type: "video/mp4" });
+    const url = URL.createObjectURL(mp4Blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = title.replace(/[^a-z0-9]+/gi, "_") + "_" + reelLang + "_Reel.mp4";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } else {
+    showFpjRisingToast("Browser does not support MP4 encoding — try Chrome or Safari");
+    return;
+  }
 
   if (btn) {
     btn.dataset.generated = "true";
     btn.innerHTML = checkSvg;
     btn.classList.add("border-emerald-500/40", "bg-emerald-950/20");
   }
-  showFpjRisingToast("Human voice Reel downloaded & caption copied!");
+  showFpjRisingToast("MP4 Reel downloaded & caption copied!");
 }
 </script>
 </body>
