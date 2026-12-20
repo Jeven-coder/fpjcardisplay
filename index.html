@@ -9499,7 +9499,24 @@ ${factLines}`;
     }
   }
 
- async function generateFpjVehicleReel(car, { price, dp30, monthly36, checkSvg, btn, reelLang = "english" }) {
+function updateFpjButtonCircleProgress(btn, pct) {
+  if (!btn) return;
+  const r = 13;
+  const c = 2 * Math.PI * r;
+  const offset = c - (pct / 100) * c;
+  const strokeColor = pct >= 100 ? "#10b981" : "#ef4444";
+
+  btn.innerHTML =
+    '<div style="position:relative; width:32px; height:32px; display:flex; align-items:center; justify-content:center;">' +
+      '<svg width="32" height="32" viewBox="0 0 32 32" style="transform:rotate(-90deg);">' +
+        '<circle cx="16" cy="16" r="' + r + '" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.5"></circle>' +
+        '<circle cx="16" cy="16" r="' + r + '" fill="none" stroke="' + strokeColor + '" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + offset.toFixed(2) + '" style="transition:stroke-dashoffset 0.15s ease, stroke 0.2s ease;"></circle>' +
+      '</svg>' +
+      '<span style="position:absolute; font-size:8.5px; font-weight:800; color:#f4f4f5; letter-spacing:-0.03em;">' + pct + '%</span>' +
+    '</div>';
+}
+ 
+async function generateFpjVehicleReel(car, { price, dp30, monthly36, checkSvg, btn, reelLang = "english" }) {
   const title = (car.title || car.name || "Featured Unit").toUpperCase();
   const rawPhotos = Array.isArray(car.images) && car.images.length
     ? car.images
@@ -9553,6 +9570,7 @@ ${factLines}`;
 
   try { await navigator.clipboard.writeText(reelCaption); } catch (e) {}
   showFpjRisingToast("Generating human AI voice & loading photos...");
+updateFpjButtonCircleProgress(btn, 10);
 
   // 1. Load vehicle photos & fetch ElevenLabs human MP3 voice in parallel
   const loadPhotosPromise = Promise.all(rawPhotos.slice(0, 8).map(src => new Promise(resolve => {
@@ -9674,106 +9692,181 @@ ${factLines}`;
 
   showFpjRisingToast("Encoding MP4 Reel: 0%...");
 
-  // 3. Fast Native MP4 Encoding (Works on Android, iPhone, Windows & Mac)
-  if (window.Mp4Muxer && typeof VideoEncoder !== "undefined" && typeof AudioEncoder !== "undefined") {
-    const sampleRate = decodedAudio.sampleRate;
-    const numberOfChannels = Math.min(2, decodedAudio.numberOfChannels);
+    // 3. Fast Native MP4 Encoding with Automatic Mobile Fallback
+  const canUseWebCodecsMp4 = Boolean(
+    window.Mp4Muxer &&
+    typeof VideoEncoder !== "undefined" &&
+    typeof AudioEncoder !== "undefined"
+  );
 
-    const muxer = new Mp4Muxer.Muxer({
-      target: new Mp4Muxer.ArrayBufferTarget(),
-      video: { codec: "avc", width: 720, height: 1280 },
-      audio: { codec: "aac", numberOfChannels, sampleRate },
-      fastStart: "in-memory"
-    });
+  let videoBlob = null;
+  let fileExt = "mp4";
 
-    const videoEncoder = new VideoEncoder({
-      output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-      error: e => console.error(e)
-    });
-    videoEncoder.configure({
-      codec: "avc1.4d002a",
-      width: 720,
-      height: 1280,
-      bitrate: 3_500_000,
-      framerate: fps
-    });
+  if (canUseWebCodecsMp4) {
+    try {
+      const sampleRate = decodedAudio.sampleRate;
+      const numberOfChannels = Math.min(2, decodedAudio.numberOfChannels);
 
-    const audioEncoder = new AudioEncoder({
-      output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
-      error: e => console.error(e)
-    });
-    audioEncoder.configure({
-      codec: "mp4a.40.2",
-      numberOfChannels,
-      sampleRate,
-      bitrate: 128_000
-    });
-
-    // Encode full AAC audio track
-    const totalSamples = decodedAudio.length;
-    const chunkSize = sampleRate;
-    for (let offset = 0; offset < totalSamples; offset += chunkSize) {
-      const length = Math.min(chunkSize, totalSamples - offset);
-      const planarData = new Float32Array(length * numberOfChannels);
-      for (let ch = 0; ch < numberOfChannels; ch++) {
-        const chData = decodedAudio.getChannelData(ch);
-        planarData.set(chData.subarray(offset, offset + length), ch * length);
-      }
-      const audioData = new AudioData({
-        format: "f32-planar",
-        sampleRate,
-        numberOfFrames: length,
-        numberOfChannels,
-        timestamp: Math.round((offset / sampleRate) * 1_000_000),
-        data: planarData
+      const muxer = new Mp4Muxer.Muxer({
+        target: new Mp4Muxer.ArrayBufferTarget(),
+        video: { codec: "avc", width: 720, height: 1280 },
+        audio: { codec: "aac", numberOfChannels, sampleRate },
+        fastStart: "in-memory"
       });
-      audioEncoder.encode(audioData);
-      audioData.close();
-    }
 
-    // Encode all H.264 video frames rapidly with live % progress
-    let lastPct = -1;
-    for (let f = 0; f < totalFrames; f++) {
-      drawSlideFrame(f);
-      const timestamp = Math.round((f / fps) * 1_000_000);
-      const videoFrame = new VideoFrame(canvas, { timestamp });
-      videoEncoder.encode(videoFrame, { keyFrame: f % 60 === 0 });
-      videoFrame.close();
+      const videoEncoder = new VideoEncoder({
+        output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+        error: e => { throw e; }
+      });
+      videoEncoder.configure({
+        codec: "avc1.4d002a",
+        width: 720,
+        height: 1280,
+        bitrate: 3_500_000,
+        framerate: fps
+      });
 
-      const pct = Math.min(99, Math.round(((f + 1) / totalFrames) * 100));
-      if (pct !== lastPct && (pct % 5 === 0 || pct === 99)) {
-        lastPct = pct;
-        showFpjRisingToast("Encoding MP4 Reel: " + pct + "%...");
-        if (btn) btn.innerHTML = '<span style="font-size:10px; font-weight:800;">' + pct + '%</span>';
+      const audioEncoder = new AudioEncoder({
+        output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+        error: e => { throw e; }
+      });
+      audioEncoder.configure({
+        codec: "mp4a.40.2",
+        numberOfChannels,
+        sampleRate,
+        bitrate: 128_000
+      });
+
+      const totalSamples = decodedAudio.length;
+      const chunkSize = sampleRate;
+      for (let offset = 0; offset < totalSamples; offset += chunkSize) {
+        const length = Math.min(chunkSize, totalSamples - offset);
+        const planarData = new Float32Array(length * numberOfChannels);
+        for (let ch = 0; ch < numberOfChannels; ch++) {
+          const chData = decodedAudio.getChannelData(ch);
+          planarData.set(chData.subarray(offset, offset + length), ch * length);
+        }
+        const audioData = new AudioData({
+          format: "f32-planar",
+          sampleRate,
+          numberOfFrames: length,
+          numberOfChannels,
+          timestamp: Math.round((offset / sampleRate) * 1_000_000),
+          data: planarData
+        });
+        audioEncoder.encode(audioData);
+        audioData.close();
       }
 
-      if (f % 15 === 0) await new Promise(r => setTimeout(r, 0));
+      let lastPct = -1;
+      for (let f = 0; f < totalFrames; f++) {
+        drawSlideFrame(f);
+        const timestamp = Math.round((f / fps) * 1_000_000);
+        const videoFrame = new VideoFrame(canvas, { timestamp });
+        videoEncoder.encode(videoFrame, { keyFrame: f % 60 === 0 });
+        videoFrame.close();
+
+        const pct = Math.min(99, Math.round(((f + 1) / totalFrames) * 100));
+        if (pct !== lastPct && (pct % 5 === 0 || pct === 99)) {
+          lastPct = pct;
+          updateFpjButtonCircleProgress(btn, pct);
+        }
+
+        if (f % 15 === 0) await new Promise(r => setTimeout(r, 0));
+      }
+
+      await videoEncoder.flush();
+      await audioEncoder.flush();
+      muxer.finalize();
+
+      videoBlob = new Blob([muxer.target.buffer], { type: "video/mp4" });
+      fileExt = "mp4";
+    } catch (err) {
+      videoBlob = null;
     }
-
-    await videoEncoder.flush();
-    await audioEncoder.flush();
-    muxer.finalize();
-
-    const mp4Blob = new Blob([muxer.target.buffer], { type: "video/mp4" });
-    const url = URL.createObjectURL(mp4Blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = title.replace(/[^a-z0-9]+/gi, "_") + "_" + reelLang + "_Reel.mp4";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  } else {
-    showFpjRisingToast("Browser does not support MP4 encoding — try Chrome or Safari");
-    return;
   }
 
+  // Fallback for phones/browsers where AAC AudioEncoder isn't supported
+  if (!videoBlob) {
+    const fbAudioCtx = new AudioCtx();
+    if (fbAudioCtx.state === "suspended") await fbAudioCtx.resume();
+    const audioDest = fbAudioCtx.createMediaStreamDestination();
+    const audioSource = fbAudioCtx.createBufferSource();
+    audioSource.buffer = decodedAudio;
+    audioSource.connect(audioDest);
+
+    const canvasStream = canvas.captureStream(30);
+    const combinedStream = new MediaStream([
+      ...canvasStream.getVideoTracks(),
+      ...audioDest.stream.getAudioTracks()
+    ]);
+
+    const nativeMp4 = typeof MediaRecorder !== "undefined" && (
+      MediaRecorder.isTypeSupported("video/mp4;codecs=avc1,mp4a.40.2") ||
+      MediaRecorder.isTypeSupported("video/mp4")
+    );
+    const mimeType = nativeMp4
+      ? (MediaRecorder.isTypeSupported("video/mp4;codecs=avc1,mp4a.40.2") ? "video/mp4;codecs=avc1,mp4a.40.2" : "video/mp4")
+      : (MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus") ? "video/webm;codecs=vp9,opus" : "video/webm");
+
+    fileExt = nativeMp4 ? "mp4" : "webm";
+    const recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 3_500_000 });
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+    const totalMs = durationSec * 1000;
+    const startTime = performance.now();
+    let lastPct = -1;
+
+    recorder.start();
+    audioSource.start(0);
+
+    await new Promise(resolve => {
+      function step(now) {
+        const elapsed = now - startTime;
+        const pct = Math.min(99, Math.round((elapsed / totalMs) * 100));
+        if (pct !== lastPct && (pct % 5 === 0 || pct === 99)) {
+          lastPct = pct;
+          updateFpjButtonCircleProgress(btn, pct);
+        }
+        if (elapsed >= totalMs) {
+          recorder.stop();
+          resolve();
+          return;
+        }
+        const frameIdx = Math.min(totalFrames - 1, Math.floor((elapsed / 1000) * fps));
+        drawSlideFrame(frameIdx);
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+
+    await new Promise(r => { recorder.onstop = r; });
+    try { await fbAudioCtx.close(); } catch (e) {}
+    videoBlob = new Blob(chunks, { type: nativeMp4 ? "video/mp4" : "video/webm" });
+  }
+
+  // Trigger reliable download on both mobile & desktop
+  const url = URL.createObjectURL(videoBlob);
+  const a = document.createElement("a");
+  a.style.display = "none";
+  a.href = url;
+  a.download = title.replace(/[^a-z0-9]+/gi, "_") + "_" + reelLang + "_Reel." + fileExt;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 4000);
+
+    updateFpjButtonCircleProgress(btn, 100);
+  await new Promise(r => setTimeout(r, 250));
   if (btn) {
     btn.dataset.generated = "true";
     btn.innerHTML = checkSvg;
     btn.classList.add("border-emerald-500/40", "bg-emerald-950/20");
   }
-  showFpjRisingToast("MP4 Reel downloaded & caption copied!");
+  showFpjRisingToast(fileExt.toUpperCase() + " Reel downloaded & caption copied!");
 }
 </script>
 </body>
