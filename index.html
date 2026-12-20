@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script>emailjs.init({ publicKey: "y0xbS0dRL95creJfE" });</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9161,14 +9162,19 @@ Include:
         desc: "Punchy 5-line post with emojis & hashtags for fast scrolling"
       },
       {
-        id: "messenger",
-        label: "#4: Direct Messenger Buyer Inquiry Reply",
-        desc: "Polite, ready-to-send reply when a buyer asks for details"
-      }
-    ];
+            id: "messenger",
+    label: "#4: Direct Messenger Buyer Inquiry Reply",
+    desc: "Polite, ready-to-send reply when a buyer asks for details"
+  },
+  {
+    id: "reel",
+    label: "#5: AI Voice-Over Photo Slideshow Reel",
+    desc: "Auto-generates vertical video with this car's exact photos, specs & realistic voice-over"
+  }
+];
 
     let selectedId = "marketplace";
-
+    let selectedReelLang = "english";
     const overlay = document.createElement("div");
     overlay.id = "fpjPostStyleModal";
     overlay.setAttribute(
@@ -9209,6 +9215,14 @@ Include:
             </button>
           `).join("")}
         </div>
+            <div id="fpjReelLangBox" style="display:none; margin-bottom:14px; padding:10px 12px; border-radius:14px; background:#141010; border:1px solid rgba(255,255,255,0.08);">
+      <div style="font-size:11px; font-weight:700; color:#a1a1aa; margin-bottom:8px;">Voice-Over Language:</div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="fpj-reel-lang" data-lang="english" style="flex:1; padding:7px 8px; border-radius:10px; font-size:12px; font-weight:700; background:rgba(220,38,38,0.22); border:1px solid rgba(239,68,68,0.6); color:#ffffff;">English</button>
+        <button type="button" class="fpj-reel-lang" data-lang="cebuano" style="flex:1; padding:7px 8px; border-radius:10px; font-size:12px; font-weight:700; background:#1c1919; border:1px solid rgba(255,255,255,0.08); color:#a1a1aa;">Cebuano</button>
+        <button type="button" class="fpj-reel-lang" data-lang="tagalog" style="flex:1; padding:7px 8px; border-radius:10px; font-size:12px; font-weight:700; background:#1c1919; border:1px solid rgba(255,255,255,0.08); color:#a1a1aa;">Tagalog</button>
+      </div>
+    </div>
 
         <button
           type="button"
@@ -9236,15 +9250,28 @@ Include:
           b.querySelector(".fpj-radio-outer").style.borderColor = isSel ? "#ef4444" : "#52525b";
           b.querySelector(".fpj-radio-inner").style.background = isSel ? "#ef4444" : "transparent";
         });
+        const langBox = document.getElementById("fpjReelLangBox");
+    if (langBox) langBox.style.display = selectedId === "reel" ? "block" : "none";
       });
     });
+  overlay.querySelectorAll(".fpj-reel-lang").forEach((lBtn) => {
+    lBtn.addEventListener("click", () => {
+      selectedReelLang = lBtn.getAttribute("data-lang");
+      overlay.querySelectorAll(".fpj-reel-lang").forEach((b) => {
+        const active = b.getAttribute("data-lang") === selectedReelLang;
+        b.style.background = active ? "rgba(220, 38, 38, 0.22)" : "#1c1919";
+        b.style.borderColor = active ? "rgba(239, 68, 68, 0.6)" : "rgba(255,255,255,0.08)";
+        b.style.color = active ? "#ffffff" : "#a1a1aa";
+      });
+    });
+  });
 
     document.getElementById("fpjConfirmGeneratePostBtn").addEventListener("click", async () => {
       overlay.remove();
-      await runFpjPostGeneration(car, selectedId, btnEl || document.getElementById(`fbGenBtn_${productId}`));
+      await runFpjPostGeneration(car, selectedId, btnEl || document.getElementById(`fbGenBtn_${productId}`), selectedReelLang);
     });
   };
-  async function runFpjPostGeneration(car, styleMode, btn) {
+  async function runFpjPostGeneration(car, styleMode, btn, reelLang = "english") {
     const checkSvg = `
       <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20 6L9 17l-5-5"/>
@@ -9261,12 +9288,23 @@ Include:
       btn.disabled = true;
       btn.innerHTML = spinnerSvg;
     }
-
+ 
     const price = parseFloat(car.basePrice) || 0;
     const dp30 = price > 0 ? Math.round(price * 0.30) : 0;
     const financed = Math.max(0, price - dp30);
     const monthly36 = financed > 0 ? Math.round((financed + financed * 0.10 * 3) / 36) : 0;
 
+ if (styleMode === "reel") {
+    try {
+      await generateFpjVehicleReel(car, { price, dp30, monthly36, checkSvg, btn, reelLang });
+    } catch (err) {
+      if (btn) btn.innerHTML = "!";
+      showFpjRisingToast("Reel error — check vehicle photos");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+    return;
+  }
     const styleInstructions = {
       marketplace: "Write a complete, well-organized Facebook Marketplace listing with headline, bulleted specs, cash price, 30% DP / 36-month financing summary, Watusi Street Buhangin Davao City location, and call to action.",
       financing: "Write a financing-focused Facebook post highlighting low down payment and easy monthly installments (30% DP and estimated 36-month payment), fast approval, cash/financing/trade-in accepted, and Watusi Street Buhangin Davao City viewing.",
@@ -9364,6 +9402,234 @@ ${factLines}`;
       if (btn) btn.disabled = false;
     }
   }
+
+ async function generateFpjVehicleReel(car, { price, dp30, monthly36, checkSvg, btn, reelLang = "english" }) {
+  const title = (car.title || car.name || "Featured Unit").toUpperCase();
+  const rawPhotos = Array.isArray(car.images) && car.images.length
+    ? car.images
+    : [car.imageUrl || car.image || car.img].filter(Boolean);
+
+  if (!rawPhotos.length) {
+    showFpjRisingToast("No photos found for this vehicle");
+    return;
+  }
+
+  const siteUrl = ["https://", "fpjcardisplay", ".pages.dev"].join("");
+  const workerTtsUrl = ["https://", "fpj-ai-chat.cardisplayfpj.workers.dev", "/tts"].join("");
+  let voiceScript = "";
+  let reelCaption = "";
+
+    // Compact scripts with Facebook Page follow call-to-action
+  if (reelLang === "cebuano") {
+    const specsParts = [
+      car.year ? `${car.year} model` : "",
+      car.transmission ? `${car.transmission}` : "",
+      (car.fuel || car.fuelType) ? `${car.fuel || car.fuelType}` : ""
+    ].filter(Boolean);
+    const pricePhrase = price > 0
+      ? `Presyo: ${price.toLocaleString()} pesos, o ${dp30.toLocaleString()} pesos lang nga down payment.`
+      : `I-message mi para sa presyo ug financing.`;
+    voiceScript = `Tan-awa ni nga ${title}${specsParts.length ? ", " + specsParts.join(", ") : ""}. ${pricePhrase} Limpyo ang papeles sa FPJ Car Display, Buhangin, Davao City. Para sa bag-ong units, exclusive showroom offers, ug trade-in inquiries, i-follow lang ang among Facebook page!`;
+    reelCaption = `🎬 ${title} — WALKAROUND REEL!\n💰 ${price > 0 ? "₱" + price.toLocaleString() : "Message for Price"}${dp30 > 0 ? ` (30% DP: ₱${dp30.toLocaleString()})` : ""}\n✅ Limpyo ang papeles • Cash, Financing, o Trade-in\n📍 Watusi Street, Buhangin, Davao City\n🌐 Full specs & Loan Calculator: ${siteUrl}\n\n#FPJCarDisplay #DavaoCars #UsedCarsDavao #SakyananForSale`;
+  } else if (reelLang === "tagalog") {
+    const specsParts = [
+      car.year ? `${car.year} model` : "",
+      car.transmission ? `${car.transmission}` : "",
+      (car.fuel || car.fuelType) ? `${car.fuel || car.fuelType}` : ""
+    ].filter(Boolean);
+    const pricePhrase = price > 0
+      ? `Presyo: ${price.toLocaleString()} pesos, o ${dp30.toLocaleString()} pesos lang na down payment.`
+      : `Mag-message para sa presyo at financing.`;
+    voiceScript = `Silipin ang ${title} na ito${specsParts.length ? ", " + specsParts.join(", ") : ""}. ${pricePhrase} Malinis ang papeles sa FPJ Car Display, Buhangin, Davao City. Para sa new vehicle arrivals, exclusive showroom offers, at trade-in inquiries, i-follow lang ang aming Facebook page!`;
+    reelCaption = `🎬 ${title} — WALKAROUND REEL!\n💰 ${price > 0 ? "₱" + price.toLocaleString() : "Message for Price"}${dp30 > 0 ? ` (30% DP: ₱${dp30.toLocaleString()})` : ""}\n✅ Malinis ang papeles • Cash, Financing, o Trade-in\n📍 Watusi Street, Buhangin, Davao City\n🌐 Full specs & Loan Calculator: ${siteUrl}\n\n#FPJCarDisplay #DavaoCars #UsedCarsPH #KotseForSale`;
+  } else {
+    const specsParts = [
+      car.year ? `${car.year} model` : "",
+      car.transmission ? `${car.transmission}` : "",
+      (car.fuel || car.fuelType) ? `${car.fuel || car.fuelType}` : ""
+    ].filter(Boolean);
+    const pricePhrase = price > 0
+      ? `Priced at ${price.toLocaleString()} pesos, or drive it home for ${dp30.toLocaleString()} pesos down payment.`
+      : `Message us for pricing and easy financing.`;
+    voiceScript = `Check out this ${title}${specsParts.length ? ", " + specsParts.join(", ") : ""}. ${pricePhrase} Clean papers at FPJ Car Display, Buhangin, Davao City. For new vehicle arrivals, exclusive showroom offers, and trade-in inquiries, just follow our Facebook page!`;
+    reelCaption = `🎬 ${title} — WALKAROUND REEL!\n💰 ${price > 0 ? "₱" + price.toLocaleString() : "Message for Price"}${dp30 > 0 ? ` (30% DP: ₱${dp30.toLocaleString()})` : ""}\n📍 Watusi Street, Buhangin, Davao City\n🌐 Full specs & Loan Calculator: ${siteUrl}\n\n#FPJCarDisplay #DavaoCars #UsedCarsDavao #CarsForSalePH`;
+  }
+
+  try { await navigator.clipboard.writeText(reelCaption); } catch (e) {}
+  showFpjRisingToast("Generating human AI voice & loading photos...");
+
+  // 1. Load vehicle photos & fetch ElevenLabs human MP3 voice in parallel
+  const loadPhotosPromise = Promise.all(rawPhotos.slice(0, 8).map(src => new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  })));
+
+  const fetchVoicePromise = fetch(workerTtsUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: voiceScript })
+  }).then(async res => {
+    if (!res.ok) throw new Error("TTS failed");
+    return await res.arrayBuffer();
+  });
+
+  const [loadedImgs, audioArrayBuffer] = await Promise.all([loadPhotosPromise, fetchVoicePromise]);
+  const slides = loadedImgs.filter(Boolean);
+  if (!slides.length) {
+    showFpjRisingToast("Could not load vehicle photos");
+    return;
+  }
+
+  // 2. Decode ElevenLabs MP3 audio & route into Web Audio stream so it bakes into the video
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const audioCtx = new AudioCtx();
+  const decodedAudio = await audioCtx.decodeAudioData(audioArrayBuffer);
+  const audioDest = audioCtx.createMediaStreamDestination();
+  const audioSource = audioCtx.createBufferSource();
+  audioSource.buffer = decodedAudio;
+  audioSource.connect(audioDest);
+  audioSource.connect(audioCtx.destination); // Also lets you hear preview while rendering
+
+  // 3. Setup 9:16 Vertical Reels Canvas (720x1280) + Combined Video & Audio Stream
+  const canvas = document.createElement("canvas");
+  canvas.width = 720;
+  canvas.height = 1280;
+  const ctx = canvas.getContext("2d");
+
+  const canvasStream = canvas.captureStream(30);
+  const combinedStream = new MediaStream([
+    ...canvasStream.getVideoTracks(),
+    ...audioDest.stream.getAudioTracks()
+  ]);
+
+  const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
+    ? "video/webm;codecs=vp9,opus"
+    : "video/webm";
+  const recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 3500000 });
+  const chunks = [];
+  recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+  // Match video length to the exact human voice duration (+0.8s outro buffer)
+  const totalDuration = Math.max(8000, (decodedAudio.duration + 0.8) * 1000);
+  const slideDuration = totalDuration / slides.length;
+  const startTime = performance.now();
+
+  recorder.start();
+  audioSource.start(0);
+  showFpjRisingToast("Recording Reel with human voice-over...");
+
+  await new Promise(resolve => {
+    function drawFrame(now) {
+      const elapsed = now - startTime;
+      if (elapsed >= totalDuration) {
+        recorder.stop();
+        resolve();
+        return;
+      }
+
+      const slideIdx = Math.min(slides.length - 1, Math.floor(elapsed / slideDuration));
+      const slideProgress = (elapsed % slideDuration) / slideDuration;
+      const img = slides[slideIdx];
+
+      ctx.fillStyle = "#0b0b0c";
+      ctx.fillRect(0, 0, 720, 1280);
+
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.filter = "blur(24px)";
+      ctx.drawImage(img, -60, 0, 840, 1280);
+      ctx.restore();
+
+      const scale = 1 + slideProgress * 0.07;
+      const targetW = 720 * scale;
+      const targetH = (img.height / img.width) * targetW;
+      const drawX = (720 - targetW) / 2;
+      const drawY = (1280 - targetH) / 2 - 40;
+      ctx.drawImage(img, drawX, drawY, targetW, targetH);
+
+      const topGrad = ctx.createLinearGradient(0, 0, 0, 260);
+      topGrad.addColorStop(0, "rgba(0,0,0,0.85)");
+      topGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(0, 0, 720, 260);
+
+      const botGrad = ctx.createLinearGradient(0, 880, 0, 1280);
+      botGrad.addColorStop(0, "rgba(0,0,0,0)");
+      botGrad.addColorStop(1, "rgba(0,0,0,0.92)");
+      ctx.fillStyle = botGrad;
+      ctx.fillRect(0, 880, 720, 400);
+
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(40, 58, 12, 42);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px sans-serif";
+      ctx.fillText("FPJ CAR DISPLAY • DAVAO CITY", 66, 89);
+
+          // Auto-wrap long vehicle titles onto 2 lines so nothing gets cut off
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 34px sans-serif";
+    const words = title.split(" ");
+    const titleLines = [];
+    let currentLine = "";
+    for (const word of words) {
+      const testLine = currentLine ? currentLine + " " + word : word;
+      if (ctx.measureText(testLine).width > 635 && currentLine) {
+        titleLines.push(currentLine);
+        currentLine = word;
+      } else {
+        currentLine = testLine;
+      }
+    }
+    if (currentLine) titleLines.push(currentLine);
+
+    const visibleLines = titleLines.slice(0, 2);
+    const titleStartY = visibleLines.length > 1 ? 1000 : 1040;
+    visibleLines.forEach((line, idx) => {
+      ctx.fillText(line, 42, titleStartY + idx * 42);
+    });
+
+      if (price > 0) {
+        ctx.fillStyle = "#34d399";
+        ctx.font = "bold 44px sans-serif";
+        ctx.fillText(`₱${price.toLocaleString()}`, 42, 1105);
+
+        ctx.fillStyle = "#d1d5db";
+        ctx.font = "26px sans-serif";
+        ctx.fillText(`30% DP: ₱${dp30.toLocaleString()}  •  Est. ₱${monthly36.toLocaleString()}/mo`, 42, 1152);
+      }
+
+      ctx.fillStyle = "#f87171";
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText("📍 Watusi St., Buhangin  •  fpjcardisplay.pages.dev", 42, 1210);
+
+      requestAnimationFrame(drawFrame);
+    }
+    requestAnimationFrame(drawFrame);
+  });
+
+  await new Promise(r => { recorder.onstop = r; });
+  try { await audioCtx.close(); } catch (e) {}
+
+  const blob = new Blob(chunks, { type: "video/webm" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${title.replace(/[^a-z0-9]+/gi, "_")}_${reelLang}_Reel.webm`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  if (btn) {
+    btn.dataset.generated = "true";
+    btn.innerHTML = checkSvg;
+    btn.classList.add("border-emerald-500/40", "bg-emerald-950/20");
+  }
+  showFpjRisingToast("Human voice Reel downloaded & caption copied!");
+}
 </script>
 </body>
 </html>
