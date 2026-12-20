@@ -8377,7 +8377,16 @@ function clearAdminPhotoScan() {
       type="button"
       id="fpjAiToggleBtn"
       style="display:flex !important; align-items:center; gap:10px; padding:12px 20px; border-radius:9999px; background:rgba(38, 38, 42, 0.58); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:#ffffff; font-weight:700; font-size:13px; border:1px solid rgba(255, 255, 255, 0.2); box-shadow:0 10px 28px rgba(0, 0, 0, 0.5); cursor:pointer; transition:all 0.2s ease;">
-      <span style="width:8px; height:8px; border-radius:9999px; background:#dc2626; display:inline-block; animation:fpjCrimsonBlink 1.3s infinite ease-in-out;"></span>
+              <svg class="fpj-robot-head" width="26" height="26" viewBox="0 0 24 24" fill="none" style="flex-shrink:0; filter:drop-shadow(0 0 6px rgba(220,38,38,0.45));">
+      <line x1="12" y1="2.2" x2="12" y2="5.5" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="12" cy="2" r="1.6" fill="#ef4444" style="animation:fpjCrimsonBlink 1.3s infinite ease-in-out;"/>
+      <rect x="3.5" y="5.5" width="17" height="14" rx="7" fill="#e4e4e7" stroke="#3f3f46" stroke-width="1.2"/>
+      <rect x="1.5" y="10.2" width="2.2" height="5" rx="1.1" fill="#dc2626"/>
+      <rect x="20.3" y="10.2" width="2.2" height="5" rx="1.1" fill="#dc2626"/>
+      <rect x="6" y="8.8" width="12" height="6.8" rx="3.4" fill="#120f0f"/>
+      <circle cx="9.6" cy="12.2" r="1.5" fill="#ffffff" style="animation:fpjCrimsonBlink 1.8s infinite ease-in-out;"/>
+      <circle cx="14.4" cy="12.2" r="1.5" fill="#ffffff" style="animation:fpjCrimsonBlink 1.8s infinite ease-in-out;"/>
+    </svg>
       <span>Ask FPJ AI</span>
     </button>
 
@@ -8396,10 +8405,10 @@ function clearAdminPhotoScan() {
       </div>
 
       <div id="fpjAiMessages" style="padding:16px; height:270px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5;">
-        <div style="padding:12px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(255,255,255,0.07); color:#e4e4e7;">
+        <div class="fpj-ai-rise-1" style="padding:12px 14px; border-radius:16px 16px 16px 4px; background:#141010; border:1px solid rgba(255,255,255,0.07); color:#e4e4e7;">
           Hi! I'm the <strong>FPJ Car Display AI</strong>. Ask me about available units, budget recommendations, or monthly installment estimates!
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:6px; padding-top:2px;">
+        <div class="fpj-ai-rise-2" style="display:flex; flex-wrap:wrap; gap:6px; padding-top:2px;">
           <button type="button" data-q="What SUVs or pickups are available right now?" class="fpj-ai-chip" style="padding:6px 11px; border-radius:9999px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); color:#d4d4d8; font-size:11px; cursor:pointer;">
             Available SUVs &amp; Pickups?
           </button>
@@ -8433,16 +8442,103 @@ function clearAdminPhotoScan() {
   `;
 
   document.body.appendChild(wrapper);
+    const aiAnimStyle = document.createElement("style");
+  aiAnimStyle.textContent = `
+    @keyframes fpjChatMsgRise {
+      0% { opacity: 0; transform: translateY(18px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .fpj-ai-rise-1 { opacity: 0; }
+    .fpj-ai-rise-2 { opacity: 0; }
+    .fpj-ai-open .fpj-ai-rise-1 {
+      animation: fpjChatMsgRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+    }
+    .fpj-ai-open .fpj-ai-rise-2 {
+      animation: fpjChatMsgRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+    }
+          @keyframes fpjRobotLook {
+      0%   { transform: translate(0px, 0px) rotate(0deg); }
+      14%  { transform: translate(-2.5px, 0px) rotate(-6deg); }
+      30%  { transform: translate(-2.5px, 0px) rotate(-6deg); }
+      46%  { transform: translate(2.5px, 0px) rotate(6deg); }
+      62%  { transform: translate(2.5px, 0px) rotate(6deg); }
+      72%  { transform: translate(0px, 0px) rotate(0deg); }
+      78%  { transform: translate(0px, -5px) rotate(0deg); }
+      84%  { transform: translate(0px, 0px) rotate(0deg); }
+      90%  { transform: translate(0px, -5px) rotate(0deg); }
+      96%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+    }
+    .fpj-robot-head {
+      animation: fpjRobotLook 5.2s ease-in-out infinite;
+      transform-origin: center;
+    }
+`;
+  document.head.appendChild(aiAnimStyle);
 
   const box = document.getElementById("fpjAiChatBox");
   const input = document.getElementById("fpjAiInput");
   const messagesEl = document.getElementById("fpjAiMessages");
   const sendBtn = document.getElementById("fpjAiSendBtn");
 
+      function playSoftEngineStart() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      if (ctx.state === "suspended") ctx.resume();
+      const now = ctx.currentTime;
+
+      // Sleek 2-note luxury car dashboard welcome chime (audible on all phone & laptop speakers)
+      const notes = [
+        { freq: 587.33, start: 0.00, dur: 0.35, gain: 0.14 }, // D5 (warm ignition wake-up)
+        { freq: 880.00, start: 0.11, dur: 0.55, gain: 0.16 }  // A5 (clean showroom chime)
+      ];
+
+      notes.forEach(n => {
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+        overtone.type = "triangle";
+        overtone.frequency.setValueAtTime(n.freq * 2, now + n.start);
+
+        const overtoneGain = ctx.createGain();
+        overtoneGain.gain.setValueAtTime(0.18, now + n.start);
+
+        gainNode.gain.setValueAtTime(0.0001, now + n.start);
+        gainNode.gain.linearRampToValueAtTime(n.gain, now + n.start + 0.02);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+
+        osc.connect(gainNode);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        osc.start(now + n.start);
+        overtone.start(now + n.start);
+        osc.stop(now + n.start + n.dur + 0.05);
+        overtone.stop(now + n.start + n.dur + 0.05);
+      });
+
+      setTimeout(() => { try { ctx.close(); } catch (e) {} }, 900);
+    } catch (e) {}
+  }
+
   function toggleChat() {
     const isHidden = box.style.display === "none";
     box.style.display = isHidden ? "flex" : "none";
-    if (isHidden) input.focus();
+    if (isHidden) {
+      box.classList.remove("fpj-ai-open");
+      void box.offsetWidth;
+      box.classList.add("fpj-ai-open");
+      playSoftEngineStart();
+      input.focus();
+    } else {
+      box.classList.remove("fpj-ai-open");
+    }
   }
 
   document.getElementById("fpjAiToggleBtn").addEventListener("click", toggleChat);
