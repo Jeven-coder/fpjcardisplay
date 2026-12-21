@@ -9698,7 +9698,7 @@ updateFpjButtonCircleProgress(btn, 10);
   const ctx = canvas.getContext("2d");
 
   const drawSlideFrame = (frameIdx) => {
-    const slideIdx = Math.min(slides.length - 1, Math.floor(frameIdx / slideFrames));
+    const slideIdx = Math.max(0, Math.min(slides.length - 1, Math.floor(frameIdx / slideFrames) || 0));
     const slideProgress = (frameIdx % slideFrames) / slideFrames;
     const img = slides[slideIdx];
 
@@ -9716,12 +9716,14 @@ updateFpjButtonCircleProgress(btn, 10);
       }
     }
 
-    const scale = 1 + slideProgress * 0.07;
-    const targetW = 720 * scale;
-    const targetH = (img.height / img.width) * targetW;
-    const drawX = (720 - targetW) / 2;
-    const drawY = (1280 - targetH) / 2 - 40;
-    ctx.drawImage(img, drawX, drawY, targetW, targetH);
+        if (img && img.width && img.height) {
+      const scale = 1 + slideProgress * 0.07;
+      const targetW = 720 * scale;
+      const targetH = (img.height / img.width) * targetW;
+      const drawX = (720 - targetW) / 2;
+      const drawY = (1280 - targetH) / 2 - 40;
+      ctx.drawImage(img, drawX, drawY, targetW, targetH);
+    }
 
     const topGrad = ctx.createLinearGradient(0, 0, 0, 260);
     topGrad.addColorStop(0, "rgba(0,0,0,0.85)");
