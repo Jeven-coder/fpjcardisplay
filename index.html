@@ -9583,6 +9583,29 @@ function updateFpjButtonCircleProgress(btn, pct) {
     '</div>';
 }
  
+async function fixWebmDurationHeader(blob, durationMs) {
+  if (!blob || !blob.type.includes("webm")) return blob;
+  try {
+    const buf = await blob.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    const searchLimit = Math.min(bytes.length - 12, 4096);
+    for (let i = 0; i < searchLimit; i++) {
+      if (bytes[i] === 0x44 && bytes[i + 1] === 0x89) {
+        const sizeByte = bytes[i + 2];
+        const view = new DataView(buf);
+        if (sizeByte === 0x84) {
+          view.setFloat32(i + 3, durationMs, false);
+          return new Blob([buf], { type: blob.type });
+        } else if (sizeByte === 0x88) {
+          view.setFloat64(i + 3, durationMs, false);
+          return new Blob([buf], { type: blob.type });
+        }
+      }
+    }
+  } catch (e) {}
+  return blob;
+}
+
 async function generateFpjVehicleReel(car, { price, dp30, monthly36, checkSvg, btn, reelLang = "english" }) {
   const title = (car.title || car.name || "Featured Unit").toUpperCase();
   const rawPhotos = Array.isArray(car.images) && car.images.length
@@ -9951,7 +9974,8 @@ updateFpjButtonCircleProgress(btn, 10);
 
         await stopPromise;
     try { await fbAudioCtx.close(); } catch (e) {}
-    videoBlob = new Blob(chunks, { type: recorder.mimeType || mimeType || "video/mp4" });
+        const rawBlob = new Blob(chunks, { type: recorder.mimeType || mimeType || "video/webm" });
+    videoBlob = await fixWebmDurationHeader(rawBlob, durationSec * 1000);
   }
 
   if (!videoBlob || videoBlob.size < 1000) {
