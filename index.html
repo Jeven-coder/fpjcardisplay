@@ -9768,7 +9768,8 @@ updateFpjButtonCircleProgress(btn, 10);
   showFpjRisingToast("Encoding MP4 Reel: 0%...");
 
     // 3. Fast Native MP4 Encoding with Automatic Mobile Fallback
-  const canUseWebCodecsMp4 = Boolean(
+    const canUseWebCodecsMp4 = Boolean(
+    !isMobileDevice &&
     window.Mp4Muxer &&
     typeof VideoEncoder !== "undefined" &&
     typeof AudioEncoder !== "undefined"
