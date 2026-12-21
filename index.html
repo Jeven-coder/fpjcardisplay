@@ -9687,7 +9687,8 @@ updateFpjButtonCircleProgress(btn, 10);
   const decodedAudio = await audioCtx.decodeAudioData(audioArrayBuffer);
   try { await audioCtx.close(); } catch (e) {}
 
-  const durationSec = Math.max(8, decodedAudio.duration + 0.8);
+  const minSlideDuration = Math.max(12, slides.length * 2.5);
+  const durationSec = Math.max(minSlideDuration, decodedAudio.duration + 1.5);
   const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   const fps = isMobileDevice ? 24 : 30;
   const totalFrames = Math.ceil(durationSec * fps);
@@ -9922,32 +9923,31 @@ updateFpjButtonCircleProgress(btn, 10);
 
     const totalMs = durationSec * 1000;
     const startTime = performance.now();
-    let lastPct = -1;
-
-    recorder.start(250);
+        recorder.start(250);
     try { audioSource.start(0); } catch (e) {}
 
+    const frameIntervalMs = Math.round(1000 / fps);
+    let currentFrame = 0;
+    let lastPct = -1;
+
     await new Promise(resolve => {
-      function step(now) {
-        const elapsed = now - startTime;
-        const pct = Math.min(99, Math.round((elapsed / totalMs) * 100));
+      const timer = setInterval(() => {
+        drawSlideFrame(currentFrame);
+        const pct = Math.min(99, Math.round(((currentFrame + 1) / totalFrames) * 100));
         if (pct !== lastPct && (pct % 5 === 0 || pct === 99)) {
           lastPct = pct;
           updateFpjButtonCircleProgress(btn, pct);
         }
-        if (elapsed >= totalMs) {
+        currentFrame++;
+        if (currentFrame >= totalFrames) {
+          clearInterval(timer);
           if (recorder.state !== "inactive") {
             try { recorder.stop(); } catch (e) {}
           }
           resolve();
-          return;
         }
-        const frameIdx = Math.min(totalFrames - 1, Math.floor((elapsed / 1000) * fps));
-        drawSlideFrame(frameIdx);
-        requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    });
+      }, frameIntervalMs);
+    }); 
 
         await stopPromise;
     try { await fbAudioCtx.close(); } catch (e) {}
