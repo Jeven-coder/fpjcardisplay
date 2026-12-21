@@ -9951,7 +9951,7 @@ updateFpjButtonCircleProgress(btn, 10);
 
         await stopPromise;
     try { await fbAudioCtx.close(); } catch (e) {}
-    videoBlob = new Blob(chunks, { type: chosenMime });
+    videoBlob = new Blob(chunks, { type: recorder.mimeType || mimeType || "video/mp4" });
   }
 
   if (!videoBlob || videoBlob.size < 1000) {
