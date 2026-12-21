@@ -9702,7 +9702,20 @@ updateFpjButtonCircleProgress(btn, 10);
     const slideProgress = (frameIdx % slideFrames) / slideFrames;
     const img = slides[slideIdx];
 
-    ctx.drawImage(blurredSlides[slideIdx], 0, 0, 720, 1280);
+        const bgCanvas = (typeof blurredSlides !== "undefined" && blurredSlides[slideIdx]) ? blurredSlides[slideIdx] : null;
+    if (bgCanvas) {
+      ctx.drawImage(bgCanvas, 0, 0, 720, 1280);
+    } else {
+      ctx.fillStyle = "#0b0b0c";
+      ctx.fillRect(0, 0, 720, 1280);
+      if (img) {
+        ctx.save();
+        ctx.globalAlpha = 0.25;
+        ctx.drawImage(img, -60, 0, 840, 1280);
+        ctx.restore();
+      }
+    }
+
     const scale = 1 + slideProgress * 0.07;
     const targetW = 720 * scale;
     const targetH = (img.height / img.width) * targetW;
