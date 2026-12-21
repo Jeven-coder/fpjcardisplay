@@ -9933,25 +9933,42 @@ updateFpjButtonCircleProgress(btn, 10);
       requestAnimationFrame(step);
     });
 
-    await stopPromise;
+        await stopPromise;
     try { await fbAudioCtx.close(); } catch (e) {}
-    videoBlob = new Blob(chunks, { type: nativeMp4 ? "video/mp4" : "video/webm" });
+    videoBlob = new Blob(chunks, { type: chosenMime });
   }
 
-  // Trigger reliable download on both mobile & desktop
+  if (!videoBlob || videoBlob.size < 1000) {
+    showFpjRisingToast("Mobile browser blocked video encoding. Try Chrome on Android or Safari on iOS 16+.");
+    return;
+  }
+
+  // Trigger reliable download / Save Video on both mobile & desktop
+  const fileName = title.replace(/[^a-z0-9]+/gi, "_") + "_" + reelLang + "_Reel." + fileExt;
+  const videoFile = new File([videoBlob], fileName, { type: videoBlob.type || "video/mp4" });
+
+  // 1. Standard anchor download (works on Desktop & Android Chrome)
   const url = URL.createObjectURL(videoBlob);
   const a = document.createElement("a");
   a.style.display = "none";
   a.href = url;
-  a.download = title.replace(/[^a-z0-9]+/gi, "_") + "_" + reelLang + "_Reel." + fileExt;
+  a.download = fileName;
   document.body.appendChild(a);
   a.click();
+
+  // 2. On iPhone/iPad Safari (where a.click() on blob URLs is often ignored), open Share -> Save Video
+  if (isMobileDevice && navigator.canShare && navigator.canShare({ files: [videoFile] })) {
+    try {
+      await navigator.share({ files: [videoFile], title: fileName });
+    } catch (e) {}
+  }
+
   setTimeout(() => {
     a.remove();
     URL.revokeObjectURL(url);
-  }, 4000);
+  }, 10000);
 
-    updateFpjButtonCircleProgress(btn, 100);
+  updateFpjButtonCircleProgress(btn, 100);
   await new Promise(r => setTimeout(r, 250));
   if (btn) {
     btn.dataset.generated = "true";
