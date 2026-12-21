@@ -3223,9 +3223,16 @@ function buildShopAllCardsHtml(items) {
           <article onclick="openLightbox(${art.id}, false)" class="art-card fpj-glass-card w-full rounded-2xl border border-white/10 hover:border-crimson/50 p-4 flex flex-col justify-between cursor-pointer transition-all duration-300 group">
             <!-- Top Row: Status Pill + Compare + Heart -->
             <div class="flex items-center justify-between gap-2 z-10">
-              <span class="px-2.5 py-1 rounded-full ${art.sold ? 'bg-crimson/20 text-crimson border border-crimson/40' : 'bg-white/[0.06] text-[#E3DCDE] border border-white/10'} text-[11px] font-semibold tracking-wide">
-                ${condLabel}
-              </span>
+  <div class="flex items-center gap-1.5 flex-wrap">
+    <span class="px-2.5 py-1 rounded-full ${art.sold ? 'bg-crimson/20 text-crimson border border-crimson/40' : 'bg-white/[0.06] text-[#E3DCDE] border border-white/10'} text-[11px] font-semibold tracking-wide">
+      ${condLabel}
+    </span>
+    ${art.reserved && !art.sold ? `
+      <span class="px-2.5 py-1 rounded-full bg-[#132a20] border border-[#22c55e]/30 text-[11px] font-semibold text-[#4ade80] tracking-wide">
+        Reserved
+      </span>
+    ` : ''}
+  </div>
 
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="event.stopPropagation(); toggleFpjCompare(${art.id})" class="px-2.5 py-1 rounded-full border text-[11px] font-semibold flex items-center gap-1.5 transition-colors ${isCompared ? 'bg-crimson text-white border-crimson' : 'bg-white/[0.05] hover:bg-white/10 text-[#E3DCDE] border-white/10'}">
@@ -4902,6 +4909,7 @@ function persistState() {
             brand: row.brand || "",
             edition: row.edition || "New Release",
             bestseller: Boolean(row.bestseller),
+            reserved: Boolean(row.reserved),
             sold: Boolean(row.sold),
             listedAt: row.listed_at || "",
             adminNote: row.admin_note || "",
@@ -4966,11 +4974,12 @@ function persistState() {
     mileage: String(p.mileage || ""),
     fuel_type: p.fuel_type || "",
     brand: p.brand || "",
-    edition: p.edition || "New Release",
-    bestseller: Boolean(p.bestseller),
-    sold: Boolean(p.sold),
-    listed_at: p.listedAt || "",
-    image_url: p.imageUrl || "",
+        edition: p.edition || "New Release",
+        bestseller: Boolean(p.bestseller),
+        sold: Boolean(p.sold),
+        reserved: Boolean(p.reserved),
+        listed_at: p.listedAt || "",
+        image_url: p.imageUrl || "",
     studio_cover_url: p.studioCoverUrl || "",
     images: Array.isArray(p.images) ? p.images : [],
     media: Array.isArray(p.media) ? p.media : [],
@@ -5608,7 +5617,46 @@ function persistState() {
       if (typeof renderAdminSalesChart === "function") renderAdminSalesChart();
       showToast(prod.sold ? `Moved "${prod.title}" to Sold Vehicles Catalog` : `Restored "${prod.title}" to Active Catalog`);
     }
+function toggleStatusDropdown(event, id) {
+  event.stopPropagation();
+  const targetMenu = document.getElementById(`statusMenu-${id}`);
+  if (!targetMenu) return;
+  const isHidden = targetMenu.classList.contains('hidden');
 
+  document.querySelectorAll('.status-dropdown-menu').forEach(m => m.classList.add('hidden'));
+  if (isHidden) targetMenu.classList.remove('hidden');
+}
+
+document.addEventListener('click', () => {
+  document.querySelectorAll('.status-dropdown-menu').forEach(m => m.classList.add('hidden'));
+});
+
+async function setVehicleQuickStatus(id, choice) {
+  document.querySelectorAll('.status-dropdown-menu').forEach(m => m.classList.add('hidden'));
+  if (!(await requireLocalAdminSession())) return;
+
+  const prod = ARTWORKS.find(p => String(p.id) === String(id));
+  if (!prod) return;
+
+  if (choice === 'sold') {
+    prod.reserved = false;
+    await toggleSoldVehicle(prod.id);
+    return;
+  }
+
+  // Toggle "Reserved" on/off while keeping unit in Active Catalog
+  const nextReserved = !(prod.reserved && !prod.sold);
+  prod.reserved = nextReserved;
+  prod.sold = false;
+  delete prod.soldAt;
+
+  persistState();
+  showToast(
+    nextReserved
+      ? `Marked "${prod.title}" as Reserved`
+      : `Removed Reserved status from "${prod.title}"`
+  );
+}
     function toggleEditProduct(id) {
       if (editingProductId === id) {
         editingProductId = null;
@@ -5765,9 +5813,27 @@ function persistState() {
               }
             </button>
 
-            <button type="button" onclick="toggleSoldVehicle(${p.id})" class="px-3 py-1.5 rounded-lg border font-bold transition-colors ${p.sold ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'theme-surface theme-border hover:border-crimson theme-text-primary'}">
-              ${p.sold ? "✓ SOLD" : "Mark Sold"}
-            </button>
+            <div class="relative inline-block">
+  <button type="button" onclick="toggleStatusDropdown(event, '${p.id}')"
+    class="px-3 py-1.5 rounded-lg border font-bold transition-colors flex items-center gap-1.5 ${p.sold ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : p.reserved ? 'bg-[#132a20] border-[#22c55e]/40 text-[#4ade80]' : 'theme-surface theme-border theme-text-primary hover:border-crimson'}">
+    <span>${p.sold ? '✓ SOLD' : p.reserved ? 'Reserved' : 'Mark Sold'}</span>
+    <span class="text-[10px] opacity-75">▾</span>
+  </button>
+  <div id="statusMenu-${p.id}" class="status-dropdown-menu hidden absolute right-0 mt-1.5 w-40 rounded-xl bg-[#18181b] border border-zinc-700 shadow-2xl z-50 overflow-hidden">
+    <button type="button" onclick="setVehicleQuickStatus('${p.id}', 'reserved')"
+      class="w-full text-left px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between hover:bg-zinc-800 transition ${p.reserved && !p.sold ? 'text-[#4ade80] bg-[#132a20]/60' : 'text-zinc-200'}">
+      <span>${p.reserved && !p.sold ? '✓ Unreserve' : 'Reserved'}</span>
+      <span class="w-2 h-2 rounded-full bg-[#4ade80]"></span>
+    </button>
+    <div class="border-t border-zinc-800"></div>
+    <button type="button" onclick="setVehicleQuickStatus('${p.id}', 'sold')"
+      class="w-full text-left px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between hover:bg-zinc-800 transition text-zinc-200">
+      <span>Sold</span>
+      <span class="w-2 h-2 rounded-full bg-red-500"></span>
+    </button>
+  </div>
+</div>
+
             <button type="button" onclick="toggleEditProduct(${p.id})" class="px-3 py-1.5 rounded-lg theme-surface border theme-border hover:border-crimson text-xs font-bold theme-text-primary transition-colors">
               ${isEditing ? "Cancel" : "Edit"}
             </button>
@@ -9581,33 +9647,50 @@ updateFpjButtonCircleProgress(btn, 10);
     img.src = src;
   })));
 
+  const ttsController = new AbortController();
+  const ttsTimer = setTimeout(() => ttsController.abort(), 15000);
   const fetchVoicePromise = fetch(workerTtsUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: voiceScript })
+    body: JSON.stringify({ text: voiceScript }),
+    signal: ttsController.signal
   }).then(async res => {
+    clearTimeout(ttsTimer);
     if (!res.ok) throw new Error("TTS failed");
     return await res.arrayBuffer();
   });
-
   const [loadedImgs, audioArrayBuffer] = await Promise.all([loadPhotosPromise, fetchVoicePromise]);
-  const slides = loadedImgs.filter(Boolean);
+    const slides = loadedImgs.filter(Boolean);
   if (!slides.length) {
     showFpjRisingToast("Could not load vehicle photos");
     return;
   }
 
-    // 2. Decode ElevenLabs MP3 audio into raw PCM samples
+  // Pre-render blurred backgrounds ONCE per photo (eliminates mobile CPU freeze)
+  const blurredSlides = slides.map(img => {
+    const off = document.createElement("canvas");
+    off.width = 720;
+    off.height = 1280;
+    const octx = off.getContext("2d");
+    octx.fillStyle = "#0b0b0c";
+    octx.fillRect(0, 0, 720, 1280);
+    octx.globalAlpha = 0.28;
+    try { octx.filter = "blur(20px)"; } catch (e) {}
+    octx.drawImage(img, -60, 0, 840, 1280);
+    return off;
+  });
+
+  // 2. Decode ElevenLabs MP3 audio into raw PCM samples
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   const audioCtx = new AudioCtx();
   const decodedAudio = await audioCtx.decodeAudioData(audioArrayBuffer);
   try { await audioCtx.close(); } catch (e) {}
 
   const durationSec = Math.max(8, decodedAudio.duration + 0.8);
-  const fps = 30;
+  const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const fps = isMobileDevice ? 24 : 30;
   const totalFrames = Math.ceil(durationSec * fps);
   const slideFrames = totalFrames / slides.length;
-
   const canvas = document.createElement("canvas");
   canvas.width = 720;
   canvas.height = 1280;
@@ -9618,15 +9701,7 @@ updateFpjButtonCircleProgress(btn, 10);
     const slideProgress = (frameIdx % slideFrames) / slideFrames;
     const img = slides[slideIdx];
 
-    ctx.fillStyle = "#0b0b0c";
-    ctx.fillRect(0, 0, 720, 1280);
-
-    ctx.save();
-    ctx.globalAlpha = 0.28;
-    ctx.filter = "blur(24px)";
-    ctx.drawImage(img, -60, 0, 840, 1280);
-    ctx.restore();
-
+    ctx.drawImage(blurredSlides[slideIdx], 0, 0, 720, 1280);
     const scale = 1 + slideProgress * 0.07;
     const targetW = 720 * scale;
     const targetH = (img.height / img.width) * targetW;
@@ -9758,22 +9833,25 @@ updateFpjButtonCircleProgress(btn, 10);
         audioData.close();
       }
 
-      let lastPct = -1;
-      for (let f = 0; f < totalFrames; f++) {
-        drawSlideFrame(f);
-        const timestamp = Math.round((f / fps) * 1_000_000);
-        const videoFrame = new VideoFrame(canvas, { timestamp });
-        videoEncoder.encode(videoFrame, { keyFrame: f % 60 === 0 });
-        videoFrame.close();
+        let lastPct = -1;
+  for (let f = 0; f < totalFrames; f++) {
+    while (videoEncoder.encodeQueueSize > 6) {
+      await new Promise(r => setTimeout(r, 15));
+    }
 
-        const pct = Math.min(99, Math.round(((f + 1) / totalFrames) * 100));
-        if (pct !== lastPct && (pct % 5 === 0 || pct === 99)) {
-          lastPct = pct;
-          updateFpjButtonCircleProgress(btn, pct);
-        }
+    drawSlideFrame(f);
+    const timestamp = Math.round((f / fps) * 1_000_000);
+    const videoFrame = new VideoFrame(canvas, { timestamp });
+    videoEncoder.encode(videoFrame, { keyFrame: f % (fps * 2) === 0 });
+    videoFrame.close();
 
-        if (f % 15 === 0) await new Promise(r => setTimeout(r, 0));
-      }
+    const pct = Math.min(99, Math.round(((f + 1) / totalFrames) * 100));
+    if (pct !== lastPct && (pct % 5 === 0 || pct === 99)) {
+      lastPct = pct;
+      updateFpjButtonCircleProgress(btn, pct);
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
 
       await videoEncoder.flush();
       await audioEncoder.flush();
@@ -9787,15 +9865,21 @@ updateFpjButtonCircleProgress(btn, 10);
   }
 
   // Fallback for phones/browsers where AAC AudioEncoder isn't supported
-  if (!videoBlob) {
+    if (!videoBlob) {
     const fbAudioCtx = new AudioCtx();
-    if (fbAudioCtx.state === "suspended") await fbAudioCtx.resume();
+    if (fbAudioCtx.state === "suspended") {
+      await Promise.race([
+        fbAudioCtx.resume().catch(() => {}),
+        new Promise(r => setTimeout(r, 1500))
+      ]);
+    }
     const audioDest = fbAudioCtx.createMediaStreamDestination();
     const audioSource = fbAudioCtx.createBufferSource();
     audioSource.buffer = decodedAudio;
     audioSource.connect(audioDest);
 
-    const canvasStream = canvas.captureStream(30);
+    drawSlideFrame(0);
+    const canvasStream = canvas.captureStream(fps);
     const combinedStream = new MediaStream([
       ...canvasStream.getVideoTracks(),
       ...audioDest.stream.getAudioTracks()
@@ -9814,12 +9898,17 @@ updateFpjButtonCircleProgress(btn, 10);
     const chunks = [];
     recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
 
+    const stopPromise = new Promise(r => {
+      recorder.onstop = r;
+      setTimeout(r, Math.ceil((durationSec + 3) * 1000));
+    });
+
     const totalMs = durationSec * 1000;
     const startTime = performance.now();
     let lastPct = -1;
 
-    recorder.start();
-    audioSource.start(0);
+    recorder.start(250);
+    try { audioSource.start(0); } catch (e) {}
 
     await new Promise(resolve => {
       function step(now) {
@@ -9830,7 +9919,9 @@ updateFpjButtonCircleProgress(btn, 10);
           updateFpjButtonCircleProgress(btn, pct);
         }
         if (elapsed >= totalMs) {
-          recorder.stop();
+          if (recorder.state !== "inactive") {
+            try { recorder.stop(); } catch (e) {}
+          }
           resolve();
           return;
         }
@@ -9841,7 +9932,7 @@ updateFpjButtonCircleProgress(btn, 10);
       requestAnimationFrame(step);
     });
 
-    await new Promise(r => { recorder.onstop = r; });
+    await stopPromise;
     try { await fbAudioCtx.close(); } catch (e) {}
     videoBlob = new Blob(chunks, { type: nativeMp4 ? "video/mp4" : "video/webm" });
   }
