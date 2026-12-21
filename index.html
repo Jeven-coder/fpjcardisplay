@@ -9461,7 +9461,8 @@ Include:
       await generateFpjVehicleReel(car, { price, dp30, monthly36, checkSvg, btn, reelLang });
     } catch (err) {
       if (btn) btn.innerHTML = "!";
-      showFpjRisingToast("Reel error — check vehicle photos");
+          alert("Reel Error: " + (err?.message || err));
+    showFpjRisingToast("Reel error: " + (err?.message || err));
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -9943,30 +9944,38 @@ updateFpjButtonCircleProgress(btn, 10);
     return;
   }
 
-  // Trigger reliable download / Save Video on both mobile & desktop
-  const fileName = title.replace(/[^a-z0-9]+/gi, "_") + "_" + reelLang + "_Reel." + fileExt;
-  const videoFile = new File([videoBlob], fileName, { type: videoBlob.type || "video/mp4" });
-
-  // 1. Standard anchor download (works on Desktop & Android Chrome)
+    const fileName = title.replace(/[^a-z0-9]+/gi, "_") + "_" + reelLang + "_Reel." + fileExt;
   const url = URL.createObjectURL(videoBlob);
-  const a = document.createElement("a");
-  a.style.display = "none";
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
 
-  // 2. On iPhone/iPad Safari (where a.click() on blob URLs is often ignored), open Share -> Save Video
-  if (isMobileDevice && navigator.canShare && navigator.canShare({ files: [videoFile] })) {
-    try {
-      await navigator.share({ files: [videoFile], title: fileName });
-    } catch (e) {}
-  }
+  // Remove any old download bar
+  const oldBar = document.getElementById("fpjMobileDownloadBar");
+  if (oldBar) oldBar.remove();
 
-  setTimeout(() => {
-    a.remove();
-    URL.revokeObjectURL(url);
-  }, 10000);
+  // Create a direct tappable download bar (Android Chrome ALWAYS allows real user taps)
+  const bar = document.createElement("div");
+  bar.id = "fpjMobileDownloadBar";
+  bar.style.cssText = "position:fixed;bottom:16px;left:16px;right:16px;z-index:99999;background:#10b981;color:#052e16;padding:14px 16px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,0.6);font-family:sans-serif;";
+  bar.innerHTML = `
+    <div style="font-size:13px;font-weight:700;line-height:1.2;">
+      ✓ Video Ready (${(videoBlob.size / (1024 * 1024)).toFixed(1)} MB)
+      <div style="font-size:11px;font-weight:500;opacity:0.85;">Tap Save to download to phone</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <a href="${url}" download="${fileName}"
+        style="background:#052e16;color:#fff;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;text-decoration:none;">
+        Save Video
+      </a>
+      <button type="button" onclick="this.closest('#fpjMobileDownloadBar').remove()"
+        style="background:transparent;border:none;color:#052e16;font-size:18px;font-weight:700;padding:4px 6px;">
+        &times;
+      </button>
+    </div>
+  `;
+  document.body.appendChild(bar);
+
+  // Also try automatic click for desktop
+  const autoLink = bar.querySelector("a");
+  if (!isMobileDevice && autoLink) autoLink.click();
 
   updateFpjButtonCircleProgress(btn, 100);
   await new Promise(r => setTimeout(r, 250));
@@ -9975,7 +9984,7 @@ updateFpjButtonCircleProgress(btn, 10);
     btn.innerHTML = checkSvg;
     btn.classList.add("border-emerald-500/40", "bg-emerald-950/20");
   }
-  showFpjRisingToast(fileExt.toUpperCase() + " Reel downloaded & caption copied!");
+  showFpjRisingToast("Reel ready! Tap Save Video below.");
 }
 </script>
 </body>
