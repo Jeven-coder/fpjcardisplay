@@ -9833,12 +9833,14 @@ if (paddedLength > decodedAudio.length) {
   if (canUseWebCodecsMp4) {
     try {
       const sampleRate = decodedAudio.sampleRate;
-      const numberOfChannels = Math.min(2, decodedAudio.numberOfChannels);
+            const numberOfChannels = Math.min(2, decodedAudio.numberOfChannels);
 
       const muxer = new Mp4Muxer.Muxer({
+        target: new Mp4Muxer.ArrayBufferTarget(),
         video: { codec: "avc", width: 720, height: 1280, frameRate: fps },
         audio: { codec: "aac", numberOfChannels, sampleRate },
-        fastStart: "in-memory"
+        fastStart: "in-memory",
+        firstTimestampBehavior: "offset"
       });
 
       const videoEncoder = new VideoEncoder({
@@ -9846,10 +9848,10 @@ if (paddedLength > decodedAudio.length) {
         error: e => { throw e; }
       });
       videoEncoder.configure({
-        codec: "avc1.4d002a",
+        codec: "avc1.42001f",
         width: 720,
         height: 1280,
-        bitrate: 3_500_000,
+        bitrate: 2_500_000,
         framerate: fps
       });
 
@@ -9864,22 +9866,28 @@ if (paddedLength > decodedAudio.length) {
         bitrate: 128_000
       });
 
-      const totalSamples = decodedAudio.length;
-      const chunkSize = sampleRate;
-      for (let offset = 0; offset < totalSamples; offset += chunkSize) {
-        const length = Math.min(chunkSize, totalSamples - offset);
-        const planarData = new Float32Array(length * numberOfChannels);
+      // Encode planar f32 PCM in exact 1024-sample AAC frames with microsecond timestamps
+      const totalSamples = Math.ceil(durationSec * sampleRate);
+      const chunkSamples = 1024;
+      for (let offset = 0; offset < totalSamples; offset += chunkSamples) {
+        const frames = Math.min(chunkSamples, totalSamples - offset);
+        const planar = new Float32Array(frames * numberOfChannels);
         for (let ch = 0; ch < numberOfChannels; ch++) {
-          const chData = decodedAudio.getChannelData(ch);
-          planarData.set(chData.subarray(offset, offset + length), ch * length);
+          const src = decodedAudio.getChannelData(Math.min(ch, decodedAudio.numberOfChannels - 1));
+          const dstStart = ch * frames;
+          for (let i = 0; i < frames; i++) {
+            const idx = offset + i;
+            planar[dstStart + i] = idx < src.length ? src[idx] : 0;
+          }
         }
+        const audioTimestampUs = Math.round((offset / sampleRate) * 1_000_000);
         const audioData = new AudioData({
           format: "f32-planar",
           sampleRate,
-          numberOfFrames: length,
+          numberOfFrames: frames,
           numberOfChannels,
-          timestamp: Math.round((offset / sampleRate) * 1_000_000),
-          data: planarData
+          timestamp: audioTimestampUs,
+          data: planar
         });
         audioEncoder.encode(audioData);
         audioData.close();
