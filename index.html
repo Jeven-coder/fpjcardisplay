@@ -9828,6 +9828,7 @@ if (paddedLength > decodedAudio.length) {
 
   let videoBlob = null;
   let fileExt = "mp4";
+  let usedPath = "MediaRecorder";
 
   if (canUseWebCodecsMp4) {
     try {
@@ -9835,8 +9836,7 @@ if (paddedLength > decodedAudio.length) {
       const numberOfChannels = Math.min(2, decodedAudio.numberOfChannels);
 
       const muxer = new Mp4Muxer.Muxer({
-        target: new Mp4Muxer.ArrayBufferTarget(),
-        video: { codec: "avc", width: 720, height: 1280 },
+        video: { codec: "avc", width: 720, height: 1280, frameRate: fps },
         audio: { codec: "aac", numberOfChannels, sampleRate },
         fastStart: "in-memory"
       });
@@ -9893,7 +9893,8 @@ if (paddedLength > decodedAudio.length) {
 
     drawSlideFrame(f);
     const timestamp = Math.round((f / fps) * 1_000_000);
-    const videoFrame = new VideoFrame(canvas, { timestamp });
+    const frameDurationUs = Math.round(1_000_000 / fps);
+    const videoFrame = new VideoFrame(canvas, { timestamp, duration: frameDurationUs });
     videoEncoder.encode(videoFrame, { keyFrame: f % (fps * 2) === 0 });
     videoFrame.close();
 
@@ -9905,13 +9906,14 @@ if (paddedLength > decodedAudio.length) {
     }
   }
 
-      await videoEncoder.flush();
+                 await videoEncoder.flush();
       await audioEncoder.flush();
       muxer.finalize();
-
       videoBlob = new Blob([muxer.target.buffer], { type: "video/mp4" });
       fileExt = "mp4";
+      usedPath = "Mp4Muxer";
     } catch (err) {
+      alert("Mp4Muxer failed: " + (err?.message || err));
       videoBlob = null;
     }
   }
@@ -10007,7 +10009,7 @@ if (paddedLength > decodedAudio.length) {
   bar.style.cssText = "position:fixed;bottom:16px;left:16px;right:16px;z-index:99999;background:#10b981;color:#052e16;padding:14px 16px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,0.6);font-family:sans-serif;";
   bar.innerHTML = `
     <div style="font-size:13px;font-weight:700;line-height:1.2;">
-      ✓ Video Ready (${(videoBlob.size / (1024 * 1024)).toFixed(1)} MB)
+      ✓ ${usedPath} (${fileExt}, ${durationSec.toFixed(1)}s, ${(videoBlob.size / (1024 * 1024)).toFixed(1)} MB)
       <div style="font-size:11px;font-weight:500;opacity:0.85;">Tap Save to download to phone</div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
