@@ -5864,7 +5864,6 @@ async function setVehicleQuickStatus(id, choice) {
       const noteVal = noteInput ? noteInput.value.trim() : "";
       const descRaw = document.getElementById(`edit-desc-${id}`).value.replace(/\r\n/g, "\n");
       const descVal = descRaw.trim().length > 0 ? descRaw : "";
-      const bestsellerVal = document.getElementById(`edit-best-${id}`).checked;
 
       const uploadedMedia = getPhotoListForTarget(id).filter(m => m && m.url);
       const nextMedia = uploadedMedia.length > 0 ? uploadedMedia.map(m => ({ ...m })) : [{ type: "image", url: ETSY_THUMBNAIL }];
@@ -5885,8 +5884,6 @@ async function setVehicleQuickStatus(id, choice) {
         adminNote: noteVal,
         description: descVal || prod.description,
         bestseller: bestsellerVal,
-        edition: bestsellerVal ? "Bestseller" : "Showroom Unit",
-        media: nextMedia,
         images: nextImages,
         imageUrl: nextImageUrl,
         studioCoverUrl: (window.editDraftStudioCovers && window.editDraftStudioCovers[id]) || prod.studioCoverUrl || ""
@@ -6059,11 +6056,7 @@ async function setVehicleQuickStatus(id, choice) {
                   <input type="file" id="editPhotoFileInput-${p.id}" accept="image/*,video/*" multiple class="hidden" onchange="handlePhotoFilesSelected(event, ${p.id})" />
                 </div>
                 <textarea id="edit-desc-${p.id}" rows="4" placeholder="Paste or type vehicle description (auto-preserves spaces &amp; Enter line breaks)" class="w-full px-3 py-2 rounded-lg theme-elevated border theme-border theme-text-primary text-xs whitespace-pre-wrap resize-y focus:outline-none focus:border-crimson">${(p.description || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
-                <div class="flex items-center justify-between pt-1">
-                  <label class="inline-flex items-center gap-2 font-semibold theme-text-secondary cursor-pointer">
-                    <input id="edit-best-${p.id}" type="checkbox" ${p.bestseller ? "checked" : ""} class="accent-crimson" />
-                    <span>Mark as Bestseller</span>
-                  </label>
+                  <div class="flex items-center justify-end pt-1">
                   <button type="button" onclick="saveEditedProduct(${p.id})" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-crimson to-burgundy text-white font-bold uppercase tracking-wider text-[11px]">
                     Save Changes
                   </button>
