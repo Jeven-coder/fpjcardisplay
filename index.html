@@ -9586,7 +9586,12 @@ Include:
     id: "reel",
     label: "#5: AI Voice-Over Photo Slideshow Reel",
     desc: "Auto-generates vertical video with this car's exact photos, specs & realistic voice-over"
-  }
+  },
+     {
+      id: "poster",
+      label: "#6: Auto-Generated Promo Poster (PNG)",
+      desc: "Builds a 1080×1080 square flyer with this car's photos, specs, price & live showroom contact details"
+    },
 ];
 
     let selectedId = "marketplace";
@@ -9682,8 +9687,12 @@ Include:
     });
   });
 
-    document.getElementById("fpjConfirmGeneratePostBtn").addEventListener("click", async () => {
+        document.getElementById("fpjConfirmGeneratePostBtn").addEventListener("click", async () => {
       overlay.remove();
+      if (selectedId === "poster") {
+        await generateAndDownloadVehiclePoster(car);
+        return;
+      }
       await runFpjPostGeneration(car, selectedId, btnEl || document.getElementById(`fbGenBtn_${productId}`), selectedReelLang);
     });
   };
@@ -10426,6 +10435,414 @@ function runAiPossessSearchBar() {
       fpjPossessRunning = false;
     };
   };
+}
+
+const DEFAULT_DEALER_INFO = {
+  topLine: "FPJ CAR",
+  subLine: "DISPLAY",
+  location: "",
+  phone: "",
+  paymentLine: ""
+};
+
+function getLiveDealerInfo() {
+  const aboutEl = document.querySelector('#about, [data-page="about"]');
+  const footerEl = document.querySelector("footer");
+  const scopedText = [aboutEl?.innerText, footerEl?.innerText, document.body?.innerText]
+    .filter(Boolean)
+    .join("\n");
+
+  const phoneMatch = scopedText.match(
+    /(?:\+63\s?9\d{2}|09\d{2})[\s-]?\d{3}[\s-]?\d{4}|\(\d{2,3}\)\s?\d{3}[\s-]?\d{4}/
+  );
+
+  const addressLine = scopedText
+    .split(/\r?\n/)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .find(
+      (line) =>
+        line.length >= 6 &&
+        line.length <= 72 &&
+        !/^https?:/i.test(line) &&
+        /\b(st\.?|street|ave\.?|avenue|rd\.?|road|blvd\.?|highway|hwy|brgy\.?|barangay|purok|sitio|city|municipality|davao|biliran|kawayan|naval|leyte|cebu|manila)\b/i.test(
+          line
+        )
+    );
+
+  const terms = [];
+  if (/\bcash\b/i.test(scopedText)) terms.push("CASH");
+  if (/\bfinancing|installment|loan\b/i.test(scopedText)) terms.push("FINANCING");
+  if (/\btrade[\s-]?in|swap\b/i.test(scopedText)) terms.push("TRADE-IN");
+
+  return {
+    topLine: DEFAULT_DEALER_INFO.topLine,
+    subLine: DEFAULT_DEALER_INFO.subLine,
+    location: (DEFAULT_DEALER_INFO.location || addressLine || "").toUpperCase(),
+    phone: DEFAULT_DEALER_INFO.phone || (phoneMatch ? phoneMatch[0].trim() : ""),
+    paymentLine: DEFAULT_DEALER_INFO.paymentLine || terms.join("  •  ")
+  };
+}
+
+function fitFontText(ctx, text, maxWidth, startSize, minSize, stylePrefix = "italic 900") {
+  let size = startSize;
+  while (size > minSize) {
+    ctx.font = `${stylePrefix} ${size}px system-ui, -apple-system, sans-serif`;
+    if (ctx.measureText(text).width <= maxWidth) break;
+    size -= 2;
+  }
+  ctx.font = `${stylePrefix} ${size}px system-ui, -apple-system, sans-serif`;
+  return size;
+}
+
+function loadPosterImage(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function drawCoverImage(ctx, img, x, y, w, h, radius = 0) {
+  ctx.save();
+  ctx.beginPath();
+  if (radius > 0) ctx.roundRect(x, y, w, h, radius);
+  else ctx.rect(x, y, w, h);
+  ctx.clip();
+
+  if (!img) {
+    ctx.fillStyle = "#18181b";
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    return;
+  }
+
+  const imgRatio = img.width / img.height;
+  const boxRatio = w / h;
+  let drawW = w;
+  let drawH = h;
+  let offsetX = x;
+  let offsetY = y;
+
+  if (imgRatio > boxRatio) {
+    drawW = h * imgRatio;
+    offsetX = x - (drawW - w) / 2;
+  } else {
+    drawH = w / imgRatio;
+    offsetY = y - (drawH - h) / 2;
+  }
+
+  ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+  ctx.restore();
+}
+
+function drawSkewBanner(ctx, x, y, w, h, skew, fill, strokeColor = null, strokeWidth = 0) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x + skew, y);
+  ctx.lineTo(x + w + skew, y);
+  ctx.lineTo(x + w, y + h);
+  ctx.lineTo(x, y + h);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (strokeColor && strokeWidth > 0) {
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = strokeWidth;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function collectVehiclePhotos(art) {
+  const urls = [];
+  const pushUrl = (item) => {
+    if (!item) return;
+    if (typeof item === "string") urls.push(item);
+    else if (typeof item === "object") {
+      const candidate = item.url || item.src || item.image || item.image_url;
+      if (typeof candidate === "string") urls.push(candidate);
+    }
+  };
+
+  pushUrl(art.image);
+  pushUrl(art.image_url);
+  if (Array.isArray(art.media)) art.media.forEach(pushUrl);
+  if (Array.isArray(art.images)) art.images.forEach(pushUrl);
+  if (Array.isArray(art.gallery)) art.gallery.forEach(pushUrl);
+
+  const unique = [...new Set(urls.filter(Boolean))];
+  while (unique.length > 0 && unique.length < 4) {
+    unique.push(unique[unique.length - 1]);
+  }
+  return unique.slice(0, 4);
+}
+function getAccuratePosterSpecs(art) {
+  const desc = String(art?.description || "");
+  const readField = (pattern) =>
+    typeof extractLabeledField === "function" ? extractLabeledField(desc, pattern) : "";
+
+  const year =
+    typeof getVehicleYear === "function"
+      ? getVehicleYear(art)
+      : String(art?.year || readField("Year")).match(/\b(19|20)\d{2}\b/)?.[0] || "";
+
+  const transmission = String(
+    art?.transmission || art?.gearbox || readField("Transmission")
+  ).trim();
+  const fuel = String(
+    art?.fuel || art?.fuelType || art?.fuel_type || readField("Fuel(?:\\s*Type)?")
+  ).trim();
+  const mileageRaw = String(
+    art?.mileage || art?.odometer || readField("Mileage|Odometer")
+  ).trim();
+  const mileage = mileageRaw
+    ? /km/i.test(mileageRaw)
+      ? mileageRaw
+      : `${mileageRaw} km`
+    : "";
+  const color = String(art?.color || readField("Color|Exterior")).trim();
+  const category = String(art?.category || "").trim();
+
+  const pills = [transmission, fuel, mileage, color || category]
+    .map((v) => v.trim())
+    .filter(Boolean)
+    .slice(0, 3);
+
+  const rawPrice = Number(String(art?.basePrice ?? art?.price ?? "").replace(/[^\d.]/g, ""));
+  const priceLabel = art?.sold
+    ? "SOLD UNIT"
+    : Number.isFinite(rawPrice) && rawPrice > 0
+      ? `₱${rawPrice.toLocaleString("en-PH")}`
+      : "MESSAGE FOR PRICE";
+
+  const cleanTitle = String(art?.title || "SHOWROOM UNIT")
+    .replace(/\b(19|20)\d{2}\b/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
+
+  return { year, cleanTitle, pills, priceLabel };
+}
+
+async function generateAndDownloadVehiclePoster(art) {
+  if (!art) return;
+
+  const dealer = getLiveDealerInfo();
+  const specs = getAccuratePosterSpecs(art);
+
+  const W = 1080;
+  const H = 1080;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#09090b";
+  ctx.fillRect(0, 0, W, H);
+
+  const topGlow = ctx.createRadialGradient(860, 110, 40, 860, 110, 480);
+  topGlow.addColorStop(0, "rgba(220, 38, 38, 0.36)");
+  topGlow.addColorStop(1, "rgba(220, 38, 38, 0)");
+  ctx.fillStyle = topGlow;
+  ctx.fillRect(0, 0, W, H);
+
+  const bottomGlow = ctx.createRadialGradient(210, 930, 40, 210, 930, 440);
+  bottomGlow.addColorStop(0, "rgba(220, 38, 38, 0.28)");
+  bottomGlow.addColorStop(1, "rgba(220, 38, 38, 0)");
+  ctx.fillStyle = bottomGlow;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(24, 24, W - 48, H - 48, 28);
+  ctx.stroke();
+  ctx.restore();
+
+  drawSkewBanner(ctx, -36, 20, 110, 10, 26, "#dc2626");
+  drawSkewBanner(ctx, 956, 1048, 150, 10, -26, "#dc2626");
+
+  const photoUrls = collectVehiclePhotos(art);
+  const loaded = await Promise.all(photoUrls.map(loadPosterImage));
+
+  drawCoverImage(ctx, loaded[0], 358, 144, 668, 336, 18);
+  ctx.save();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(358, 144, 668, 336, 18);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "italic 900 42px system-ui, -apple-system, sans-serif";
+  ctx.fillText(dealer.topLine, 56, 86);
+  ctx.fillStyle = "#ff2e43";
+  ctx.font = "italic 800 22px system-ui, -apple-system, sans-serif";
+  ctx.fillText(dealer.subLine, 58, 116);
+
+  const saleGrad = ctx.createLinearGradient(480, 44, 1010, 116);
+  saleGrad.addColorStop(0, "#dc2626");
+  saleGrad.addColorStop(1, "#991b1b");
+  drawSkewBanner(ctx, 480, 44, 520, 72, 24, saleGrad, "rgba(255, 255, 255, 0.35)", 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "italic 900 46px system-ui, -apple-system, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(art.sold ? "SOLD UNIT" : "FOR SALE", 752, 96);
+  ctx.textAlign = "left";
+  let cursorY = 156;
+  if (specs.year) {
+    drawSkewBanner(ctx, 54, cursorY, 256, 40, 12, "rgba(220, 38, 38, 0.22)", "#ff2e43", 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "italic 800 22px system-ui, -apple-system, sans-serif";
+    ctx.fillText(`${specs.year} MODEL`, 76, cursorY + 28);
+    cursorY += 76;
+  } else {
+    cursorY += 32;
+  }
+
+  const words = specs.cleanTitle.split(/\s+/).filter(Boolean);
+  const titleLines = [];
+  let currentLine = "";
+  ctx.font = "italic 900 36px system-ui, -apple-system, sans-serif";
+  for (const w of words) {
+    const candidate = currentLine ? `${currentLine} ${w}` : w;
+    if (ctx.measureText(candidate).width > 274 && currentLine) {
+      titleLines.push(currentLine);
+      currentLine = w;
+    } else {
+      currentLine = candidate;
+    }
+  }
+  if (currentLine) titleLines.push(currentLine);
+
+  const visibleLines = titleLines.slice(0, 3);
+  if (titleLines.length > 3) {
+    visibleLines[2] = `${visibleLines[2]} ${titleLines.slice(3).join(" ")}`;
+  }
+
+  ctx.fillStyle = "#ffffff";
+  for (const textLine of visibleLines) {
+    fitFontText(ctx, textLine, 274, 36, 22, "italic 900");
+    ctx.fillText(textLine, 56, cursorY);
+    cursorY += 40;
+  }
+
+  let pillY = Math.max(cursorY + 6, 336);
+  for (const pill of specs.pills) {
+    if (pillY > 442) break;
+    const label = pill.toUpperCase();
+    drawSkewBanner(
+      ctx,
+      54,
+      pillY,
+      262,
+      36,
+      10,
+      "rgba(255, 255, 255, 0.06)",
+      "rgba(255, 255, 255, 0.26)",
+      1.5
+    );
+    ctx.fillStyle = "#f4f4f5";
+    fitFontText(ctx, label, 226, 18, 13, "italic 800");
+    ctx.fillText(label, 72, pillY + 24);
+    pillY += 44;
+  }
+
+  const insetY = 508;
+  const insetW = 310;
+  const insetH = 214;
+  const gap = 21;
+  const startX = 54;
+  for (let i = 0; i < 3; i += 1) {
+    const x = startX + i * (insetW + gap);
+    drawCoverImage(ctx, loaded[i + 1], x, insetY, insetW, insetH, 14);
+    ctx.save();
+    ctx.strokeStyle = i === 1 ? "rgba(255, 46, 67, 0.7)" : "rgba(255, 255, 255, 0.18)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, insetY, insetW, insetH, 14);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const priceGrad = ctx.createLinearGradient(96, 754, 964, 846);
+  priceGrad.addColorStop(0, "#b91c1c");
+  priceGrad.addColorStop(0.5, "#dc2626");
+  priceGrad.addColorStop(1, "#991b1b");
+  drawSkewBanner(ctx, 96, 754, 868, 92, 26, priceGrad, "rgba(255, 255, 255, 0.35)", 2);
+  drawSkewBanner(ctx, 68, 766, 18, 68, 20, "rgba(255, 255, 255, 0.22)");
+  drawSkewBanner(ctx, 984, 766, 18, 68, 20, "rgba(255, 255, 255, 0.22)");
+
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  fitFontText(ctx, specs.priceLabel, 800, 58, 34, "italic 900");
+  ctx.fillText(specs.priceLabel, W / 2, 819);
+
+  if (dealer.paymentLine) {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+    fitFontText(ctx, dealer.paymentLine, 920, 28, 18, "italic 800");
+    ctx.fillText(dealer.paymentLine, W / 2, 896);
+  }
+
+  drawSkewBanner(
+    ctx,
+    220,
+    918,
+    620,
+    52,
+    18,
+    "rgba(255, 255, 255, 0.08)",
+    "rgba(255, 46, 67, 0.65)",
+    2
+  );
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "italic 800 28px system-ui, -apple-system, sans-serif";
+  ctx.fillText("MESSAGE FPJ CAR DISPLAY", W / 2, 954);
+
+  const footerLine = [dealer.location, dealer.phone].filter(Boolean).join("   •   ");
+  if (footerLine) {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+    fitFontText(ctx, footerLine, 920, 24, 16, "700");
+    ctx.fillText(footerLine, W / 2, 1022);
+  }
+  ctx.textAlign = "left";
+
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png", 1));
+  if (!blob) return;
+
+  const safeName = String(art.title || "vehicle")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  const fileName = `${specs.year ? `${specs.year}-` : ""}${safeName || "vehicle"}-fb-poster.png`;
+  const file = new File([blob], fileName, { type: "image/png" });
+
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: `${specs.year ? `${specs.year} ` : ""}${specs.cleanTitle}`
+      });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
 }
 </script>
 </body>
