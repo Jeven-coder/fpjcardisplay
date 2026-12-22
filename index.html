@@ -75,6 +75,14 @@
 }
 
 @media (max-width: 767px) {
+  #page-about,
+  [data-page="about"],
+  .page-about,
+  section:has(button[onclick*="navigateToPage('shop')"]):has(iframe) {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
   #page-about > div,
   [data-page="about"] > div,
   .page-about > div,
@@ -83,12 +91,18 @@
     border-radius: 24px !important;
     overflow: hidden !important;
     background-clip: padding-box !important;
+    padding-bottom: 0 !important;
     background-image: radial-gradient(
       circle at 88% 92%,
       rgba(220, 38, 38, 0.24) 0%,
       rgba(220, 38, 38, 0.08) 32%,
       rgba(220, 38, 38, 0) 68%
     ) !important;
+  }
+
+  div:has(> button[onclick*="navigateToPage('shop')"]):has(> button) {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
   }
 }
 
@@ -1321,7 +1335,6 @@ html:not(.dark) #testimonialsGrid > * h4 {
 
       <div class="flex items-center justify-between gap-3 mb-8">
         <div id="collections" class="flex items-center gap-2.5 overflow-x-auto pb-2 no-scrollbar flex-1"></div>
-      
       </div>
 
       <div id="galleryPanViewport" onmouseenter="pauseGalleryPan()" onmouseleave="resumeGalleryPan()" class="relative overflow-x-auto cursor-grab active:cursor-grabbing select-none pb-4" style="scrollbar-width: thin;">
@@ -3218,7 +3231,68 @@ document.addEventListener("keydown", (event) => {
   }
 });
 document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
-        function renderGallery(items) {
+function extractLabeledField(text, label) {
+  const re = new RegExp(`^\\s*${label}\\s*:\\s*([^\\n\\r]+)`, "im");
+  return String(text || "").match(re)?.[1]?.trim() || "";
+}
+
+function getVehicleYear(art) {
+  const direct = String(art?.year || extractLabeledField(art?.description, "Year")).match(/\b(19|20)\d{2}\b/);
+  if (direct) return direct[0];
+  const fallback = String(art?.title || "").match(/\b(19|20)\d{2}\b/);
+  return fallback ? fallback[0] : "";
+}
+
+function buildVehicleSearchText(art) {
+  const desc = String(art?.description || "");
+  const year = getVehicleYear(art);
+  const transmission = String(
+    art?.transmission || art?.gearbox || extractLabeledField(desc, "Transmission")
+  ).toLowerCase();
+  const fuel = String(
+    art?.fuel || art?.fuelType || art?.fuel_type || extractLabeledField(desc, "Fuel(?:\\s*Type)?")
+  ).toLowerCase();
+  const mileage = String(
+    art?.mileage || art?.odometer || extractLabeledField(desc, "Mileage|Odometer")
+  );
+  const color = String(
+    art?.color || extractLabeledField(desc, "Color|Exterior")
+  );
+  const brand = String(
+    art?.brand || art?.artist || extractLabeledField(desc, "Brand|Make")
+  );
+  const model = String(
+    art?.model || extractLabeledField(desc, "Model|Variant|Trim")
+  );
+  const condition = art?.sold ? "sold" : String(art?.edition || art?.condition || "");
+
+  const parts = [
+    art?.title,
+    brand,
+    model,
+    art?.category,
+    condition,
+    year,
+    transmission,
+    fuel,
+    mileage,
+    mileage.replace(/,/g, ""),
+    color,
+    art?.basePrice != null ? String(art.basePrice) : "",
+    desc
+      .replace(/data:image\/[^\s"']+/gi, "")
+      .replace(/https?:\/\/[^\s"']+/gi, "")
+  ];
+
+  if (/\bautomatic\b|\ba\/t\b/.test(transmission)) parts.push("automatic auto at a/t");
+  if (/\bmanual\b|\bm\/t\b/.test(transmission)) parts.push("manual mt m/t");
+  if (/\bgasoline\b|\bgas\b|\bpetrol\b/.test(fuel)) parts.push("gasoline gas petrol");
+  if (/\bdiesel\b/.test(fuel)) parts.push("diesel crdi");
+
+  return parts.filter(Boolean).join(" ").toLowerCase();
+}
+        
+function renderGallery(items) {
       const grid = document.getElementById("galleryGrid");
       const viewport = document.getElementById("galleryPanViewport");
       const panControls = document.getElementById("galleryPanControls");
@@ -3483,10 +3557,42 @@ function buildShopAllCardsHtml(items) {
 
       let filtered = ARTWORKS.filter(art => {
         const matchesCat = activeCategory === "Sold Vehicles" ? Boolean(art.sold) : (!art.sold && (activeCategory === "All Works" || art.category === activeCategory));
-        const matchesQuery = !query ||
-          (art.title || "").toLowerCase().includes(query) ||
-          (art.artist || art.brand || "").toLowerCase().includes(query) ||
-          (art.category || "").toLowerCase().includes(query);
+                const groups = query
+      .split(",")
+      .map((g) => g.trim().split(/\s+/).filter(Boolean))
+      .filter((g) => g.length > 0);
+    const haystack = buildVehicleSearchText(art);
+    const carYear = getVehicleYear(art);
+    const carTrans = String(
+      art.transmission || art.gearbox || extractLabeledField(art.description, "Transmission")
+    ).toLowerCase();
+    const carFuel = String(
+      art.fuel || art.fuelType || art.fuel_type || extractLabeledField(art.description, "Fuel(?:\\s*Type)?")
+    ).toLowerCase();
+
+    const matchesToken = (word) => {
+      if (/^(19|20)\d{2}$/.test(word)) {
+        return carYear === word;
+      }
+      if (/^(manual|mt|m\/t)$/.test(word)) {
+        return /\bmanual\b|\bm\/t\b/.test(carTrans);
+      }
+      if (/^(automatic|auto|at|a\/t)$/.test(word)) {
+        return /\bautomatic\b|\ba\/t\b/.test(carTrans);
+      }
+      if (/^(gas|gasoline|petrol)$/.test(word)) {
+        return /\bgasoline\b|\bgas\b|\bpetrol\b/.test(carFuel);
+      }
+      if (word === "diesel") {
+        return /\bdiesel\b/.test(carFuel);
+      }
+      const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`).test(haystack);
+    };
+
+    const matchesQuery =
+      groups.length === 0 ||
+      groups.some((words) => words.every(matchesToken));
         return matchesCat && matchesQuery;
       });
 
@@ -6388,14 +6494,18 @@ async function setVehicleQuickStatus(id, choice) {
       if (window.location.hash !== `#/${target}` && window.location.hash !== "#fpj-admin") {
         history.replaceState(null, "", `#/${target}`);
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
-          if (target === "shop") {
+        if (target === "shop") {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+
     setTimeout(() => {
       if (typeof runAiPossessSearchBar === "function") {
         runAiPossessSearchBar();
       }
-    }, 320);
+    }, 80);
   } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
     const aiBtn =
       window.fpjPossessedAiBtn ||
       document.querySelector("#fpjAiToggleBtn, #ask-fpj-ai-btn, [data-ask-ai-btn]") ||
@@ -6404,7 +6514,7 @@ async function setVehicleQuickStatus(id, choice) {
       );
     if (aiBtn) {
       aiBtn.getAnimations().forEach((a) => a.cancel());
-            aiBtn.style.setProperty("display", "inline-flex", "important");
+      aiBtn.style.setProperty("display", "inline-flex", "important");
       aiBtn.style.setProperty("flex-direction", "row", "important");
       aiBtn.style.setProperty("align-items", "center", "important");
       aiBtn.style.setProperty("gap", "8px", "important");
