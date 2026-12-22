@@ -3204,35 +3204,67 @@ document.addEventListener("DOMContentLoaded", syncFpjFavoriteUI);
             grid.innerHTML = buildShopAllCardsHtml(items);
     }
 
+function getVehicleModelKey(item) {
+  const descBrand = item?.description?.match(/Brand:\s*([^\n\r]+)/i)?.[1] || "";
+  const brand = String(descBrand || item?.brand || "").trim().toLowerCase();
+  const model = String(item?.model || "").trim().toLowerCase();
+  if (model) return `${brand} ${model}`.trim();
+  const firstWord = String(item?.title || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, "")
+    .split(/\s+/)[0] || "";
+  return `${brand} ${firstWord}`.trim();
+}
+
+function getSoldCountByModelMap(allVehicles) {
+  const counts = new Map();
+  for (const v of allVehicles || []) {
+    if (!v || !v.sold) continue;
+    const key = getVehicleModelKey(v);
+    if (!key) continue;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return counts;
+}
+
 function buildShopAllCardsHtml(items) {
+  const soldModelCounts = getSoldCountByModelMap(typeof ARTWORKS !== "undefined" ? ARTWORKS : items);
   return items.map(art => {
-        const condLabel = art.sold ? "SOLD" : (art.edition && art.edition !== "Showroom Unit" ? art.edition : "Used");
-        const parsedBrand = (art.description?.match(/Brand:\s*([^\n\r]+)/i)?.[1] || art.brand || "").trim();
-        const parsedYear = (art.description?.match(/Year:\s*([^\n\r]+)/i)?.[1] || art.year || "").trim();
-        const parsedMileage = (art.description?.match(/Mileage:\s*([^\n\r]+)/i)?.[1] || art.mileage || "").toString().trim();
-        const parsedTrans = (art.description?.match(/Transmission:\s*([^\n\r]+)/i)?.[1] || art.transmission || "").trim();
-        const parsedFuel = (art.description?.match(/Fuel\s*Type:\s*([^\n\r]+)/i)?.[1] || art.fuel_type || "").trim();
+    const condLabel = art.sold ? "SOLD" : (art.edition && art.edition !== "Showroom Unit" ? art.edition : "Used");
+    const modelSoldCount = soldModelCounts.get(getVehicleModelKey(art)) || 0;
+    const isAutoBestseller = Boolean(art.bestseller) || modelSoldCount >= 3;
+    const parsedBrand = (art.description?.match(/Brand:\s*([^\n\r]+)/i)?.[1] || art.brand || "").trim();
+    const parsedYear = (art.description?.match(/Year:\s*([^\n\r]+)/i)?.[1] || art.year || "").trim();
+    const parsedMileage = (art.description?.match(/Mileage:\s*([^\n\r]+)/i)?.[1] || art.mileage || "").toString().trim();
+    const parsedTrans = (art.description?.match(/Transmission:\s*([^\n\r]+)/i)?.[1] || art.transmission || "").trim();
+    const parsedFuel = (art.description?.match(/Fuel\s*Type:\s*([^\n\r]+)/i)?.[1] || art.fuel_type || "").trim();
 
-        const formattedMileage = parsedMileage ? (parsedMileage.toLowerCase().includes("km") ? parsedMileage : `${parsedMileage} km`) : "";
-        const metaLine = [parsedYear, formattedMileage, parsedTrans].filter(Boolean).join(" • ") || (art.category || "Showroom Unit");
-        const rightSubLabel = parsedFuel || parsedBrand || art.artist || "";
-        const isFav = typeof isFpjFavorite === "function" ? isFpjFavorite(art.id) : false;
-        const isCompared = Array.isArray(window.fpjCompareIds) && window.fpjCompareIds.includes(art.id);
+    const formattedMileage = parsedMileage ? (parsedMileage.toLowerCase().includes("km") ? parsedMileage : `${parsedMileage} km`) : "";
+    const metaLine = [parsedYear, formattedMileage, parsedTrans].filter(Boolean).join(" • ") || (art.category || "Showroom Unit");
+    const rightSubLabel = parsedFuel || parsedBrand || art.artist || "";
+    const isFav = typeof isFpjFavorite === "function" ? isFpjFavorite(art.id) : false;
+    const isCompared = Array.isArray(window.fpjCompareIds) && window.fpjCompareIds.includes(art.id);
 
-        return `
-          <article onclick="openLightbox(${art.id}, false)" class="art-card fpj-glass-card w-full rounded-2xl border border-white/10 hover:border-crimson/50 p-4 flex flex-col justify-between cursor-pointer transition-all duration-300 group">
-            <!-- Top Row: Status Pill + Compare + Heart -->
-            <div class="flex items-center justify-between gap-2 z-10">
-  <div class="flex items-center gap-1.5 flex-wrap">
-    <span class="px-2.5 py-1 rounded-full ${art.sold ? 'bg-crimson/20 text-crimson border border-crimson/40' : 'bg-white/[0.06] text-[#E3DCDE] border border-white/10'} text-[11px] font-semibold tracking-wide">
-      ${condLabel}
-    </span>
-    ${art.reserved && !art.sold ? `
-      <span class="px-2.5 py-1 rounded-full bg-[#132a20] border border-[#22c55e]/30 text-[11px] font-semibold text-[#4ade80] tracking-wide">
-        Reserved
-      </span>
-    ` : ''}
-  </div>
+    return `
+      <article onclick="openLightbox(${art.id}, false)" class="art-card fpj-glass-card w-full rounded-2xl border border-white/10 hover:border-crimson/50 p-4 flex flex-col justify-between">
+        <!-- Top Row: Status Pill + Compare + Heart -->
+        <div class="flex items-center justify-between gap-2 z-10">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-2.5 py-1 rounded-full ${art.sold ? 'bg-crimson/20 text-crimson border border-crimson/40' : 'bg-white/[0.06] text-[#E3DCDE] border border-white/10'} text-[11px] font-semibold tracking-wide">
+              ${condLabel}
+            </span>
+            ${isAutoBestseller && !art.sold ? `
+              <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-[11px] font-semibold text-amber-300 tracking-wide">
+                Bestseller
+              </span>
+            ` : ''}
+            ${art.reserved && !art.sold ? `
+              <span class="px-2.5 py-1 rounded-full bg-[#132a20] border border-[#22c55e]/30 text-[11px] font-semibold text-[#4ade80] tracking-wide">
+                Reserved
+              </span>
+            ` : ''}
+          </div>
 
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="event.stopPropagation(); toggleFpjCompare(${art.id})" class="px-2.5 py-1 rounded-full border text-[11px] font-semibold flex items-center gap-1.5 transition-colors ${isCompared ? 'bg-crimson text-white border-crimson' : 'bg-white/[0.05] hover:bg-white/10 text-[#E3DCDE] border-white/10'}">
@@ -3268,7 +3300,7 @@ function buildShopAllCardsHtml(items) {
               ${(art.comparePrice && Number(art.comparePrice) > Number(art.basePrice))
                 ? `<span class="text-[11px] text-[#9E9597] line-through">₱${Number(art.comparePrice).toLocaleString("en-PH")}</span>`
                 : ""}
-              <div class="text-sm font-extrabold text-[#F9F6F6]">₱${Number(art.basePrice || 0).toLocaleString("en-PH")}</div>
+              <div class="text-sm font-extrabold ${(art.comparePrice && Number(art.comparePrice) > Number(art.basePrice)) ? 'text-crimson' : 'text-[#F9F6F6]'}">₱${Number(art.basePrice || 0).toLocaleString("en-PH")}</div>
             </div>
           `}
           <p class="text-[11px] text-[#9E9597] truncate mt-0.5">
