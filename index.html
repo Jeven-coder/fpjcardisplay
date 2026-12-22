@@ -48,6 +48,50 @@
   </script>
 
   <style>
+    .fpj-search-possess-wrap {
+  position: relative;
+}
+
+.fpj-search-possess-svg {
+  position: fixed;
+  pointer-events: none;
+  z-index: 35;
+  overflow: visible;
+}
+
+.fpj-search-possess-beam {
+  fill: none;
+  stroke: #ff2e43;
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px #ff1e38) drop-shadow(0 0 14px rgba(255, 30, 56, 0.75));
+}
+
+.fpj-search-possess-glow {
+  fill: none;
+  stroke: rgba(255, 46, 67, 0.35);
+  stroke-width: 6;
+  filter: blur(4px);
+}
+
+@media (max-width: 767px) {
+  #page-about > div,
+  [data-page="about"] > div,
+  .page-about > div,
+  section:has(button[onclick*="navigateToPage('shop')"]):has(iframe) {
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 24px !important;
+    overflow: hidden !important;
+    background-clip: padding-box !important;
+    background-image: radial-gradient(
+      circle at 88% 92%,
+      rgba(220, 38, 38, 0.24) 0%,
+      rgba(220, 38, 38, 0.08) 32%,
+      rgba(220, 38, 38, 0) 68%
+    ) !important;
+  }
+}
+
     .showroom-stage {
   position: relative;
   width: 100%;
@@ -6345,6 +6389,27 @@ async function setVehicleQuickStatus(id, choice) {
         history.replaceState(null, "", `#/${target}`);
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
+          if (target === "shop") {
+    setTimeout(() => {
+      if (typeof runAiPossessSearchBar === "function") {
+        runAiPossessSearchBar();
+      }
+    }, 320);
+  } else {
+    const aiBtn =
+      window.fpjPossessedAiBtn ||
+      document.querySelector("#fpjAiToggleBtn, #ask-fpj-ai-btn, [data-ask-ai-btn]") ||
+      Array.from(document.querySelectorAll("button, a")).find((el) =>
+        el.textContent.includes("Ask FPJ AI")
+      );
+    if (aiBtn) {
+      aiBtn.getAnimations().forEach((a) => a.cancel());
+            aiBtn.style.setProperty("display", "inline-flex", "important");
+      aiBtn.style.setProperty("flex-direction", "row", "important");
+      aiBtn.style.setProperty("align-items", "center", "important");
+      aiBtn.style.setProperty("gap", "8px", "important");
+    }
+  }
     }
 
     function renderTestimonials() {
@@ -10131,6 +10196,133 @@ if (paddedLength > decodedAudio.length) {
     btn.classList.add("border-emerald-500/40", "bg-emerald-950/20");
   }
   showFpjRisingToast("Reel ready! Tap Save Video below.");
+}
+</script>
+
+<script>
+let fpjPossessRunning = false;
+
+function runAiPossessSearchBar() {
+  if (fpjPossessRunning) return;
+
+  const aiBtn =
+    document.querySelector('#ask-fpj-ai-btn, [data-ask-ai-btn]') ||
+    Array.from(document.querySelectorAll('button, a')).find((el) =>
+      el.textContent.includes('Ask FPJ AI')
+    );
+
+  const searchInput = document.querySelector(
+    'input[placeholder*="Search make, model, trim"]'
+  );
+
+  if (!aiBtn || !searchInput) return;
+
+  const searchBox = searchInput.closest('div') || searchInput;
+  const startRect = aiBtn.getBoundingClientRect();
+  const targetRect = searchBox.getBoundingClientRect();
+
+  if (targetRect.width === 0 || targetRect.bottom < 0) return;
+
+  fpjPossessRunning = true;
+
+  const dx = targetRect.left + 8 - startRect.left;
+  const dy = targetRect.top + (targetRect.height - startRect.height) / 2 - startRect.top;
+
+  const flyIn = aiBtn.animate(
+    [
+      { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+      { transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.86)`, opacity: 0.95 }
+    ],
+    {
+      duration: 520,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'forwards'
+    }
+  );
+
+  flyIn.onfinish = () => {
+    aiBtn.animate(
+      [
+        { transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.86)`, opacity: 0.95 },
+        { transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.35)`, opacity: 0 }
+      ],
+      { duration: 180, easing: 'ease-in', fill: 'forwards' }
+    );
+
+    const rect = searchBox.getBoundingClientRect();
+    const radius = parseFloat(getComputedStyle(searchBox).borderRadius) || 12;
+    const svgNS = ['http:', '', 'www' + '.w3' + '.org', '2000', 'svg'].join('/');
+
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'fpj-search-possess-svg');
+    svg.style.left = `${rect.left}px`;
+    svg.style.top = `${rect.top}px`;
+    svg.style.width = `${rect.width}px`;
+    svg.style.height = `${rect.height}px`;
+    svg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
+
+    const makeRect = (className) => {
+      const r = document.createElementNS(svgNS, 'rect');
+      r.setAttribute('x', '1');
+      r.setAttribute('y', '1');
+      r.setAttribute('width', String(Math.max(0, rect.width - 2)));
+      r.setAttribute('height', String(Math.max(0, rect.height - 2)));
+      r.setAttribute('rx', String(radius));
+      r.setAttribute('ry', String(radius));
+      r.setAttribute('class', className);
+      return r;
+    };
+
+    const glow = makeRect('fpj-search-possess-glow');
+    const beam = makeRect('fpj-search-possess-beam');
+    svg.appendChild(glow);
+    svg.appendChild(beam);
+    document.body.appendChild(svg);
+
+    const perimeter = beam.getTotalLength();
+    const segment = perimeter * 0.24;
+
+    [glow, beam].forEach((el) => {
+      el.style.strokeDasharray = `${segment} ${perimeter}`;
+      el.style.strokeDashoffset = '0';
+    });
+
+    const laps = 2;
+    const lapDuration = 750;
+
+    glow.animate(
+      [
+        { strokeDashoffset: 0 },
+        { strokeDashoffset: -perimeter * laps }
+      ],
+      { duration: lapDuration * laps, easing: 'linear' }
+    );
+
+    const orbit = beam.animate(
+      [
+        { strokeDashoffset: 0 },
+        { strokeDashoffset: -perimeter * laps }
+      ],
+      { duration: lapDuration * laps, easing: 'linear' }
+    );
+
+        orbit.onfinish = () => {
+      svg.remove();
+      aiBtn.getAnimations().forEach((a) => a.cancel());
+
+            if (currentPage === "shop") {
+        window.fpjPossessedAiBtn = aiBtn;
+        aiBtn.style.setProperty("display", "none", "important");
+      } else {
+        aiBtn.style.setProperty("display", "inline-flex", "important");
+        aiBtn.style.setProperty("flex-direction", "row", "important");
+        aiBtn.style.setProperty("align-items", "center", "important");
+        aiBtn.style.setProperty("gap", "8px", "important");
+      }
+
+      fpjPossessRunning = false;
+    };
+  };
 }
 </script>
 </body>
