@@ -3533,11 +3533,16 @@ function buildShopAllCardsHtml(items) {
       const sortMode = document.getElementById("sortSelect").value;
 
       let filtered = ARTWORKS.filter(art => {
-        const matchesCat = activeCategory === "Sold Vehicles" ? Boolean(art.sold) : (!art.sold && (activeCategory === "All Works" || art.category === activeCategory));
-                const groups = query
+            const groups = query
       .split(",")
       .map((g) => g.trim().split(/\s+/).filter(Boolean))
       .filter((g) => g.length > 0);
+    const hasSearch = groups.length > 0;
+    const matchesCat = hasSearch
+      ? true
+      : activeCategory === "Sold Vehicles"
+        ? Boolean(art.sold)
+        : !art.sold && (activeCategory === "All Works" || art.category === activeCategory);
     const haystack = buildVehicleSearchText(art);
     const carYear = getVehicleYear(art);
     const carTrans = String(
@@ -3548,23 +3553,35 @@ function buildShopAllCardsHtml(items) {
     ).toLowerCase();
 
     const matchesToken = (word) => {
+      const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const prefixRe = new RegExp(`(^|[^a-z0-9])${escaped}`);
+
       if (/^(19|20)\d{2}$/.test(word)) {
         return carYear === word;
       }
-      if (/^(manual|mt|m\/t)$/.test(word)) {
+      if (/^(19|20)\d{0,1}$/.test(word)) {
+        return carYear.startsWith(word);
+      }
+      if (word.length >= 2 && "manual".startsWith(word)) {
         return /\bmanual\b|\bm\/t\b/.test(carTrans);
       }
-      if (/^(automatic|auto|at|a\/t)$/.test(word)) {
+      if (word.length >= 2 && "automatic".startsWith(word)) {
         return /\bautomatic\b|\ba\/t\b/.test(carTrans);
       }
-      if (/^(gas|gasoline|petrol)$/.test(word)) {
-        return /\bgasoline\b|\bgas\b|\bpetrol\b/.test(carFuel);
+      if (/^(mt|m\/t)$/.test(word)) {
+        return /\bmanual\b|\bm\/t\b/.test(carTrans);
       }
-      if (word === "diesel") {
+      if (/^(at|a\/t)$/.test(word)) {
+        return /\bautomatic\b|\ba\/t\b/.test(carTrans);
+      }
+      if (word.length >= 2 && "diesel".startsWith(word)) {
         return /\bdiesel\b/.test(carFuel);
       }
-      const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`).test(haystack);
+      if (word.length >= 2 && ("gasoline".startsWith(word) || "petrol".startsWith(word))) {
+        return /\bgasoline\b|\bgas\b|\bpetrol\b/.test(carFuel);
+      }
+
+      return prefixRe.test(haystack);
     };
 
     const matchesQuery =
