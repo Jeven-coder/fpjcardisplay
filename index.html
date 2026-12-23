@@ -5877,7 +5877,6 @@ async function setVehicleQuickStatus(id, choice) {
         listedAt: listedVal || prod.listedAt,
         adminNote: noteVal,
         description: descVal || prod.description,
-        bestseller: bestsellerVal,
         images: nextImages,
         imageUrl: nextImageUrl,
         studioCoverUrl: (window.editDraftStudioCovers && window.editDraftStudioCovers[id]) || prod.studioCoverUrl || ""
@@ -6945,10 +6944,11 @@ if (aboutMapLink) {
         p.items = nextItems;
       }
 
-      localStorage.setItem("fpjCarDisplayPagesV2", JSON.stringify(PAGE_CONTENT));
-      renderAllPagesContent();
-      showToast(`Saved "${p.label}" page`);
-    }
+        localStorage.setItem("fpjCarDisplayPagesV2", JSON.stringify(PAGE_CONTENT));
+  if (typeof persistState === "function") persistState();
+  renderAllPagesContent();
+  showToast(`Saved "${p.label}" page`);
+}
 
     function addAdminFaqItem() {
       if (!Array.isArray(PAGE_CONTENT.faq.items)) PAGE_CONTENT.faq.items = [];
