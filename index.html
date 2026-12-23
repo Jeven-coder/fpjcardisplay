@@ -2319,29 +2319,6 @@ html:not(.dark) #testimonialsGrid > * h4 {
           </div>
         </form>
 
-        <!-- Photo Status Scanner -->
-        <div class="mb-5 p-4 rounded-2xl border theme-border bg-black/20">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h4 class="text-xs font-extrabold uppercase tracking-wider theme-text-primary">Quick Photo Status Check</h4>
-              <p class="text-[11px] theme-text-muted mt-0.5">Upload a vehicle photo to instantly check if the unit is Available or Sold.</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <label for="adminPhotoScannerInput" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                </svg>
-                <span>Upload Photo</span>
-              </label>
-              <input id="adminPhotoScannerInput" type="file" accept="image/*" onchange="handleAdminPhotoScan(this)" class="hidden" />
-              <button id="adminPhotoScannerClearBtn" type="button" onclick="clearAdminPhotoScan()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold border theme-border theme-text-muted hover:text-white transition">
-                Clear
-              </button>
-            </div>
-          </div>
-          <div id="adminPhotoScannerResult" class="mt-3 hidden"></div>
-        </div>
-
         <!-- Active Catalog List -->
         <div>
           <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -9722,6 +9699,18 @@ Include:
  if (styleMode === "reel") {
     try {
       await generateFpjVehicleReel(car, { price, dp30, monthly36, checkSvg, btn, reelLang });
+            if (btn) {
+        btn.dataset.generated = "true";
+        btn.innerHTML = checkSvg;
+        btn.classList.add("border-emerald-500/40", "bg-emerald-950/20");
+      }
+      try {
+        const savedIds = JSON.parse(localStorage.getItem("fpj_fb_posted_ids") || "[]");
+        if (!savedIds.includes(String(car.id))) {
+          savedIds.push(String(car.id));
+          localStorage.setItem("fpj_fb_posted_ids", JSON.stringify(savedIds));
+        }
+      } catch (e) {}
     } catch (err) {
       if (btn) btn.innerHTML = "!";
           alert("Reel Error: " + (err?.message || err));
@@ -9803,18 +9792,11 @@ ${factLines}`;
           ta.remove();
         }
 
-        if (btn) {
-          btn.dataset.generated = "true";
+                if (btn && btn.dataset.generated !== "true") {
+          btn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/><circle cx="12" cy="12" r="4"/></svg>`;
+               } else if (btn) {
           btn.innerHTML = checkSvg;
-          btn.classList.add("border-emerald-500/40", "bg-emerald-950/20");
         }
-        try {
-          const savedIds = JSON.parse(localStorage.getItem("fpj_fb_posted_ids") || "[]");
-          if (!savedIds.includes(String(car.id))) {
-            savedIds.push(String(car.id));
-            localStorage.setItem("fpj_fb_posted_ids", JSON.stringify(savedIds));
-          }
-        } catch (e) {}
         showFpjRisingToast("Copy marketplace post");
             } else if (btn) {
         btn.innerHTML = btn.dataset.generated === "true" ? checkSvg : "!";
