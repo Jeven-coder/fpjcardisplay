@@ -9562,9 +9562,9 @@ Include:
         desc: "Complete specs, highlights, price & Davao showroom address"
       },
       {
-        id: "financing",
+            id: "financing",
         label: "#2: Financing & Monthly Installment Promo",
-        desc: "Highlights 30% down payment & estimated 36-month payment"
+        desc: "Highlights 30% down payment & estimated 12-, 24-, and 36-month payments"
       },
       {
         id: "short",
@@ -9779,9 +9779,17 @@ ${factLines}`;
       const moTxt = monthly36 > 0 ? `₱${monthly36.toLocaleString()}/mo` : "Flexible Terms";
       let caption = "";
 
-      if (styleMode === "financing") {
-        caption = `💳 EASY FINANCING PROMO: ${titleLine}\n\n• Cash Price: ${priceTxt}\n• 30% Down Payment: ${dpTxt}\n• Est. 36-Month Installment: ${moTxt}\n\n✅ Fast & Easy Approval\n✅ Cash, Financing, or Trade-in Accepted\n✅ Clean Papers & Ready for Transfer\n\n📍 Watusi Street, Buhangin, Davao City\n📩 Message us now to check your monthly computation!\n\n🌐 View full details & Loan Calculator: ${siteLink}`;
-      } else if (styleMode === "short") {
+     if (styleMode === "financing") {
+  const financed = Math.max(0, (price || 0) - (dp30 || 0));
+  const total36 = monthly36 > 0 ? monthly36 * 36 : 0;
+  const totalInterest = total36 > financed ? total36 - financed : 0;
+  const est12 = financed > 0 ? Math.round((financed + totalInterest * (12 / 36)) / 12) : 0;
+  const est24 = financed > 0 ? Math.round((financed + totalInterest * (24 / 36)) / 24) : 0;
+  const mo12Txt = est12 > 0 ? `₱${est12.toLocaleString()}/mo` : moTxt;
+  const mo24Txt = est24 > 0 ? `₱${est24.toLocaleString()}/mo` : moTxt;
+  caption = `💳 EASY FINANCING PROMO: ${titleLine}\n\n💵 Cash Price: ${priceTxt}\n💰 30% Down Payment: ${dpTxt}\n📆 Est. 12-Month Installment (1 yr): ${mo12Txt}\n📆 Est. 24-Month Installment (2 yrs): ${mo24Txt}\n📆 Est. 36-Month Installment (3 yrs): ${moTxt}\n\n⚡ Fast & Easy Approval\n✅ Cash, Financing, or Trade-In Accepted`;
+} else if (styleMode === "short") {
+
         caption = `🔥 ${titleLine} — NOW AVAILABLE!\n💰 ${priceTxt} (30% DP: ${dpTxt} | Est. ${moTxt})\n✨ Clean papers, well-maintained & test-drive ready!\n📍 Watusi Street, Buhangin, Davao City\n👉 Full specs & Loan Calculator: ${siteLink}\n\n#FPJCarDisplay #DavaoCars #UsedCarsDavao #CarsForSalePH`;
       } else if (styleMode === "messenger") {
         caption = `Hi! Thank you for inquiring about our ${titleLine} 😊\n\nYes, this unit is still available at our Davao showroom! Here are the quick details:\n• Cash Price: ${priceTxt}\n• Est. 30% Down Payment: ${dpTxt}\n• Est. 36-Month Payment: ${moTxt}\n\n📍 Location: Watusi Street, Buhangin, Davao City\n🌐 Full photos, specs & Loan Calculator: ${siteLink}\n\nWould you like to schedule a viewing or test drive today?`;
