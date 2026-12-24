@@ -5077,24 +5077,25 @@ function persistState() {
       title: row.title,
       category: row.category,
       basePrice: Number(row.base_price || 0),
-      comparePrice: Number(row.compare_price || 0),
-      year: row.year || "",
-            transmission: row.transmission || "",
-            mileage: row.mileage || "",
-            fuel_type: row.fuel_type || "",
-            brand: row.brand || "",
-            edition: row.edition || "New Release",
-            bestseller: Boolean(row.bestseller),
-            reserved: Boolean(row.reserved),
-            sold: Boolean(row.sold),
-            listedAt: row.listed_at || "",
-            adminNote: row.admin_note || "",
-            imageUrl: row.image_url || "",
-            studioCoverUrl: row.studio_cover_url || "",
-            images: Array.isArray(row.images) ? row.images : [],
-            media: Array.isArray(row.media) ? row.media : [],
-            description: row.description || ""
-          }));
+              comparePrice: Number(row.compare_price || 0),
+        year: row.year || "",
+        transmission: row.transmission || "",
+        mileage: row.mileage || "",
+        fuel_type: row.fuel_type || "",
+        brand: row.brand || "",
+        edition: row.edition || "New Release",
+        bestseller: Boolean(row.bestseller),
+        reserved: Boolean(row.reserved),
+        sold: Boolean(row.sold),
+        posted: Boolean(row.posted),
+        listedAt: row.listed_at || "",
+        adminNote: row.admin_note || "",
+        imageUrl: row.image_url || "",
+        studioCoverUrl: row.studio_cover_url || "",
+        images: Array.isArray(row.images) ? row.images : [],
+        media: Array.isArray(row.media) ? row.media : [],
+        description: row.description || ""
+      }));
           localStorage.setItem("fpjCarDisplayProducts", JSON.stringify(ARTWORKS));
         }
         if (cRes.data && Array.isArray(cRes.data.items) && cRes.data.items.length > 0) {
@@ -5154,6 +5155,7 @@ function persistState() {
         bestseller: Boolean(p.bestseller),
         sold: Boolean(p.sold),
         reserved: Boolean(p.reserved),
+        posted: Boolean(p.posted),
         listed_at: p.listedAt || "",
         image_url: p.imageUrl || "",
     studio_cover_url: p.studioCoverUrl || "",
@@ -5947,11 +5949,12 @@ async function setVehicleQuickStatus(id, choice) {
         return;
       }
 
-        list.innerHTML = displayItems.map(p => {
+          list.innerHTML = displayItems.map(p => {
     const isEditing = editingProductId === p.id;
     const mediaList = typeof getProductMedia === "function" ? getProductMedia(p) : [];
     const firstImg = mediaList.find(m => m && m.type !== "video" && (m.url || m.src)) || mediaList[0];
     const thumbUrl = (firstImg && (firstImg.url || firstImg.src)) || p.image || p.cover || (Array.isArray(p.images) && p.images[0]) || "";
+    const isPosted = Boolean(p.posted) || (JSON.parse(localStorage.getItem('fpj_fb_posted_ids') || '[]')).includes(String(p.id));
     return `
       <div class="p-3.5 rounded-xl theme-elevated border theme-border text-xs space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -5959,15 +5962,14 @@ async function setVehicleQuickStatus(id, choice) {
             <div class="w-16 h-12 sm:w-20 sm:h-14 rounded-lg bg-black/50 border theme-border p-1 flex items-center justify-center shrink-0 overflow-hidden">
               ${thumbUrl
                 ? `<img src="${thumbUrl}" alt="${(p.title || "Vehicle").replace(/"/g, "&quot;")}" class="w-full h-full object-contain" loading="lazy" />`
-                : `<span class="text-[9px] font-bold uppercase tracking-wider theme-text-muted">No Img</span>`
+                : `<span class="text-[9px] font-bold uppercase tracking-wider theme-muted">No Img</span>`
               }
-                
             </div>
             <div class="min-w-0">
               <span class="font-bold theme-text-primary">${p.title}</span>
-              <span class="ml-2 text-crimson font-extrabold">(₱${p.basePrice})</span>
+              <span class="ml-2 text-crimson font-extrabold">(P${p.basePrice})</span>
               ${p.bestseller ? `<span class="ml-2 px-2 py-0.5 rounded bg-crimson/20 text-crimson text-[10px] font-bold uppercase">Bestseller</span>` : ''}
-              <p class="theme-text-muted text-[11px] mt-0.5"><span class="text-crimson font-semibold">${p.category}</span> • ${p.artist || p.brand || p.edition || "Showroom Unit"} • Listed ${p.listedAt || "N/A"}</p>
+              <p class="theme-text-muted text-[11px] mt-0.5"><span class="text-crimson font-semibold">${p.category}</span> • ${p.artist || p.brand || p.edition || "Showroom Unit"} •
             </div>
           </div>
 
@@ -5975,13 +5977,13 @@ async function setVehicleQuickStatus(id, choice) {
             <button
               type="button"
               id="fbGenBtn_${p.id}"
-              data-generated="${(JSON.parse(localStorage.getItem('fpj_fb_posted_ids') || '[]')).includes(String(p.id)) ? 'true' : 'false'}"
+              data-generated="${isPosted ? 'true' : 'false'}"
               onclick="openFpjPostStyleModal('${p.id}', this)"
               title="Generate & Copy FB Marketplace Post"
-              class="w-8 h-8 rounded-full border transition-all flex items-center justify-center shrink-0 ${(JSON.parse(localStorage.getItem('fpj_fb_posted_ids') || '[]')).includes(String(p.id)) ? 'border-emerald-500/40 bg-emerald-950/20 text-emerald-400' : 'bg-white/[0.06] hover:bg-white/[0.14] border-white/10 text-zinc-200 hover:text-white'}">
-              ${(JSON.parse(localStorage.getItem('fpj_fb_posted_ids') || '[]')).includes(String(p.id))
+              class="w-8 h-8 rounded-full border transition-all flex items-center justify-center shrink-0 ${isPosted ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'theme-elevated theme-border theme-text-muted hover:text-crimson'}">
+              ${isPosted
                 ? `<svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`
-                : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/><circle cx="12" cy="12" r="7.5"/><path d="M8.5 13.5l1-3h5l1 3M8.5 13.5h7v2h-7z"/><circle cx="9.8" cy="14.5" r="0.6" fill="currentColor"/><circle cx="14.2" cy="14.5" r="0.6" fill="currentColor"/></svg>`
+                : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/><circle cx="12" cy="12" r="4"/></svg>`
               }
             </button>
 
@@ -9795,46 +9797,61 @@ ${factLines}`;
         caption = `Hi! Thank you for inquiring about our ${titleLine} 😊\n\nYes, this unit is still available at our Davao showroom! Here are the quick details:\n• Cash Price: ${priceTxt}\n• Est. 30% Down Payment: ${dpTxt}\n• Est. 36-Month Payment: ${moTxt}\n\n📍 Location: Watusi Street, Buhangin, Davao City\n🌐 Full photos, specs & Loan Calculator: ${siteLink}\n\nWould you like to schedule a viewing or test drive today?`;
       } else {
         caption = `🚗 FOR SALE: ${titleLine}\n\n${factLines}\n\n✅ Clean Papers & Ready for Transfer\n✅ Financing / Installment Available\n✅ Trade-in Accepted\n\n📍 Watusi Street, Buhangin, Davao City\n📩 Message us directly for viewing & test drive!\n\n🌐 View full details & Loan Calculator of this unit here: ${siteLink}`;
-      }
-      if (caption) {
-        let copied = false;
-        try {
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(caption);
-            copied = true;
           }
-        } catch (e) {}
-
-        if (!copied) {
-          const ta = document.createElement("textarea");
-          ta.value = caption;
-          ta.setAttribute("readonly", "");
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          ta.remove();
+    if (caption) {
+      let copied = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(caption);
+          copied = true;
         }
+      } catch (e) {}
 
-                if (btn && btn.dataset.generated !== "true") {
-          btn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/><circle cx="12" cy="12" r="4"/></svg>`;
-               } else if (btn) {
-          btn.innerHTML = checkSvg;
-        }
-        showFpjRisingToast("Copy marketplace post");
-            } else if (btn) {
-        btn.innerHTML = btn.dataset.generated === "true" ? checkSvg : "!";
+      if (!copied) {
+        const ta = document.createElement("textarea");
+        ta.value = caption;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
       }
-    } catch (err) {
-      if (btn && btn.dataset.generated === "true") {
+
+      if (btn) {
+        btn.dataset.generated = "true";
         btn.innerHTML = checkSvg;
       }
-      showFpjRisingToast("Connection error — try again");
-    } finally {
-      if (btn) btn.disabled = false;
+
+      const vehicleId =
+        btn?.dataset?.id ||
+        btn?.dataset?.vehicleId ||
+        (btn?.id && btn.id.startsWith("fbGenBtn_") ? btn.id.replace("fbGenBtn_", "") : null) ||
+        (typeof currentId !== "undefined" ? currentId : null);
+      const target = Array.isArray(ARTWORKS)
+        ? ARTWORKS.find((v) => String(v.id) === String(vehicleId))
+        : null;
+      if (target) {
+        target.posted = true;
+        if (typeof persistState === "function") {
+          persistState();
+        }
+      }
+
+      showFpjRisingToast("Copy marketplace post");
+    } else if (btn) {
+      btn.innerHTML = btn.dataset.generated === "true" ? checkSvg : "!";
     }
+  } catch (err) {
+    if (btn && btn.dataset.generated === "true") {
+      btn.innerHTML = checkSvg;
+    }
+    showFpjRisingToast("Connection error - try again");
+  } finally {
+    if (btn) btn.disabled = false;
   }
+}
 
 function updateFpjButtonCircleProgress(btn, pct) {
   if (!btn) return;
