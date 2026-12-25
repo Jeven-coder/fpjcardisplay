@@ -9893,57 +9893,442 @@ async function fixWebmDurationHeader(blob, durationMs) {
   return blob;
 }
 
-async function generateFpjVehicleReel(car, { price, dp30, monthly36, checkSvg, btn, reelLang = "english" }) {
-  const title = (car.title || car.name || "Featured Unit").toUpperCase();
-  const rawPhotos = Array.isArray(car.images) && car.images.length
-    ? car.images
-    : [car.imageUrl || car.image || car.img].filter(Boolean);
+ function fpjEaseOutCubic(t) {
+  const x = Math.max(0, Math.min(1, t));
+  return 1 - Math.pow(1 - x, 3);
+}
 
-  if (!rawPhotos.length) {
-    showFpjRisingToast("No photos found for this vehicle");
-    return;
+function fpjEaseInOutCubic(t) {
+  const x = Math.max(0, Math.min(1, t));
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
+function fpjSeg(p, start, end) {
+  return Math.max(0, Math.min(1, (p - start) / (end - start)));
+}
+
+function drawFpjReelFittedImage(ctx, img, x, y, w, h, scale = 1) {
+  if (!img || !img.naturalWidth) return;
+  const cw = ctx.canvas.width;
+  const ch = ctx.canvas.height;
+  const pad = Math.round(cw * 0.025);
+
+  const safeW = Math.max(10, Math.min(w, cw - pad * 2));
+  const safeH = Math.max(10, Math.min(h, ch - pad * 2));
+  const safeX = Math.max(pad, Math.min(cw - pad - safeW, x));
+  const safeY = Math.max(pad, Math.min(ch - pad - safeH, y));
+
+  const fit = Math.min(safeW / img.naturalWidth, safeH / img.naturalHeight);
+  const pulse = 0.94 + 0.06 * Math.sin((scale - 1) * Math.PI * 10);
+  const dw = img.naturalWidth * fit * pulse;
+  const dh = img.naturalHeight * fit * pulse;
+  const dx = safeX + (safeW - dw) / 2;
+  const dy = safeY + (safeH - dh) / 2;
+
+  ctx.drawImage(img, dx, dy, dw, dh);
+}
+
+function drawFpjWrappedText(ctx, text, cx, startY, maxWidth, lineHeight, maxLines = 2) {
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    const test = current ? `${current} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = test;
+    }
+  }
+  if (current) lines.push(current);
+  lines.slice(0, maxLines).forEach((line, i) => {
+    ctx.fillText(line, cx, startY + i * lineHeight);
+  });
+}
+
+function drawFpjMorphFrame(ctx, W, H, progress, state) {
+  const {
+    title,
+    car,
+    price,
+    dp30,
+    monthly36,
+    images = [],
+    siteUrl = "fpjcardisplay.pages.dev"
+  } = state;
+
+  const p = Math.max(0, Math.min(1, progress));
+  const cream = "#F4F1EA";
+  const charcoal = "#18181B";
+  const crimson = "#B91C1C";
+  const muted = "#52525B";
+  const stripes = ["#18181B", "#B91C1C", "#D97706", "#2563EB", "#F4F1EA"];
+
+  ctx.save();
+  ctx.fillStyle = cream;
+  ctx.fillRect(0, 0, W, H);
+
+  if (p < 0.14) {
+    const local = fpjSeg(p, 0, 0.14);
+    const t = fpjEaseOutCubic(Math.min(1, local * 1.45));
+    const drift = local * W * 0.08;
+    ctx.save();
+    ctx.translate(W * 0.5, H * 0.5);
+    ctx.rotate(-0.48);
+    ctx.strokeStyle = charcoal;
+    ctx.lineWidth = Math.max(2, W * 0.003);
+    [-0.22, 0, 0.22].forEach((offset, i) => {
+      const dir = i % 2 === 0 ? 1 : -1;
+      const slide = (1 - t) * (-dir * W) + dir * drift;
+      ctx.beginPath();
+      ctx.moveTo(-W + slide, H * offset);
+      ctx.lineTo(W + slide, H * offset);
+      ctx.stroke();
+    });
+    const zoom = 0.94 + 0.09 * local;
+    ctx.scale(zoom, zoom);
+    ctx.fillStyle = charcoal;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `900 ${Math.round(W * 0.088)}px sans-serif`;
+    ctx.globalAlpha = Math.min(1, t * 1.35);
+    ctx.fillText("FPJ", 0, -H * 0.085);
+    ctx.fillStyle = crimson;
+    ctx.fillText("CAR DISPLAY", 0, 0);
+    ctx.fillStyle = charcoal;
+    ctx.fillText("CENTER", 0, H * 0.085);
+    ctx.restore();
+  } else if (p < 0.34) {
+    const local = fpjSeg(p, 0.14, 0.34);
+    const t = fpjEaseOutCubic(Math.min(1, local * 1.9));
+    ctx.fillStyle = charcoal;
+    ctx.font = `800 ${Math.round(W * 0.032)}px sans-serif`;
+    ctx.fillText("OUR COLLECTION", W * 0.06, H * 0.09);
+    ctx.fillStyle = crimson;
+    ctx.fillRect(W * 0.06, H * 0.106, W * (0.2 + 0.18 * local), 5);
+
+    ctx.globalAlpha = t;
+    ctx.fillStyle = charcoal;
+    ctx.font = `900 ${Math.round(W * 0.058)}px sans-serif`;
+    ctx.fillText("FPJ CAR DISPLAY", W * 0.06, H * 0.22 - (1 - t) * 18);
+    ctx.fillStyle = muted;
+    ctx.font = `500 ${Math.round(W * 0.028)}px sans-serif`;
+    ctx.fillText("Buhangin, Davao City • Quality Pre-Owned Units", W * 0.06, H * 0.265);
+    ctx.fillText("Cash, Trade-In & Easy Financing (30% DP)", W * 0.06, H * 0.302);
+    ctx.globalAlpha = 1;
+
+    const slideX = (1 - t) * W * 0.42 - local * W * 0.035;
+    drawFpjReelFittedImage(ctx, images[0], W * 0.08 + slideX, H * 0.37, W * 0.88, H * 0.52, 1.02 + 0.06 * local);
+  } else if (p < 0.62) {
+    const local = fpjSeg(p, 0.34, 0.62);
+    const morph = fpjEaseInOutCubic(fpjSeg(p, 0.41, 0.51));
+    ctx.fillStyle = crimson;
+    ctx.font = `900 ${Math.round(W * 0.028)}px sans-serif`;
+    ctx.fillText("FPJ", W * 0.05, H * 0.065);
+
+    ctx.fillStyle = charcoal;
+    ctx.textAlign = "center";
+    ctx.font = `900 ${Math.round(W * 0.048)}px sans-serif`;
+    drawFpjWrappedText(ctx, title, W * 0.5, H * 0.115, W * 0.88, H * 0.045, 2);
+    ctx.textAlign = "left";
+
+    const imgX = W * (0.06 + 0.02 * morph);
+    const imgY = H * (0.21 + 0.32 * morph);
+    const imgW = W * (0.88 - 0.04 * morph);
+    const imgH = H * (0.58 - 0.19 * morph);
+    drawFpjReelFittedImage(ctx, images[0], imgX, imgY, imgW, imgH, 1.01 + 0.07 * local);
+
+    if (morph > 0.02) {
+      const fuel = car.fuel || car.fuelType || car.fuel_type || "—";
+      const specs = [
+        ["YEAR", car.year || "—"],
+        ["TRANSMISSION", car.transmission || "—"],
+        ["FUEL TYPE", fuel],
+        ["CASH PRICE", price > 0 ? `₱${price.toLocaleString()}` : "Inquire"],
+        ["30% DOWN", dp30 > 0 ? `₱${dp30.toLocaleString()}` : "Flexible"],
+        ["EST. 36-MO", monthly36 > 0 ? `₱${monthly36.toLocaleString()}/mo` : "Inquire"]
+      ];
+      ctx.globalAlpha = morph;
+      specs.forEach(([label, val], idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const sx = W * (0.07 + col * 0.46);
+        const sy = H * (0.24 + row * 0.095) + (1 - morph) * 16;
+        ctx.fillStyle = crimson;
+        ctx.fillRect(sx, sy - H * 0.022, 32, 4);
+        ctx.fillStyle = muted;
+        ctx.font = `700 ${Math.round(W * 0.02)}px sans-serif`;
+        ctx.fillText(label, sx, sy);
+        ctx.fillStyle = charcoal;
+        ctx.font = `800 ${Math.round(W * 0.031)}px sans-serif`;
+        ctx.fillText(String(val), sx, sy + H * 0.032);
+      });
+      ctx.globalAlpha = 1;
+    }
+  } else if (p < 0.76) {
+    const local = fpjSeg(p, 0.62, 0.76);
+    const gallery = images.length > 1 ? images.slice(1) : images;
+    const rawIdx = local * gallery.length;
+    const activeIdx = Math.min(gallery.length - 1, Math.floor(rawIdx));
+    const sub = rawIdx - Math.floor(rawIdx);
+    drawFpjReelFittedImage(ctx, gallery[activeIdx], W * 0.06, H * 0.16, W * 0.88, H * 0.68, 1.02 + 0.06 * sub);
+
+    if (local < 0.42) {
+      const wt = fpjEaseInOutCubic(local / 0.42);
+      const count = 16;
+      const bw = W / count;
+      for (let i = 0; i < count; i++) {
+        ctx.fillStyle = stripes[i % stripes.length];
+        const barH = H * Math.sin(wt * Math.PI);
+        ctx.fillRect(i * bw, (H - barH) / 2, bw + 1, barH);
+      }
+    }
+  } else if (p < 0.89) {
+    const local = fpjSeg(p, 0.76, 0.89);
+    const t = fpjEaseOutCubic(Math.min(1, local * 1.9));
+    ctx.fillStyle = charcoal;
+    ctx.textAlign = "center";
+    ctx.font = `900 ${Math.round(W * 0.046)}px sans-serif`;
+    drawFpjWrappedText(ctx, title, W * 0.5, H * 0.12, W * 0.88, H * 0.044, 2);
+    ctx.fillStyle = crimson;
+    ctx.font = `700 ${Math.round(W * 0.028)}px sans-serif`;
+    ctx.fillText("Why Buy From FPJ Car Display", W * 0.5, H * 0.215);
+
+    const perks = [
+      ["MALINIS NA PAPELES", "Complete & verified documents"],
+      ["CASH OR TRADE-IN", "Fast unit viewing & release"],
+      ["EASY FINANCING", "Starts at 30% down payment"]
+    ];
+    ctx.globalAlpha = t;
+    perks.forEach(([head, sub], i) => {
+      const px = W * 0.5;
+      const py = H * (0.37 + i * 0.19) + (1 - t) * 28 - local * 14;
+      ctx.fillStyle = crimson;
+      ctx.beginPath();
+      ctx.arc(px, py - H * 0.055, W * 0.042, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `900 ${Math.round(W * 0.034)}px sans-serif`;
+      ctx.fillText("✓", px, py - H * 0.044);
+      ctx.fillStyle = charcoal;
+      ctx.font = `800 ${Math.round(W * 0.032)}px sans-serif`;
+      ctx.fillText(head, px, py + H * 0.006);
+      ctx.fillStyle = muted;
+      ctx.font = `500 ${Math.round(W * 0.024)}px sans-serif`;
+      ctx.fillText(sub, px, py + H * 0.04);
+    });
+    ctx.globalAlpha = 1;
+    ctx.textAlign = "left";
+  } else {
+    const local = fpjSeg(p, 0.89, 1);
+    const t = fpjEaseOutCubic(Math.min(1, local * 1.5));
+    const padX = W * 0.03;
+    const padY = H * 0.035;
+    const gap = W * 0.02;
+    const colW = (W - padX * 2 - gap) / 2;
+    const rowH = (H - padY * 2 - gap * 2) / 3;
+
+    for (let i = 0; i < 6; i++) {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const sx = padX + col * (colW + gap);
+      const sy = padY + row * (rowH + gap);
+      const photo = images.length ? images[i % images.length] : null;
+      drawFpjReelFittedImage(ctx, photo, sx, sy, colW, rowH, 1.09 - 0.06 * local);
+    }
+
+        ctx.fillStyle = `rgba(24, 24, 27, ${0.76 + 0.1 * t})`;
+    ctx.fillRect(W * 0.06, H * 0.39, W * 0.88, H * 0.22);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "center";
+    ctx.font = `900 ${Math.round(W * 0.038)}px sans-serif`;
+    drawFpjWrappedText(ctx, 'COMMENT "PRICE" FOR FULL COMPUTATION', W * 0.5, H * 0.448, W * 0.8, H * 0.038, 2);
+    ctx.fillStyle = "#E4E4E7";
+    ctx.font = `600 ${Math.round(W * 0.024)}px sans-serif`;
+    drawFpjWrappedText(ctx, "For new vehicle arrivals, exclusive showroom offers, and trade-in offers, just follow our facebook page", W * 0.5, H * 0.525, W * 0.8, H * 0.028, 2);
+    ctx.fillStyle = "#FCA5A5";
+    ctx.font = `700 ${Math.round(W * 0.025)}px sans-serif`;
+    ctx.fillText(siteUrl.replace(/^https?:\/\//, ""), W * 0.5, H * 0.592);
+    ctx.textAlign = "left";
+  }
+  ctx.restore();
+}
+
+function drawFpjClassicDarkFrame(ctx, W, H, progress, state) {
+  const {
+    title,
+    price,
+    dp30,
+    monthly36,
+    images = [],
+    siteUrl = "fpjcardisplay.pages.dev"
+  } = state;
+
+  const list = images.length ? images : [];
+  const rawIdx = Math.max(0, Math.min(0.9999, progress)) * Math.max(1, list.length);
+  const idx = Math.floor(rawIdx);
+  const sub = rawIdx - idx;
+  const active = list[idx];
+
+    ctx.save();
+  ctx.fillStyle = "#09090B";
+  ctx.fillRect(0, 0, W, H);
+
+  if (active && active.naturalWidth) {
+    const bgScale = Math.max(W / active.naturalWidth, H / active.naturalHeight) * 1.08;
+    const bgW = active.naturalWidth * bgScale;
+    const bgH = active.naturalHeight * bgScale;
+    ctx.save();
+    ctx.filter = "blur(24px) brightness(0.42)";
+    ctx.drawImage(active, (W - bgW) / 2, (H - bgH) / 2, bgW, bgH);
+    ctx.restore();
   }
 
-  const siteUrl = ["https://", "fpjcardisplay", ".pages.dev"].join("");
-  const workerTtsUrl = ["https://", "fpj-ai-chat.cardisplayfpj.workers.dev", "/tts"].join("");
+  drawFpjReelFittedImage(ctx, active, W * 0.03, H * 0.14, W * 0.94, H * 0.58, 1 + sub * 0.08);
+
+  const topGrad = ctx.createLinearGradient(0, 0, 0, H * 0.16);
+  topGrad.addColorStop(0, "rgba(9,9,11,0.92)");
+  topGrad.addColorStop(1, "rgba(9,9,11,0)");
+  ctx.fillStyle = topGrad;
+  ctx.fillRect(0, 0, W, H * 0.16);
+
+  ctx.fillStyle = "#DC2626";
+  ctx.fillRect(W * 0.055, H * 0.048, 8, H * 0.032);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `800 ${Math.round(W * 0.032)}px sans-serif`;
+  ctx.fillText("FPJ CAR DISPLAY • DAVAO CITY", W * 0.085, H * 0.072);
+
+  const botGrad = ctx.createLinearGradient(0, H * 0.68, 0, H);
+  botGrad.addColorStop(0, "rgba(9,9,11,0)");
+  botGrad.addColorStop(0.32, "rgba(9,9,11,0.92)");
+  botGrad.addColorStop(1, "#09090B");
+  ctx.fillStyle = botGrad;
+  ctx.fillRect(0, H * 0.68, W, H * 0.32);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `900 ${Math.round(W * 0.044)}px sans-serif`;
+  drawFpjWrappedText(ctx, title, W * 0.055, H * 0.78, W * 0.89, H * 0.042, 2);
+
+  ctx.fillStyle = "#4ADE80";
+  ctx.font = `900 ${Math.round(W * 0.054)}px sans-serif`;
+  ctx.fillText(price > 0 ? `₱${price.toLocaleString()}` : "Message for Price", W * 0.055, H * 0.865);
+
+  ctx.fillStyle = "#E4E4E7";
+  ctx.font = `600 ${Math.round(W * 0.028)}px sans-serif`;
+  const terms = [
+    dp30 > 0 ? `30% DP: ₱${dp30.toLocaleString()}` : "",
+    monthly36 > 0 ? `Est. ₱${monthly36.toLocaleString()}/mo` : ""
+  ].filter(Boolean).join(" • ");
+  if (terms) ctx.fillText(terms, W * 0.055, H * 0.905);
+
+  ctx.fillStyle = "#F87171";
+  ctx.font = `600 ${Math.round(W * 0.025)}px sans-serif`;
+  ctx.fillText(`Watusi St., Buhangin • ${siteUrl.replace(/^https?:\/\//, "")}`, W * 0.055, H * 0.945);
+    ctx.fillStyle = "#D4D4D8";
+  ctx.font = `500 ${Math.round(W * 0.021)}px sans-serif`;
+  ctx.fillText("For new vehicle arrivals, exclusive showroom offers, and trade-in offers, just follow our facebook page", W * 0.055, H * 0.975, W * 0.89);
+  ctx.restore();
+}
+
+function pickFpjReelTheme(anchorBtn) {
+  return new Promise((resolve) => {
+    const existing = document.getElementById("fpjReelThemeMenu");
+    if (existing) existing.remove();
+
+    const menu = document.createElement("div");
+    menu.id = "fpjReelThemeMenu";
+    menu.className = "fixed z-[9999] w-44 rounded-xl bg-zinc-900 border border-zinc-700/80 shadow-2xl overflow-hidden text-xs font-semibold text-zinc-100 divide-y divide-zinc-800";
+
+    const rect = anchorBtn && anchorBtn.getBoundingClientRect
+      ? anchorBtn.getBoundingClientRect()
+      : { left: window.innerWidth / 2 - 88, bottom: window.innerHeight / 2 - 44 };
+    const top = Math.min(window.innerHeight - 104, Math.max(12, rect.bottom + 8));
+    const left = Math.min(window.innerWidth - 188, Math.max(12, rect.left - 64));
+    menu.style.top = `${top}px`;
+    menu.style.left = `${left}px`;
+
+    const choices = [
+      { label: "Dark", value: "classic", dot: "bg-red-500" },
+      { label: "Light", value: "morph", dot: "bg-[#F4F1EA]" }
+    ];
+
+    const cleanup = (val) => {
+      document.removeEventListener("click", onOutside, true);
+      document.removeEventListener("keydown", onEsc, true);
+      menu.remove();
+      resolve(val);
+    };
+
+    const onOutside = (e) => {
+      if (!menu.contains(e.target)) cleanup(null);
+    };
+    const onEsc = (e) => {
+      if (e.key === "Escape") cleanup(null);
+    };
+
+    choices.forEach(({ label, value, dot }) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "w-full px-4 py-3 flex items-center justify-between hover:bg-zinc-800 transition-colors text-left";
+      item.innerHTML = `<span>${label}</span><span class="w-2.5 h-2.5 rounded-full ${dot}"></span>`;
+      item.onclick = () => cleanup(value);
+      menu.appendChild(item);
+    });
+
+    document.body.appendChild(menu);
+    setTimeout(() => {
+      document.addEventListener("click", onOutside, true);
+      document.addEventListener("keydown", onEsc, true);
+    }, 0);
+  });
+}
+
+async function generateFpjVehicleReel(car, { price, dp30, monthly36, checkSvg, btn, reelLang = "english", reelStyle = null }) {
+  const chosenStyle = reelStyle || await pickFpjReelTheme(btn);
+  if (!chosenStyle) {
+    if (btn) btn.disabled = false;
+    return;
+  }
+    const title = (car.title || car.name || "Featured Unit").toUpperCase();
+    const siteUrl = "https://fpjcardisplay.pages.dev";
+  const workerTtsUrl = "https://fpj-ai-chat.cardisplayfpj.workers.dev/tts";
+  const rawPhotos = [
+    car.image_url || car.imageUrl || car.studio_cover_url,
+    ...(Array.isArray(car.images) ? car.images : []),
+    ...(Array.isArray(car.media) ? car.media : [])
+  ]
+    .map((item) => (typeof item === "string" ? item : item && (item.url || item.src)))
+    .filter((src, i, arr) => typeof src === "string" && /^https?:\/\//i.test(src) && !/\.(mp4|webm|mov)(\?|$)/i.test(src) && arr.indexOf(src) === i);
   let voiceScript = "";
   let reelCaption = "";
 
-    // Compact scripts with Facebook Page follow call-to-action
-  if (reelLang === "cebuano") {
-    const specsParts = [
-      car.year ? `${car.year} model` : "",
-      car.transmission ? `${car.transmission}` : "",
-      (car.fuel || car.fuelType) ? `${car.fuel || car.fuelType}` : ""
-    ].filter(Boolean);
-    const pricePhrase = price > 0
-      ? `Presyo: ${price.toLocaleString()} pesos, o ${dp30.toLocaleString()} pesos lang nga down payment.`
-      : `I-message mi para sa presyo ug financing.`;
-    voiceScript = `Tan-awa ni nga ${title}${specsParts.length ? ", " + specsParts.join(", ") : ""}. ${pricePhrase} Limpyo ang papeles sa FPJ Car Display, Buhangin, Davao City. Para sa bag-ong units, exclusive showroom offers, ug trade-in inquiries, i-follow lang ang among Facebook page!`;
-    reelCaption = `🎬 ${title} — WALKAROUND REEL!\n💰 ${price > 0 ? "₱" + price.toLocaleString() : "Message for Price"}${dp30 > 0 ? ` (30% DP: ₱${dp30.toLocaleString()})` : ""}\n✅ Limpyo ang papeles • Cash, Financing, o Trade-in\n📍 Watusi Street, Buhangin, Davao City\n🌐 Full specs & Loan Calculator: ${siteUrl}\n\n#FPJCarDisplay #DavaoCars #UsedCarsDavao #SakyananForSale`;
-  } else if (reelLang === "tagalog") {
-    const specsParts = [
-      car.year ? `${car.year} model` : "",
-      car.transmission ? `${car.transmission}` : "",
-      (car.fuel || car.fuelType) ? `${car.fuel || car.fuelType}` : ""
-    ].filter(Boolean);
-    const pricePhrase = price > 0
-      ? `Presyo: ${price.toLocaleString()} pesos, o ${dp30.toLocaleString()} pesos lang na down payment.`
-      : `Mag-message para sa presyo at financing.`;
-    voiceScript = `Silipin ang ${title} na ito${specsParts.length ? ", " + specsParts.join(", ") : ""}. ${pricePhrase} Malinis ang papeles sa FPJ Car Display, Buhangin, Davao City. Para sa new vehicle arrivals, exclusive showroom offers, at trade-in inquiries, i-follow lang ang aming Facebook page!`;
-    reelCaption = `🎬 ${title} — WALKAROUND REEL!\n💰 ${price > 0 ? "₱" + price.toLocaleString() : "Message for Price"}${dp30 > 0 ? ` (30% DP: ₱${dp30.toLocaleString()})` : ""}\n✅ Malinis ang papeles • Cash, Financing, o Trade-in\n📍 Watusi Street, Buhangin, Davao City\n🌐 Full specs & Loan Calculator: ${siteUrl}\n\n#FPJCarDisplay #DavaoCars #UsedCarsPH #KotseForSale`;
-  } else {
-    const specsParts = [
-      car.year ? `${car.year} model` : "",
-      car.transmission ? `${car.transmission}` : "",
-      (car.fuel || car.fuelType) ? `${car.fuel || car.fuelType}` : ""
-    ].filter(Boolean);
-    const pricePhrase = price > 0
-      ? `Priced at ${price.toLocaleString()} pesos, or drive it home for ${dp30.toLocaleString()} pesos down payment.`
-      : `Message us for pricing and easy financing.`;
-    voiceScript = `Check out this ${title}${specsParts.length ? ", " + specsParts.join(", ") : ""}. ${pricePhrase} Clean papers at FPJ Car Display, Buhangin, Davao City. For new vehicle arrivals, exclusive showroom offers, and trade-in inquiries, just follow our Facebook page!`;
-    reelCaption = `🎬 ${title} — WALKAROUND REEL!\n💰 ${price > 0 ? "₱" + price.toLocaleString() : "Message for Price"}${dp30 > 0 ? ` (30% DP: ₱${dp30.toLocaleString()})` : ""}\n📍 Watusi Street, Buhangin, Davao City\n🌐 Full specs & Loan Calculator: ${siteUrl}\n\n#FPJCarDisplay #DavaoCars #UsedCarsDavao #CarsForSalePH`;
-  }
+    if (reelLang === "tagalog") {
+      const spokenTitle = title
+        .replace(/\b4X4\b/gi, "four by four")
+        .replace(/\b4X2\b/gi, "four by two");
+      const specsParts = [
+        car.year ? `${car.year} model` : "",
+        car.transmission ? `${car.transmission}` : "",
+        (car.fuel || car.fuelType || car.fuel_type) ? `${car.fuel || car.fuelType || car.fuel_type}` : ""
+      ].filter(Boolean);
+      const pricePhrase = price > 0
+        ? `Presyo: ${price.toLocaleString()} pesos, o ${dp30.toLocaleString()} pesos lang na thirty percent down payment.`
+        : `Mag-message para sa kumpletong presyo at financing.`;
+      voiceScript = `Silipin itong ${spokenTitle}${specsParts.length ? ", " + specsParts.join(", ") : ""} dito sa FPJ Car Display, Buhangin, Davao City. ${pricePhrase} Malinis ang papeles at puwede ang cash, trade-in, o easy financing. Mag-comment ng PRICE para ipadala namin ang buong detalye sa Messenger mo. For new vehicle arrivals, exclusive showroom offers, and trade-in offers, just follow our facebook page.`;
+      reelCaption = `🚗 ${title} — WALKAROUND REEL\n💰 ${price > 0 ? "₱" + price.toLocaleString() : "Message for Price"}${dp30 > 0 ? ` (30% DP: ₱${dp30.toLocaleString()})` : ""}\n✅ Malinis ang papeles | FPJ Car Display, Buhangin, Davao City\n🌐 ${siteUrl}`;
+    } else {
+      const specsParts = [
+        car.year ? `${car.year} model` : "",
+        car.transmission ? `${car.transmission}` : "",
+        (car.fuel || car.fuelType || car.fuel_type) ? `${car.fuel || car.fuelType || car.fuel_type}` : ""
+      ].filter(Boolean);
+      const pricePhrase = price > 0
+        ? `Priced at ${price.toLocaleString()} pesos, or drive it home for ${dp30.toLocaleString()} pesos down payment.`
+        : `Message us for pricing and easy financing.`;
+      voiceScript = `Check out this ${title}${specsParts.length ? ", " + specsParts.join(", ") : ""}. ${pricePhrase} Clean papers at FPJ Car Display, Buhangin, Davao City. Comment PRICE for full details. For new vehicle arrivals, exclusive showroom offers, and trade-in offers, just follow our facebook page.`;
+      reelCaption = `🚗 ${title} — WALKAROUND REEL\n💰 ${price > 0 ? "₱" + price.toLocaleString() : "Message for Price"}${dp30 > 0 ? ` (30% DP: ₱${dp30.toLocaleString()})` : ""}\n✅ Clean papers | FPJ Car Display, Buhangin, Davao City\n🌐 ${siteUrl}`;
+}
 
   try { await navigator.clipboard.writeText(reelCaption); } catch (e) {}
   showFpjRisingToast("Generating human AI voice & loading photos...");
@@ -10020,89 +10405,23 @@ if (paddedLength > decodedAudio.length) {
   canvas.height = 1280;
   const ctx = canvas.getContext("2d");
 
-  const drawSlideFrame = (frameIdx) => {
-    const slideIdx = Math.max(0, Math.min(slides.length - 1, Math.floor(frameIdx / slideFrames) || 0));
-    const slideProgress = (frameIdx % slideFrames) / slideFrames;
-    const img = slides[slideIdx];
-
-        const bgCanvas = (typeof blurredSlides !== "undefined" && blurredSlides[slideIdx]) ? blurredSlides[slideIdx] : null;
-    if (bgCanvas) {
-      ctx.drawImage(bgCanvas, 0, 0, 720, 1280);
-    } else {
-      ctx.fillStyle = "#0b0b0c";
-      ctx.fillRect(0, 0, 720, 1280);
-      if (img) {
-        ctx.save();
-        ctx.globalAlpha = 0.25;
-        ctx.drawImage(img, -60, 0, 840, 1280);
-        ctx.restore();
-      }
-    }
-
-        if (img && img.width && img.height) {
-      const scale = 1 + slideProgress * 0.07;
-      const targetW = 720 * scale;
-      const targetH = (img.height / img.width) * targetW;
-      const drawX = (720 - targetW) / 2;
-      const drawY = (1280 - targetH) / 2 - 40;
-      ctx.drawImage(img, drawX, drawY, targetW, targetH);
-    }
-
-    const topGrad = ctx.createLinearGradient(0, 0, 0, 260);
-    topGrad.addColorStop(0, "rgba(0,0,0,0.85)");
-    topGrad.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = topGrad;
-    ctx.fillRect(0, 0, 720, 260);
-
-    const botGrad = ctx.createLinearGradient(0, 880, 0, 1280);
-    botGrad.addColorStop(0, "rgba(0,0,0,0)");
-    botGrad.addColorStop(1, "rgba(0,0,0,0.92)");
-    ctx.fillStyle = botGrad;
-    ctx.fillRect(0, 880, 720, 400);
-
-    ctx.fillStyle = "#dc2626";
-    ctx.fillRect(40, 58, 12, 42);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 28px sans-serif";
-    ctx.fillText("FPJ CAR DISPLAY • DAVAO CITY", 66, 89);
-
-    // Auto-wrap long vehicle titles onto 2 lines so nothing gets cut off
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 34px sans-serif";
-    const words = title.split(" ");
-    const titleLines = [];
-    let currentLine = "";
-    for (const word of words) {
-      const testLine = currentLine ? currentLine + " " + word : word;
-      if (ctx.measureText(testLine).width > 635 && currentLine) {
-        titleLines.push(currentLine);
-        currentLine = word;
+          const drawSlideFrame = (frameIdx) => {
+      const progress = Math.max(0, Math.min(1, frameIdx / Math.max(1, totalFrames - 1)));
+      const state = {
+        title,
+        car,
+        price,
+        dp30,
+        monthly36,
+        images: slides,
+        siteUrl
+      };
+      if (chosenStyle === "classic") {
+        drawFpjClassicDarkFrame(ctx, canvas.width, canvas.height, progress, state);
       } else {
-        currentLine = testLine;
+        drawFpjMorphFrame(ctx, canvas.width, canvas.height, progress, state);
       }
-    }
-    if (currentLine) titleLines.push(currentLine);
-
-    const visibleLines = titleLines.slice(0, 2);
-    const titleStartY = visibleLines.length > 1 ? 1000 : 1040;
-    visibleLines.forEach((line, idx) => {
-      ctx.fillText(line, 42, titleStartY + idx * 42);
-    });
-
-    if (price > 0) {
-      ctx.fillStyle = "#34d399";
-      ctx.font = "bold 44px sans-serif";
-      ctx.fillText("₱" + price.toLocaleString(), 42, 1105);
-
-      ctx.fillStyle = "#d1d5db";
-      ctx.font = "26px sans-serif";
-      ctx.fillText("30% DP: ₱" + dp30.toLocaleString() + "  •  Est. ₱" + monthly36.toLocaleString() + "/mo", 42, 1152);
-    }
-
-    ctx.fillStyle = "#f87171";
-    ctx.font = "bold 24px sans-serif";
-    ctx.fillText("📍 Watusi St., Buhangin  •  fpjcardisplay.pages.dev", 42, 1210);
-  };
+    };
 
   showFpjRisingToast("Encoding MP4 Reel: 0%...");
 
