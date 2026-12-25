@@ -2183,8 +2183,12 @@ html:not(.dark) #testimonialsGrid > * h4 {
             </div>
           </div>
           <textarea id="newTestimonialQuote" rows="3" placeholder="Client story quote (preserves spacing &amp; Enter line breaks)..." class="w-full px-3 py-2 rounded-xl theme-surface border theme-border text-xs theme-text-primary whitespace-pre-wrap resize-y focus:outline-none focus:border-crimson"></textarea>
-          <div class="flex justify-end">
-            <button type="button" onclick="adminAddTestimonial()" class="px-4 py-2 rounded-xl bg-crimson text-white font-bold text-xs uppercase tracking-wider hover:bg-burgundy transition-colors">
+                    <div class="flex flex-wrap items-center justify-end gap-2">
+            <input type="file" id="fpjSoldBuyerPhotoInput" accept="image/*" class="hidden" onchange="generateFpjSoldBuyerPoster(this)" />
+            <button type="button" onclick="document.getElementById('fpjSoldBuyerPhotoInput').click()" class="px-4 py-2 rounded-xl border border-amber-400/70 bg-zinc-900 hover:bg-zinc-800 text-amber-300 font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+              Sold Poster
+            </button>
+            <button type="button" onclick="adminAddTestimonial()" class="px-4 py-2 rounded-xl bg-crimson text-white font-bold text-xs uppercase tracking-wider hover:bg-burgundy transition cursor-pointer">
               + Add Client Story
             </button>
           </div>
@@ -10970,6 +10974,524 @@ function getAccuratePosterSpecs(art) {
   return { year, cleanTitle, pills, priceLabel };
 }
 
+function pickFpjPosterTheme() {
+  return new Promise((resolve) => {
+    const existing = document.getElementById("fpjPosterThemeMenu");
+    if (existing) existing.remove();
+
+    const menu = document.createElement("div");
+    menu.id = "fpjPosterThemeMenu";
+    menu.className = "fixed z-[9999] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-52 rounded-xl bg-zinc-900 border border-zinc-700/80 shadow-2xl overflow-hidden text-xs font-semibold text-zinc-100 divide-y divide-zinc-800";
+
+    const choices = [
+      { label: "Classic", value: "classic", dot: "bg-red-500" },
+      { label: "Grid 4", value: "grid4", dot: "bg-amber-400" },
+      { label: "Hero Split", value: "hero", dot: "bg-[#F4F1EA]" }
+    ];
+
+    const cleanup = (val) => {
+      document.removeEventListener("click", onOutside, true);
+      document.removeEventListener("keydown", onEsc, true);
+      menu.remove();
+      resolve(val);
+    };
+
+    const onOutside = (e) => {
+      if (!menu.contains(e.target)) cleanup(null);
+    };
+    const onEsc = (e) => {
+      if (e.key === "Escape") cleanup(null);
+    };
+
+    choices.forEach(({ label, value, dot }) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "w-full px-4 py-3.5 flex items-center justify-between hover:bg-zinc-800 transition-colors text-left";
+      item.innerHTML = `<span>${label}</span><span class="w-2.5 h-2.5 rounded-full ${dot}"></span>`;
+      item.onclick = () => cleanup(value);
+      menu.appendChild(item);
+    });
+
+    document.body.appendChild(menu);
+    setTimeout(() => {
+      document.addEventListener("click", onOutside, true);
+      document.addEventListener("keydown", onEsc, true);
+    }, 0);
+  });
+}
+
+function loadFpjPosterImage(url) {
+  return new Promise((resolve) => {
+    if (!url) return resolve(null);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+function drawFpjSlantedBox(ctx, x, y, w, h, skew, fill, stroke, lineWidth = 3) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x + skew, y);
+  ctx.lineTo(x + w, y);
+  ctx.lineTo(x + w - skew, y + h);
+  ctx.lineTo(x, y + h);
+  ctx.closePath();
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawFpjPosterFittedImg(ctx, img, x, y, w, h, bg = "#09090B") {
+  ctx.save();
+  ctx.fillStyle = bg;
+  ctx.fillRect(x, y, w, h);
+  if (img && img.naturalWidth) {
+    const fit = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+    const dw = img.naturalWidth * fit;
+    const dh = img.naturalHeight * fit;
+    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  }
+  ctx.restore();
+}
+function drawFpjPosterGrid4(ctx, W, H, art, specs, dealer, images) {
+  const rawPrice = Number(String(art?.basePrice ?? art?.price ?? "").replace(/[^\d.]/g, ""));
+  const dp30 = Number.isFinite(rawPrice) && rawPrice > 0 ? Math.round(rawPrice * 0.3) : 0;
+  const specLine = (specs.pills || []).slice(0, 2).join(" • ").toUpperCase();
+
+  drawFpjPosterBackdrop(ctx, W, H);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.textAlign = "center";
+  ctx.font = `900 ${Math.round(W * 0.044)}px sans-serif`;
+  ctx.fillText("FPJ CAR DISPLAY", W * 0.5, H * 0.068);
+
+  const banGrad = ctx.createLinearGradient(0, H * 0.095, 0, H * 0.22);
+  banGrad.addColorStop(0, "#DC2626");
+  banGrad.addColorStop(1, "#7F1D1D");
+  drawFpjSlantedBox(ctx, W * 0.04, H * 0.095, W * 0.92, H * 0.125, W * 0.03, banGrad, "#FACC15", 4);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `italic 900 ${Math.round(W * 0.033)}px sans-serif`;
+  ctx.fillText("30% DOWN PAYMENT", W * 0.09, H * 0.148, W * 0.38);
+  ctx.fillText("STARTS AT", W * 0.09, H * 0.192, W * 0.38);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#FDE047";
+  ctx.font = `italic 900 ${Math.round(W * 0.07)}px sans-serif`;
+  ctx.fillText(dp30 > 0 ? `₱${dp30.toLocaleString("en-PH")}` : specs.priceLabel, W * 0.91, H * 0.183, W * 0.43);
+
+  const padX = W * 0.04;
+  const gap = W * 0.025;
+  const cellW = (W - padX * 2 - gap) / 2;
+  const cellH = H * 0.265;
+  const startY = H * 0.245;
+  const labels = [specs.cleanTitle, specLine || "VERIFIED UNIT", "MALINIS NA PAPELES", "CASH / FINANCING"];
+
+  for (let i = 0; i < 4; i++) {
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const sx = padX + col * (cellW + gap);
+    const sy = startY + row * (cellH + gap);
+    const photo = images.length ? images[i % images.length] : null;
+
+    drawFpjPosterFittedImg(ctx, photo, sx, sy, cellW, cellH, "#09090B");
+    ctx.strokeStyle = "#FACC15";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(sx, sy, cellW, cellH);
+
+    const tagGrad = ctx.createLinearGradient(sx, sy + cellH - H * 0.068, sx, sy + cellH);
+    tagGrad.addColorStop(0, "#DC2626");
+    tagGrad.addColorStop(1, "#7F1D1D");
+    drawFpjSlantedBox(ctx, sx + 6, sy + cellH - H * 0.068, cellW * 0.74, H * 0.062, W * 0.016, tagGrad, "#FACC15", 2);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `italic 900 ${Math.round(W * 0.02)}px sans-serif`;
+    ctx.fillText(labels[i], sx + 18, sy + cellH - H * 0.036, cellW * 0.64);
+    ctx.fillStyle = "#FDE047";
+    ctx.font = `italic 700 ${Math.round(W * 0.015)}px sans-serif`;
+    ctx.fillText([specs.year, specLine].filter(Boolean).join(" ") || "BUHANGIN, DAVAO CITY", sx + 18, sy + cellH - H * 0.015, cellW * 0.64);
+  }
+
+  const perks = ["QUALITY PRE-OWNED", "MALINIS NA PAPELES", "CASH OR TRADE-IN", "30% DP FINANCING"];
+  ctx.textAlign = "center";
+  perks.forEach((label, i) => {
+    const px = W * (0.14 + i * 0.24);
+    ctx.fillStyle = "#FACC15";
+    ctx.beginPath();
+    ctx.arc(px, H * 0.84, W * 0.022, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#09090B";
+    ctx.font = `900 ${Math.round(W * 0.022)}px sans-serif`;
+    ctx.fillText("✓", px, H * 0.848);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `800 ${Math.round(W * 0.015)}px sans-serif`;
+    ctx.fillText(label, px, H * 0.885, W * 0.21);
+  });
+
+  drawFpjSlantedBox(ctx, W * 0.12, H * 0.912, W * 0.76, H * 0.062, W * 0.022, "#DC2626", "#FFFFFF", 3);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `italic 900 ${Math.round(W * 0.029)}px sans-serif`;
+  ctx.fillText([dealer?.location || "WATUSI ST., BUHANGIN, DAVAO CITY", dealer?.phone].filter(Boolean).join(" • "), W * 0.5, H * 0.952, W * 0.68);
+  ctx.textAlign = "left";
+}
+
+function drawFpjPosterHeroSplit(ctx, W, H, art, specs, dealer, images) {
+  const rawPrice = Number(String(art?.basePrice ?? art?.price ?? "").replace(/[^\d.]/g, ""));
+  const dp30 = Number.isFinite(rawPrice) && rawPrice > 0 ? Math.round(rawPrice * 0.3) : 0;
+  const specLine = (specs.pills || []).slice(0, 3).join(" • ").toUpperCase();
+  drawFpjPosterBackdrop(ctx, W, H);
+
+  ctx.fillStyle = "rgba(17, 17, 20, 0.45)";
+  ctx.fillRect(0, 0, W, H * 0.255);
+  ctx.strokeStyle = "#DC2626";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(W * 0.28, 0);
+  ctx.lineTo(W * 0.23, H * 0.255);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.255);
+  ctx.lineTo(W, H * 0.255);
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#DC2626";
+  ctx.font = `italic 900 ${Math.round(W * 0.056)}px sans-serif`;
+  ctx.fillText("FPJ", W * 0.045, H * 0.115);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `800 ${Math.round(W * 0.023)}px sans-serif`;
+  ctx.fillText("CAR DISPLAY", W * 0.045, H * 0.16);
+
+  ctx.fillStyle = "#FDE047";
+  ctx.font = `italic 800 ${Math.round(W * 0.021)}px sans-serif`;
+  ctx.fillText(specs.year ? `${specs.year} MODEL` : "VERIFIED UNIT", W * 0.3, H * 0.055, W * 0.35);
+
+  drawFittedTitle(ctx, specs.cleanTitle || "FEATURED UNIT", {
+  x: W * 0.3,
+  y: H * 0.082,
+  maxWidth: W * 0.34,
+  maxHeight: H * 0.125,
+  startSize: Math.round(W * 0.032),
+  minSize: Math.round(W * 0.019),
+  lineHeightRatio: 1.08,
+  maxLines: 3,
+  fontFamily: "sans-serif",
+  color: "#FFFFFF",
+});
+
+  if (specLine) {
+    ctx.fillStyle = "#E4E4E7";
+    ctx.font = `italic 700 ${Math.round(W * 0.017)}px sans-serif`;
+    ctx.fillText(specLine, W * 0.3, H * 0.222, W * 0.34);
+  }
+
+  drawFpjSlantedBox(ctx, W * 0.675, H * 0.028, W * 0.26, H * 0.036, W * 0.012, "#FACC15", null);
+  ctx.fillStyle = "#09090B";
+  ctx.textAlign = "center";
+  ctx.font = `italic 900 ${Math.round(W * 0.017)}px sans-serif`;
+  ctx.fillText("CASH / FINANCING", W * 0.805, H * 0.052, W * 0.22);
+
+  const pGrad = ctx.createLinearGradient(W * 0.66, H * 0.068, W * 0.66, H * 0.165);
+  pGrad.addColorStop(0, "#DC2626");
+  pGrad.addColorStop(1, "#7F1D1D");
+  drawFpjSlantedBox(ctx, W * 0.66, H * 0.068, W * 0.305, H * 0.095, W * 0.018, pGrad, "#FFFFFF", 3);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `italic 900 ${Math.round(W * 0.04)}px sans-serif`;
+  ctx.fillText(specs.priceLabel, W * 0.812, H * 0.132, W * 0.26);
+
+  if (dp30 > 0) {
+    drawFpjSlantedBox(ctx, W * 0.68, H * 0.175, W * 0.275, H * 0.054, W * 0.014, "#FACC15", null);
+    ctx.fillStyle = "#09090B";
+    ctx.font = `italic 900 ${Math.round(W * 0.018)}px sans-serif`;
+    ctx.fillText(`30% DP: ₱${dp30.toLocaleString("en-PH")}`, W * 0.818, H * 0.209, W * 0.235);
+  }
+
+  drawFpjPosterFittedImg(ctx, images[0] || null, W * 0.03, H * 0.275, W * 0.94, H * 0.415, "#09090B");
+
+  const stripY = H * 0.71;
+  const stripH = H * 0.175;
+  const gap = W * 0.018;
+  const tileW = (W - W * 0.06 - gap * 3) / 4;
+  for (let i = 0; i < 4; i++) {
+    const tx = W * 0.03 + i * (tileW + gap);
+    const photo = images.length ? images[i % images.length] : null;
+    drawFpjPosterFittedImg(ctx, photo, tx, stripY, tileW, stripH, "#18181B");
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(tx, stripY, tileW, stripH);
+  }
+
+  ctx.fillStyle = "#09090B";
+  ctx.fillRect(0, H * 0.905, W, H * 0.095);
+  ctx.strokeStyle = "#DC2626";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.905);
+  ctx.lineTo(W, H * 0.905);
+  ctx.stroke();
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.textAlign = "center";
+  ctx.font = `italic 800 ${Math.round(W * 0.021)}px sans-serif`;
+  ctx.fillText([dealer?.location || "WATUSI ST., BUHANGIN, DAVAO CITY", dealer?.phone || "MESSAGE FPJ CAR DISPLAY"].filter(Boolean).join("  •  "), W * 0.5, H * 0.96, W * 0.92);
+  ctx.textAlign = "left";
+}
+
+async function generateFpjSoldBuyerPoster(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+
+  const dataUrl = await new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+  input.value = "";
+  if (!dataUrl) return;
+
+  const photo = await new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
+  if (!photo || !photo.naturalWidth) return;
+
+  const W = 1080;
+  const H = 864;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#09090B";
+  ctx.fillRect(0, 0, W, H);
+
+  const bgScale = Math.max(W / photo.naturalWidth, H / photo.naturalHeight) * 1.06;
+  const bgW = photo.naturalWidth * bgScale;
+  const bgH = photo.naturalHeight * bgScale;
+  ctx.save();
+  ctx.filter = "blur(20px) brightness(0.45)";
+  ctx.drawImage(photo, (W - bgW) / 2, (H - bgH) / 2, bgW, bgH);
+  ctx.filter = "none";
+  ctx.restore();
+
+  const frameY = Math.round(H * 0.165);
+  const frameH = Math.round(H * 0.768);
+  const fit = Math.min(W / photo.naturalWidth, frameH / photo.naturalHeight);
+  const dw = photo.naturalWidth * fit;
+  const dh = photo.naturalHeight * fit;
+  ctx.drawImage(photo, (W - dw) / 2, frameY + (frameH - dh) / 2, dw, dh);
+  const topH = Math.round(H * 0.185);
+  const topGrad = ctx.createLinearGradient(0, 0, 0, topH);
+  topGrad.addColorStop(0, "#09090B");
+  topGrad.addColorStop(0.84, "#14080A");
+  topGrad.addColorStop(1, "#2A0A0E");
+  ctx.fillStyle = topGrad;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(W, 0);
+  ctx.lineTo(W, topH - 22);
+  ctx.lineTo(0, topH);
+  ctx.closePath();
+  ctx.fill();
+
+  const drawCheckers = (startX, startY, cols, rows, size, colorA) => {
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if ((r + c) % 2 !== 0) continue;
+        ctx.fillStyle = colorA;
+        ctx.fillRect(startX + c * size - r * 8, startY + r * size, size - 2, size - 2);
+      }
+    }
+  };
+  drawCheckers(W - 96, 10, 4, 4, 22, "#EF4444");
+
+  ctx.strokeStyle = "#EF4444";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(W * 0.43, 18);
+  ctx.lineTo(W * 0.38, topH - 18);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#FACC15";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(0, topH);
+  ctx.lineTo(W, topH - 22);
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "italic 900 72px sans-serif";
+  ctx.fillText("FPJ", 54, 92);
+  ctx.fillStyle = "#EF4444";
+  ctx.font = "italic 900 32px sans-serif";
+  ctx.fillText("CAR DISPLAY", 56, 134);
+
+  ctx.save();
+  ctx.font = "italic 900 124px sans-serif";
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = "#000000";
+  ctx.strokeText("SOLD!", W * 0.44, 128, W * 0.46);
+  const soldGrad = ctx.createLinearGradient(0, 28, 0, 134);
+  soldGrad.addColorStop(0, "#FEF08A");
+  soldGrad.addColorStop(1, "#F59E0B");
+  ctx.fillStyle = soldGrad;
+  ctx.fillText("SOLD!", W * 0.44, 128, W * 0.46);
+  ctx.restore();
+
+  const botH = 58;
+  const botY = H - botH;
+  ctx.fillStyle = "#09090B";
+  ctx.fillRect(0, botY, W, botH);
+  ctx.strokeStyle = "#FACC15";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0, botY);
+  ctx.lineTo(W, botY);
+  ctx.stroke();
+
+  drawCheckers(18, botY + 10, 4, 2, 19, "#EF4444");
+  drawCheckers(W - 98, botY + 10, 4, 2, 19, "#EF4444");
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.textAlign = "center";
+  ctx.font = "italic 900 27px sans-serif";
+  ctx.fillText("SALAMAT SA TIWALA! • BUHANGIN, DAVAO CITY", W / 2, botY + 39, W - 240);
+
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png", 1));
+  if (!blob) return;
+
+  const fileName = `fpj-sold-buyer-${Date.now()}.png`;
+  const outFile = new File([blob], fileName, { type: "image/png" });
+
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [outFile] })) {
+    try {
+      await navigator.share({ files: [outFile], title: "FPJ Car Display — SOLD!" });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function drawFittedTitle(ctx, text, opts) {
+  const {
+    x,
+    y,
+    maxWidth,
+    maxHeight,
+    startSize = 46,
+    minSize = 21,
+    lineHeightRatio = 1.06,
+    maxLines = 4,
+    fontFamily = "sans-serif",
+    color = "#FFFFFF",
+  } = opts;
+
+  const cleaned = String(text || "")
+    .replace(/\bPADLE\b/gi, "PADDLE")
+    .trim()
+    .toUpperCase();
+
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  let chosenSize = minSize;
+  let chosenLines = [];
+
+  for (let size = startSize; size >= minSize; size -= 2) {
+    ctx.font = `italic 900 ${size}px ${fontFamily}`;
+    const lines = [];
+    let current = "";
+
+    for (const word of words) {
+      const test = current ? `${current} ${word}` : word;
+      if (ctx.measureText(test).width <= maxWidth || !current) {
+        current = test;
+      } else {
+        lines.push(current);
+        current = word;
+      }
+    }
+    if (current) lines.push(current);
+
+    const totalHeight = lines.length * size * lineHeightRatio;
+    const widestLine = Math.max(0, ...lines.map((l) => ctx.measureText(l).width));
+
+    if (lines.length <= maxLines && totalHeight <= maxHeight && widestLine <= maxWidth) {
+      chosenSize = size;
+      chosenLines = lines;
+      break;
+    }
+    chosenLines = lines;
+  }
+
+  if (chosenLines.length > maxLines) {
+    chosenLines = chosenLines.slice(0, maxLines);
+    const last = chosenLines[maxLines - 1];
+    chosenLines[maxLines - 1] = `${last.replace(/\s+\S*$/, "")}…`;
+  }
+
+    ctx.save();
+  ctx.font = `italic 900 ${chosenSize}px ${fontFamily}`;
+  ctx.fillStyle = color;
+  ctx.textBaseline = "top";
+
+  const step = chosenSize * lineHeightRatio;
+  chosenLines.forEach((line, idx) => {
+    ctx.fillText(line, x, y + idx * step);
+  });
+  ctx.restore();
+  return y + chosenLines.length * step;
+}
+
+function drawFpjPosterBackdrop(ctx, W, H) {
+  ctx.fillStyle = "#09090b";
+  ctx.fillRect(0, 0, W, H);
+
+  const topGlow = ctx.createRadialGradient(860, 110, 40, 860, 110, 480);
+  topGlow.addColorStop(0, "rgba(220, 38, 38, 0.36)");
+  topGlow.addColorStop(1, "rgba(220, 38, 38, 0)");
+  ctx.fillStyle = topGlow;
+  ctx.fillRect(0, 0, W, H);
+
+  const bottomGlow = ctx.createRadialGradient(210, 930, 40, 210, 930, 440);
+  bottomGlow.addColorStop(0, "rgba(220, 38, 38, 0.28)");
+  bottomGlow.addColorStop(1, "rgba(220, 38, 38, 0)");
+  ctx.fillStyle = bottomGlow;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(24, 24, W - 48, H - 48, 28);
+  ctx.stroke();
+  ctx.restore();
+}
+
 async function generateAndDownloadVehiclePoster(art) {
   if (!art) return;
 
@@ -10982,6 +11504,17 @@ async function generateAndDownloadVehiclePoster(art) {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
+    const posterStyle = await pickFpjPosterTheme();
+  if (!posterStyle) return;
+
+  if (posterStyle === "grid4" || posterStyle === "hero") {
+    const loaded = (await Promise.all(collectVehiclePhotos(art).map(loadFpjPosterImage))).filter(Boolean);
+    if (posterStyle === "grid4") {
+      drawFpjPosterGrid4(ctx, W, H, art, specs, dealer, loaded);
+    } else {
+      drawFpjPosterHeroSplit(ctx, W, H, art, specs, dealer, loaded);
+    }
+  } else {
 
   ctx.fillStyle = "#09090b";
   ctx.fillRect(0, 0, W, H);
@@ -11063,19 +11596,17 @@ async function generateAndDownloadVehiclePoster(art) {
   }
   if (currentLine) titleLines.push(currentLine);
 
-  const visibleLines = titleLines.slice(0, 3);
-  if (titleLines.length > 3) {
-    visibleLines[2] = `${visibleLines[2]} ${titleLines.slice(3).join(" ")}`;
-  }
+      const visibleLines = titleLines.slice(0, 4);
 
-  ctx.fillStyle = "#ffffff";
-  for (const textLine of visibleLines) {
-    fitFontText(ctx, textLine, 274, 36, 22, "italic 900");
-    ctx.fillText(textLine, 56, cursorY);
-    cursorY += 40;
-  }
+    ctx.fillStyle = "#ffffff";
+    const lineStep = visibleLines.length > 3 ? 30 : 38;
+    for (const textLine of visibleLines) {
+      fitFontText(ctx, textLine, 274, 34, 17, "italic 900");
+      ctx.fillText(textLine, 56, cursorY, 274);
+      cursorY += lineStep;
+    }
 
-  let pillY = Math.max(cursorY + 6, 336);
+  let pillY = Math.max(cursorY + 8, 336);
   for (const pill of specs.pills) {
     if (pillY > 442) break;
     const label = pill.toUpperCase();
@@ -11154,6 +11685,7 @@ async function generateAndDownloadVehiclePoster(art) {
     ctx.fillText(footerLine, W / 2, 1022);
   }
   ctx.textAlign = "left";
+  }
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png", 1));
   if (!blob) return;
