@@ -11747,5 +11747,19 @@ async function generateAndDownloadVehiclePoster(art) {
   setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
 }
 </script>
+
+<script>
+  document.addEventListener('click', function (e) {
+    if (typeof window.fbq !== 'function') return;
+    var target = e.target.closest('button, a');
+    if (!target) return;
+    var label = (target.textContent || '').trim().toUpperCase();
+    if (label.indexOf('BROWSE INVENTORY') !== -1) {
+      window.fbq('track', 'ViewContent', { content_name: 'Browse Inventory' });
+    } else if (label.indexOf('BOOK A VIEWING') !== -1) {
+      window.fbq('track', 'Lead', { content_name: 'Book a Viewing' });
+    }
+  });
+</script>
 </body>
 </html>
