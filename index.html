@@ -1986,6 +1986,7 @@ html:not(.dark) #testimonialsGrid > * h4 {
           </button>
 </div>
 </div>
+<div id="storeAdminProtectedBody" style="display: none;">
 
         <!-- Backup & Restore Bar -->
         <div class="p-3.5 rounded-2xl theme-elevated border theme-border flex flex-wrap items-center justify-between gap-3">
@@ -2516,6 +2517,7 @@ html:not(.dark) #testimonialsGrid > * h4 {
       <div id="adminSalesAreaChartWrap" class="relative w-full h-56 sm:h-64 select-none"></div>
     </div>
   </div>
+</div>
 
   <!-- In-Page Reset Confirmation Modal -->
   <div id="adminResetConfirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
@@ -4118,6 +4120,7 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
     async function syncAdminAuthUI() {
       const authGate = document.getElementById("adminAuthGate");
       const dash = document.getElementById("adminDashboardContent");
+      const protectedBody = document.getElementById("storeAdminProtectedBody");
       const emailEl = document.getElementById("adminSignedInEmail");
       const modeEl = document.getElementById("adminSessionModeLabel");
       if (!authGate || !dash) return false;
@@ -4125,6 +4128,7 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
       if (isAdminSessionUnlocked()) {
         authGate.classList.add("hidden");
         dash.classList.remove("hidden");
+        if (protectedBody) protectedBody.style.display = "block";
         if (supabaseAdminUser) {
           if (modeEl) modeEl.textContent = "Cloud Admin (Supabase Auth)";
           if (emailEl) emailEl.textContent = supabaseAdminUser.email || "Authenticated Admin";
@@ -4146,6 +4150,7 @@ if (typeof FPJ_SHOW_ONLY_FAVORITES !== "undefined" && FPJ_SHOW_ONLY_FAVORITES) {
       } else {
         authGate.classList.remove("hidden");
         dash.classList.add("hidden");
+        if (protectedBody) protectedBody.style.display = "none";
         const cfg = getSupabaseConfig();
         setAdminAuthMode(cfg.anonKey ? "cloud" : "pin");
         return false;
