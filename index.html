@@ -10037,11 +10037,13 @@ function drawFpjMorphFrame(ctx, W, H, progress, state) {
     drawFpjWrappedText(ctx, title, W * 0.5, H * 0.115, W * 0.88, H * 0.045, 2);
     ctx.textAlign = "left";
 
+        const glideY = Math.sin(p * Math.PI * 6) * (H * 0.004);
+    const glideZoom = 1.01 + 0.07 * local + 0.025 * Math.sin(p * Math.PI * 4);
     const imgX = W * (0.06 + 0.02 * morph);
-    const imgY = H * (0.21 + 0.32 * morph);
+    const imgY = H * (0.21 + 0.32 * morph) + glideY;
     const imgW = W * (0.88 - 0.04 * morph);
     const imgH = H * (0.58 - 0.19 * morph);
-    drawFpjReelFittedImage(ctx, images[0], imgX, imgY, imgW, imgH, 1.01 + 0.07 * local);
+    drawFpjReelFittedImage(ctx, images[0], imgX, imgY, imgW, imgH, glideZoom);
 
     if (morph > 0.02) {
       const fuel = car.fuel || car.fuelType || car.fuel_type || "—";
@@ -10076,7 +10078,8 @@ function drawFpjMorphFrame(ctx, W, H, progress, state) {
     const rawIdx = local * gallery.length;
     const activeIdx = Math.min(gallery.length - 1, Math.floor(rawIdx));
     const sub = rawIdx - Math.floor(rawIdx);
-    drawFpjReelFittedImage(ctx, gallery[activeIdx], W * 0.06, H * 0.16, W * 0.88, H * 0.68, 1.02 + 0.06 * sub);
+    const galleryFloatY = Math.sin(p * Math.PI * 8) * (H * 0.005);
+    drawFpjReelFittedImage(ctx, gallery[activeIdx], W * 0.06, H * 0.16 + galleryFloatY, W * 0.88, H * 0.68, 1.02 + 0.08 * local);
 
     if (local < 0.42) {
       const wt = fpjEaseInOutCubic(local / 0.42);
@@ -10387,7 +10390,7 @@ updateFpjButtonCircleProgress(btn, 10);
   try { await audioCtx.close(); } catch (e) {}
 
   const minSlideDuration = Math.max(12, slides.length * 2.5);
-  const durationSec = Math.max(minSlideDuration, decodedAudio.duration + 1.5);
+  const durationSec = Math.max(minSlideDuration, decodedAudio.duration + 0.25);
   // Pad decodedAudio with silence up to durationSec so MP4 audio & video tracks match identically
 const paddedLength = Math.ceil(durationSec * decodedAudio.sampleRate);
 if (paddedLength > decodedAudio.length) {
@@ -10411,15 +10414,19 @@ if (paddedLength > decodedAudio.length) {
 
           const drawSlideFrame = (frameIdx) => {
       const progress = Math.max(0, Math.min(1, frameIdx / Math.max(1, totalFrames - 1)));
-      const state = {
-        title,
-        car,
-        price,
-        dp30,
-        monthly36,
-        images: slides,
-        siteUrl
-      };
+      const cleanTitle = String(title || "").replace(/\bPADLE\b/gi, "PADDLE");
+const cleanCar = car
+  ? { ...car, transmission: car.transmission || "Automatic" }
+  : car;
+const state = {
+  title: cleanTitle,
+  car: cleanCar,
+  price,
+  dp30,
+  monthly36,
+  images: slides,
+  siteUrl
+};
       if (chosenStyle === "classic") {
         drawFpjClassicDarkFrame(ctx, canvas.width, canvas.height, progress, state);
       } else {
@@ -10513,7 +10520,9 @@ if (paddedLength > decodedAudio.length) {
     const timestamp = Math.round((f / fps) * 1_000_000);
     const frameDurationUs = Math.round(1_000_000 / fps);
     const videoFrame = new VideoFrame(canvas, { timestamp, duration: frameDurationUs });
-    videoEncoder.encode(videoFrame, { keyFrame: f % (fps * 2) === 0 });
+    videoEncoder.encode(videoFrame, {
+  keyFrame: f === 0 || f % fps === 0 || f === totalFrames - 1,
+});
     videoFrame.close();
 
     const pct = Math.min(99, Math.round(((f + 1) / totalFrames) * 100));
