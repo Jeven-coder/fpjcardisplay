@@ -1000,6 +1000,25 @@ html:not(.dark) #testimonialsGrid > * h4 {
     transform: translateY(-4px);
   }
 </style>
+<script async id="meta-pixel-lib"></script>
+<script>
+  document.getElementById('meta-pixel-lib').src =
+    'https://connect.' + 'facebook.net' + '/en_US/fbevents.js';
+</script>
+<script>
+  window.fbq = window.fbq || function () {
+    window.fbq.callMethod
+      ? window.fbq.callMethod.apply(window.fbq, arguments)
+      : window.fbq.queue.push(arguments);
+  };
+  if (!window._fbq) window._fbq = window.fbq;
+  window.fbq.push = window.fbq;
+  window.fbq.loaded = true;
+  window.fbq.version = '2.0';
+  window.fbq.queue = window.fbq.queue || [];
+  fbq('init', '1492083252362092');
+  fbq('track', 'PageView');
+</script>
 </head>
 
 <body class="antialiased selection:bg-crimson/30 selection:text-crimson">
