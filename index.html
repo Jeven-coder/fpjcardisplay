@@ -9767,37 +9767,57 @@ Include:
     return;
   }
     const styleInstructions = {
-      marketplace: "Write a complete, well-organized Facebook Marketplace listing with headline, bulleted specs, cash price, 30% DP / 36-month financing summary, Watusi Street Buhangin Davao City location, and call to action.",
-      financing: "Write a financing-focused Facebook post highlighting low down payment and easy monthly installments (30% DP and estimated 36-month payment), fast approval, cash/financing/trade-in accepted, and Watusi Street Buhangin Davao City viewing.",
-      short: "Write a short, punchy 5-line Facebook Page / Reels caption with clean emojis, price, key highlights, Davao City location, and relevant car hashtags.",
-      messenger: "Write a warm, polite direct Messenger reply to a buyer inquiring about this unit, stating availability, cash price, estimated 30% DP & monthly installment, and inviting them to visit Watusi Street, Buhangin, Davao City for a viewing/test drive."
-    };
+  marketplace: `Write a complete, well-organized Facebook Marketplace listing using this exact structure:
+🚗 FOR SALE: [TITLE IN UPPERCASE]
 
-        const siteLink = "https://" + "fpjcardisplay.pages.dev";
-        // Build only real, non-empty spec lines so AI never outputs [Insert ...] placeholders
-    const factLines = [
-      car.title ? `Unit / Title: ${car.title}` : "",
-      (car.brand || car.artist) ? `Brand: ${car.brand || car.artist}` : "",
-      car.year ? `Year Model: ${car.year}` : "",
-      car.category ? `Category: ${car.category}` : "",
-      car.transmission ? `Transmission: ${car.transmission}` : "",
-      (car.fuel || car.fuelType) ? `Fuel Type: ${car.fuel || car.fuelType}` : "",
-      car.mileage ? `Mileage: ${car.mileage}` : "",
-      price > 0 ? `Cash Price: ₱${price.toLocaleString()}` : "",
-      price > 0 ? `30% Down Payment: ₱${dp30.toLocaleString()}` : "",
-      price > 0 ? `Estimated 36-Month Installment: ₱${monthly36.toLocaleString()}/mo` : "",
-      car.description ? `Additional Details: ${car.description}` : ""
-    ].filter(Boolean).join("\n");
+[All VERIFIED VEHICLE FACTS lines]
+✅ Clean Papers & Ready for Transfer
+✅ Financing / Installment Available
+✅ Trade-in Accepted
+✅ No issues
+✅ Cold Aircon
+✅ Negotiable
 
-    const prompt = `IGNORE the customer chat role for this request. You are writing a ready-to-publish Facebook post for FPJ Car Display using the EXACT facts below.
+📍 Watusi Street, Buhangin, Davao City
+📩 Message us directly for viewing & test drive!`,
+  financing: "Write a financing-focused Facebook post highlighting low down payment and easy monthly installments (30% DP and estimated 36-month payment), fast approval, cash/financing/trade-in available, Watusi Street Buhangin Davao City location, and clear call to action.",
+  short: "Write a short, punchy 5-line Facebook Page / Reels caption with clean emojis, price, key highlights, Davao City location, and relevant car hashtags.",
+  messenger: "Write a warm, polite direct Messenger reply to a buyer inquiring about this unit, stating availability, cash price, estimated 30% DP & monthly installment, and inviting them to visit Watusi Street, Buhangin, Davao City."
+};
+
+const siteLink = "https://" + "fpjcardisplay.pages.dev";
+
+// Remove duplicate specs from description while keeping Fuel Type and custom notes
+const cleanedDescription = (car.description || "")
+  .split("\n")
+  .map(line => line.trim())
+  .filter(line => line && !/^(unit|title|unit\s*\/\s*title|brand|year|year model|category|transmission|mileage)\s*:/i.test(line))
+  .join(" | ");
+
+// Build only real, non-empty spec lines
+const factLines = [
+  (car.brand || car.artist) ? `Brand: ${car.brand || car.artist}` : "",
+  car.year ? `Year Model: ${car.year}` : "",
+  car.category ? `Category: ${car.category}` : "",
+  car.transmission ? `Transmission: ${car.transmission}` : "",
+  (car.fuel || car.fuelType) ? `Fuel Type: ${car.fuel || car.fuelType}` : "",
+  car.mileage ? `Mileage: ${car.mileage}` : "",
+  price > 0 ? `Cash Price: ₱${price.toLocaleString()}` : "",
+  price > 0 ? `30% Down Payment: ₱${dp30.toLocaleString()}` : "",
+  price > 0 ? `Estimated 36-Month Installment: ₱${monthly36.toLocaleString()}/mo` : "",
+  cleanedDescription ? `Additional Details: ${cleanedDescription}` : ""
+].filter(Boolean).join("\n");
+
+const prompt = `IGNORE the customer chat role for this request. You are writing a ready-to-publish Facebook post for FPJ Car Display using the EXACT facts below.
 
 RULES:
 1. ${styleInstructions[styleMode] || styleInstructions.marketplace}
 2. Use ONLY the facts listed under VERIFIED VEHICLE FACTS below.
 3. NEVER write placeholders like [Insert ...], [YEAR MAKE MODEL], or N/A. If a detail is not listed below, simply skip it.
-4. Do NOT use markdown asterisks (**). Use plain text and clean bullet points (•).
+4. Do NOT use markdown asterisks (**). Use plain text.
 5. End with a Call to Action that includes our website: ${siteLink}
 
+VEHICLE TITLE: ${(car.title || car.name || "Featured Unit").toUpperCase()}
 VERIFIED VEHICLE FACTS:
 ${factLines}`;
 
@@ -9823,8 +9843,8 @@ ${factLines}`;
       } else if (styleMode === "messenger") {
         caption = `Hi! Thank you for inquiring about our ${titleLine} 😊\n\nYes, this unit is still available at our Davao showroom! Here are the quick details:\n• Cash Price: ${priceTxt}\n• Est. 30% Down Payment: ${dpTxt}\n• Est. 36-Month Payment: ${moTxt}\n\n📍 Location: Watusi Street, Buhangin, Davao City\n🌐 Full photos, specs & Loan Calculator: ${siteLink}\n\nWould you like to schedule a viewing or test drive today?`;
       } else {
-        caption = `🚗 FOR SALE: ${titleLine}\n\n${factLines}\n\n✅ Clean Papers & Ready for Transfer\n✅ Financing / Installment Available\n✅ Trade-in Accepted\n\n📍 Watusi Street, Buhangin, Davao City\n📩 Message us directly for viewing & test drive!`;
-          }
+  caption = `🚗 FOR SALE: ${titleLine}\n\n${factLines}\n✅ Clean Papers & Ready for Transfer\n✅ Financing / Installment Available\n✅ Trade-in Accepted\n✅ No issues\n✅ Cold Aircon\n✅ Negotiable\n\n📍 Watusi Street, Buhangin, Davao City\n📩 Message us directly for viewing & test drive!`;
+}
     if (caption) {
       let copied = false;
       try {
