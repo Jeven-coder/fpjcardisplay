@@ -10838,20 +10838,27 @@ const cleanCar = car
         bitrate: 128_000
       });
 
-      // Encode planar f32 PCM in exact 1024-sample AAC frames with microsecond timestamps
-      const totalSamples = Math.ceil(durationSec * sampleRate);
-      const chunkSamples = 1024;
-      for (let offset = 0; offset < totalSamples; offset += chunkSamples) {
-        const frames = Math.min(chunkSamples, totalSamples - offset);
-        const planar = new Float32Array(frames * numberOfChannels);
-        for (let ch = 0; ch < numberOfChannels; ch++) {
-          const src = decodedAudio.getChannelData(Math.min(ch, decodedAudio.numberOfChannels - 1));
-          const dstStart = ch * frames;
-          for (let i = 0; i < frames; i++) {
-            const idx = offset + i;
-            planar[dstStart + i] = idx < src.length ? src[idx] : 0;
-          }
+          const isDarkMp4 =
+      typeof theme !== "undefined"
+        ? String(theme).toLowerCase() === "dark"
+        : typeof reelTheme !== "undefined"
+        ? String(reelTheme).toLowerCase() === "dark"
+        : true;
+    const outroSecMp4 = isDarkMp4 ? 3.2 : 0;
+    const fullDurationSec = Math.max(durationSec, decodedAudio.duration) + outroSecMp4;
+    const totalSamples = Math.ceil(fullDurationSec * sampleRate);
+    const chunkSamples = 1024;
+    for (let offset = 0; offset < totalSamples; offset += chunkSamples) {
+      const frames = Math.min(chunkSamples, totalSamples - offset);
+      const planar = new Float32Array(frames * numberOfChannels);
+      for (let ch = 0; ch < numberOfChannels; ch++) {
+        const src = decodedAudio.getChannelData(Math.min(ch, decodedAudio.numberOfChannels - 1));
+        for (let i = 0; i < frames; i++) {
+          const idx = offset + i;
+          planar[ch * frames + i] = idx < src.length ? src[idx] : 0;
         }
+      }
+
         const audioTimestampUs = Math.round((offset / sampleRate) * 1_000_000);
         const audioData = new AudioData({
           format: "f32-planar",
@@ -10864,41 +10871,69 @@ const cleanCar = car
         audioEncoder.encode(audioData);
         audioData.close();
       }
+  ADMIN_PIN_HASH
+    const mainDurationSecMp4 = Math.max(durationSec, decodedAudio.duration);
+    const mainFramesMp4 = Math.max(totalFrames, Math.ceil(mainDurationSecMp4 * fps));
+    const outroFramesMp4 = isDarkMp4 ? Math.round(outroSecMp4 * fps) : 0;
+    const totalFramesMp4 = mainFramesMp4 + outroFramesMp4;
+    const outroLogoMp4 = isDarkMp4 ? await loadFpjSoldLogo("fpj-logo.png?v=5") : null;
+    const slideImgsMp4 =
+      typeof loadedImages !== "undefined"
+        ? loadedImages
+        : typeof images !== "undefined"
+        ? images
+        : [];
 
-        let lastPct = -1;
-  for (let f = 0; f < totalFrames; f++) {
-    while (videoEncoder.encodeQueueSize > 6) {
-      await new Promise(r => setTimeout(r, 15));
+    let lastPct = -1;
+    for (let f = 0; f < totalFramesMp4; f++) {
+      while (videoEncoder.encodeQueueSize > 6) {
+        await new Promise((r) => setTimeout(r, 15));
+      }
+
+      if (f < mainFramesMp4) {
+        const mappedFrame = Math.min(
+          totalFrames - 1,
+          Math.floor((f / Math.max(1, mainFramesMp4)) * totalFrames)
+        );
+        drawSlideFrame(mappedFrame);
+      } else {
+        const outroProgress = (f - mainFramesMp4) / Math.max(1, outroFramesMp4 - 1);
+        drawFpjDarkOutroFrame(
+          ctx,
+          canvas.width,
+          canvas.height,
+          outroProgress,
+          slideImgsMp4,
+          outroLogoMp4
+        );
+      }
+
+      const timestamp = Math.round((f / fps) * 1_000_000);
+      const frameDurationUs = Math.round(1_000_000 / fps);
+      const videoFrame = new VideoFrame(canvas, { timestamp, duration: frameDurationUs });
+      videoEncoder.encode(videoFrame, {
+        keyFrame: f === 0 || f % fps === 0 || f === totalFramesMp4 - 1,
+      });
+      videoFrame.close();
+
+      const pct = Math.min(99, Math.round(((f + 1) / totalFramesMp4) * 100));
+      if (pct !== lastPct && (pct % 5 === 0 || pct === 99)) {
+        lastPct = pct;
+        updateFpjButtonCircleProgress(btn, pct);
+        await new Promise((r) => setTimeout(r, 0));
+      }
     }
-
-    drawSlideFrame(f);
-    const timestamp = Math.round((f / fps) * 1_000_000);
-    const frameDurationUs = Math.round(1_000_000 / fps);
-    const videoFrame = new VideoFrame(canvas, { timestamp, duration: frameDurationUs });
-    videoEncoder.encode(videoFrame, {
-  keyFrame: f === 0 || f % fps === 0 || f === totalFrames - 1,
-});
-    videoFrame.close();
-
-    const pct = Math.min(99, Math.round(((f + 1) / totalFrames) * 100));
-    if (pct !== lastPct && (pct % 5 === 0 || pct === 99)) {
-      lastPct = pct;
-      updateFpjButtonCircleProgress(btn, pct);
-      await new Promise(r => setTimeout(r, 0));
-    }
+    await videoEncoder.flush();
+    await audioEncoder.flush();
+    muxer.finalize();
+    videoBlob = new Blob([muxer.target.buffer], { type: "video/mp4" });
+    fileExt = "mp4";
+    usedPath = "Mp4Muxer";
+  } catch (err) {
+    alert("Mp4Muxer failed: " + (err?.message || err));
+    videoBlob = null;
   }
-
-                 await videoEncoder.flush();
-      await audioEncoder.flush();
-      muxer.finalize();
-      videoBlob = new Blob([muxer.target.buffer], { type: "video/mp4" });
-      fileExt = "mp4";
-      usedPath = "Mp4Muxer";
-    } catch (err) {
-      alert("Mp4Muxer failed: " + (err?.message || err));
-      videoBlob = null;
-    }
-  }
+}
 
   // Fallback for phones/browsers where AAC AudioEncoder isn't supported
     if (!videoBlob) {
