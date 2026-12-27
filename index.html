@@ -11532,31 +11532,31 @@ async function generateFpjSoldBuyerPoster(input) {
   ctx.lineTo(W, topH - 22);
   ctx.stroke();
 
-        const brandLogo = await loadFpjSoldLogo("fpj-logo.png?v=2");
+           const brandLogo = await loadFpjSoldLogo("fpj-logo.png?v=5");
   if (brandLogo) {
     const iw = brandLogo.naturalWidth;
     const ih = brandLogo.naturalHeight;
-    const sy = Math.round(ih * 0.21);
-    const sh = Math.round(ih * 0.56);
 
-    const logoX = 50;
-    const logoY = 22;
-    const drawW = 278;
-    const drawH = 116;
+    // Keep the full top arc and bottom text visible
+    const sx = Math.round(iw * 0.08);
+    const sy = Math.round(ih * 0.18);
+    const sw = Math.round(iw * 0.84);
+    const sh = Math.round(ih * 0.62);
+
+    // Slightly smaller and centered in the left box (0..395)
+    const boxLeft = 16;
+    const boxWidth = 375;
+    const boxHeight = 148;
+    const scale = Math.min(boxWidth / sw, (boxHeight - 28) / sh);
+    const drawW = Math.round(sw * scale);
+    const drawH = Math.round(sh * scale);
+    const logoX = Math.round(boxLeft + (boxWidth - drawW) / 2);
+    const logoY = Math.round((boxHeight - drawH) / 2);
 
     ctx.save();
     ctx.globalCompositeOperation = "screen";
-    ctx.drawImage(brandLogo, 0, sy, iw, sh, logoX, logoY, drawW, drawH);
+    ctx.drawImage(brandLogo, sx, sy, sw, sh, logoX, logoY, drawW, drawH);
     ctx.restore();
-
-  } else {
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = "italic 900 72px sans-serif";
-    ctx.fillText("FPJ", 54, 92);
-    ctx.fillStyle = "#EF4444";
-    ctx.font = "italic 900 32px sans-serif";
-    ctx.fillText("CAR DISPLAY", 56, 134);
   }
 
   ctx.save();
