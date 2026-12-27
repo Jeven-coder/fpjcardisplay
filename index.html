@@ -11425,6 +11425,16 @@ function drawFpjPosterHeroSplit(ctx, W, H, art, specs, dealer, images) {
   ctx.textAlign = "left";
 }
 
+function loadFpjSoldLogo(src = "fpj-logo.png") {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
 async function generateFpjSoldBuyerPoster(input) {
   const file = input && input.files && input.files[0];
   if (!file) return;
@@ -11510,15 +11520,32 @@ async function generateFpjSoldBuyerPoster(input) {
   ctx.lineTo(W, topH - 22);
   ctx.stroke();
 
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = "italic 900 72px sans-serif";
-  ctx.fillText("FPJ", 54, 92);
-  ctx.fillStyle = "#EF4444";
-  ctx.font = "italic 900 32px sans-serif";
-  ctx.fillText("CAR DISPLAY", 56, 134);
+    const brandLogo = await loadFpjSoldLogo("fpj-logo.png");
+  if (brandLogo) {
+    const maxW = 340;
+    const maxH = topH - 22;
+    const scale = Math.min(maxW / brandLogo.naturalWidth, maxH / brandLogo.naturalHeight);
+    const drawW = brandLogo.naturalWidth * scale;
+    const drawH = brandLogo.naturalHeight * scale;
+    const logoX = 34;
+    const logoY = Math.round((topH - 12 - drawH) / 2);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.drawImage(brandLogo, logoX, logoY, drawW, drawH);
+    ctx.restore();
+  } else {
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "italic 900 72px sans-serif";
+    ctx.fillText("FPJ", 54, 92);
+    ctx.fillStyle = "#EF4444";
+    ctx.font = "italic 900 32px sans-serif";
+    ctx.fillText("CAR DISPLAY", 56, 134);
+  }
 
   ctx.save();
+  ctx.textAlign = "left";
   ctx.font = "italic 900 124px sans-serif";
   ctx.lineWidth = 10;
   ctx.strokeStyle = "#000000";
