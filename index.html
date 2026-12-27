@@ -7128,18 +7128,58 @@ if (aboutMapLink) {
   });
 }
 
+function getShowroomPromoState(art) {
+  const rawDate =
+    art?.listedDate ||
+    art?.listed_date ||
+    art?.publishedAt ||
+    art?.published_at ||
+    art?.createdAt ||
+    art?.created_at ||
+    art?.listedAt ||
+    art?.listed_at ||
+    art?.postedAt ||
+    art?.dateAdded ||
+    art?.date;
+
+  let listedMs = NaN;
+  if (typeof rawDate === "number") {
+    listedMs = rawDate < 1e12 ? rawDate * 1000 : rawDate;
+  } else if (typeof rawDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawDate.trim())) {
+    const [y, m, d] = rawDate.trim().split("-").map(Number);
+    listedMs = new Date(y, m - 1, d).getTime();
+  } else if (rawDate) {
+    listedMs = new Date(rawDate).getTime();
+  }
+
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const HOUR_MS = 60 * 60 * 1000;
+  const promoStartMs = listedMs + 30 * DAY_MS;
+  const promoEndMs = promoStartMs + 48 * HOUR_MS;
+  const now = Date.now();
+  const valid = Number.isFinite(listedMs);
+  const active = valid && !art.sold && now >= promoStartMs && now < promoEndMs;
+  const expired = valid && now >= promoEndMs;
+
+  return { valid, active, expired, listedMs, promoStartMs, promoEndMs };
+}
+
+function formatPromoCountdown(msLeft) {
+  const totalSec = Math.max(0, Math.floor(msLeft / 1000));
+  const hrs = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+  const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+  const secs = String(totalSec % 60).padStart(2, "0");
+  return `${hrs}:${mins}:${secs}`;
+}
+
 function getShowroomPromoPriceHtml(art) {
-  const base = Number(art.basePrice || 0);
+  const base = Number(art.basePrice || art.price || 0);
   if (!base) return "";
 
-  const listedDate = new Date(art.createdAt || art.created_at || Date.now());
-  const hoursSinceListed = (Date.now() - listedDate.getTime()) / (1000 * 60 * 60);
-
-  const inDay30Showroom48h = hoursSinceListed >= (30 * 24) && hoursSinceListed <= (30 * 24 + 48);
-
   const formatPeso = (val) => "₱" + Math.round(val).toLocaleString("en-PH");
+  const { active } = getShowroomPromoState(art);
 
-  if (inDay30Showroom48h) {
+  if (active) {
     const discounted = base * 0.97;
     return `
       <div class="flex flex-wrap items-baseline gap-2.5">
@@ -7156,26 +7196,28 @@ function getShowroomPromoPriceHtml(art) {
 }
 
 function getShowroomPromoBadgeHtml(art) {
-  const listedDate = new Date(art.createdAt || art.created_at || Date.now());
-  const promoEndMs = listedDate.getTime() + (30 * 24 + 48) * 60 * 60 * 1000;
-  const promoStartMs = listedDate.getTime() + (30 * 24) * 60 * 60 * 1000;
-  const now = Date.now();
+  const { active, promoEndMs } = getShowroomPromoState(art);
+  if (!active) return "";
 
-  if (now < promoStartMs || now > promoEndMs) return "";
+  const initialText = `${formatPromoCountdown(promoEndMs - Date.now())} LEFT`;
 
   return `
     <div class="inline-flex flex-col items-end px-2.5 py-1 rounded-lg bg-red-500/10 border border-red-500/30">
-      <span class="text-[9px] font-bold uppercase tracking-wider text-red-400 leading-tight">
-        48hr time offer
+      <span
+        id="showroomPromoCountdown"
+        data-end="${promoEndMs}"
+        class="font-mono text-[10px] font-extrabold uppercase tracking-wider text-red-400 leading-tight"
+      >
+        ${initialText}
       </span>
-      <span id="showroomPromoCountdown" data-end="${promoEndMs}" class="font-mono text-xs font-extrabold text-crimson tracking-tight leading-tight">
-        48:00:00
+      <span class="text-[9px] font-bold uppercase tracking-wider text-crimson leading-tight">
+        3% OFF
       </span>
     </div>
   `;
 }
 
-if (!window._showroomPromoTimerStarted) {
+  if (!window._showroomPromoTimerStarted) {
   window._showroomPromoTimerStarted = true;
   setInterval(() => {
     const el = document.getElementById("showroomPromoCountdown");
@@ -7185,10 +7227,7 @@ if (!window._showroomPromoTimerStarted) {
       renderHomeFeaturedCarousel();
       return;
     }
-    const hrs = String(Math.floor(diff / 3600000)).padStart(2, "0");
-    const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
-    const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
-    el.textContent = `${hrs}:${mins}:${secs}`;
+    el.textContent = `${formatPromoCountdown(diff)} LEFT`;
   }, 1000);
 }
 
