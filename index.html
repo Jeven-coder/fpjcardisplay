@@ -11425,13 +11425,25 @@ function drawFpjPosterHeroSplit(ctx, W, H, art, specs, dealer, images) {
   ctx.textAlign = "left";
 }
 
-function loadFpjSoldLogo(src = "fpj-logo.png") {
+  function loadFpjSoldLogo(src = "fpj-logo.png?v=2") {
+  const pageLogo = document.querySelector('img[src*="logo" i], img[src*="fpj" i]');
+  const candidates = [
+    pageLogo ? pageLogo.currentSrc || pageLogo.src : null,
+    src,
+    "./fpj-logo.png",
+    "/fpj-logo.png",
+  ].filter(Boolean);
+
   return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = src;
+    let idx = 0;
+    const tryNext = () => {
+      if (idx >= candidates.length) return resolve(null);
+      const img = new Image();
+      img.onload = () => (img.naturalWidth > 0 ? resolve(img) : tryNext());
+      img.onerror = tryNext;
+      img.src = candidates[idx++];
+    };
+    tryNext();
   });
 }
 
@@ -11520,20 +11532,23 @@ async function generateFpjSoldBuyerPoster(input) {
   ctx.lineTo(W, topH - 22);
   ctx.stroke();
 
-    const brandLogo = await loadFpjSoldLogo("fpj-logo.png");
+        const brandLogo = await loadFpjSoldLogo("fpj-logo.png?v=2");
   if (brandLogo) {
-    const maxW = 340;
-    const maxH = topH - 22;
-    const scale = Math.min(maxW / brandLogo.naturalWidth, maxH / brandLogo.naturalHeight);
-    const drawW = brandLogo.naturalWidth * scale;
-    const drawH = brandLogo.naturalHeight * scale;
-    const logoX = 34;
-    const logoY = Math.round((topH - 12 - drawH) / 2);
+    const iw = brandLogo.naturalWidth;
+    const ih = brandLogo.naturalHeight;
+    const sy = Math.round(ih * 0.21);
+    const sh = Math.round(ih * 0.56);
+
+    const logoX = 50;
+    const logoY = 22;
+    const drawW = 278;
+    const drawH = 116;
 
     ctx.save();
     ctx.globalCompositeOperation = "screen";
-    ctx.drawImage(brandLogo, logoX, logoY, drawW, drawH);
+    ctx.drawImage(brandLogo, 0, sy, iw, sh, logoX, logoY, drawW, drawH);
     ctx.restore();
+
   } else {
     ctx.textAlign = "left";
     ctx.fillStyle = "#FFFFFF";
