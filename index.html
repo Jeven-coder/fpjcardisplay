@@ -9655,6 +9655,122 @@ Include:
       desc: "Builds a 1080×1080 square flyer with this car's photos, specs, price & live showroom contact details"
     },
 ];
+window.detectVehicleUseCase = function(car) {
+  const explicitCategory = `${car.body || ""} ${car.category || ""} ${car.type || ""} ${car.bodyType || ""} ${car.body_type || ""}`.toLowerCase();
+  const modelText = `${car.title || ""} ${car.model || ""} ${car.name || ""} ${car.fuel || ""} ${car.fuelType || ""} ${car.fuel_type || ""} ${car.engine || ""}`.toLowerCase();
+  const text = `${explicitCategory} ${modelText}`;
+
+  if (
+    /sports\s*&\s*performance|sports\s+and\s+performance/.test(explicitCategory) ||
+    /(sports\s*car|performance|mustang|camaro|gt-r|gtr|supra|brz|gr86|86|miata|mx-5|mx5|370z|400z|type\s*r|sti|wrx|amg|m3|m4)/.test(text)
+  ) {
+    return {
+      category: "SPORTS & PERFORMANCE",
+      badge: "SPORTS & PERFORMANCE • BEST FOR THRILL & WEEKEND DRIVES",
+      summary: "Sharp handling, quick acceleration & standout styling",
+      voiceTag: "Sa kategoryang Sports and Performance, swak ito sa mabilis na arangkada, solid na handling, at weekend drive.",
+      voiceEn: "In the Sports and Performance category, it is built for quick acceleration, sharp handling, and exciting weekend drives."
+    };
+  }
+  if (
+    /trucks\s*&\s*utility|trucks\s+and\s+utility/.test(explicitCategory) ||
+    /(pickup|pick-up|pick up|truck|utility|ranger|hilux|strada|triton|navara|d-max|dmax|colorado|bt-50|bt50|musso|l300|multicab|4x4|4x2)/.test(text)
+  ) {
+    return {
+      category: "TRUCKS & UTILITY",
+      badge: "TRUCKS & UTILITY • BEST FOR WORK, CARGO & OUT-OF-TOWN",
+      summary: "Heavy loads, provincial highways & rough roads",
+      voiceTag: "Sa kategoryang Trucks and Utility, swak ito para sa negosyo, kargahan, at long drive sa probinsya.",
+      voiceEn: "In the Trucks and Utility category, it is built for business hauling, tough roads, and long out-of-town trips."
+    };
+  }
+  if (
+    /suvs?\s*&\s*crossovers?|suvs?\s+and\s+crossovers?/.test(explicitCategory) ||
+    /(suv|crossover|montero|fortuner|everest|terra|mu-x|mux|pajero|trailblazer|cr-v|crv|rav4|rush|br-v|brv|hr-v|hrv|raize|kicks|territory|7-seater|7 seater)/.test(text)
+  ) {
+    return {
+      category: "SUVS & CROSSOVERS",
+      badge: "SUVS & CROSSOVERS • BEST FOR FAMILY & LONG TRIPS",
+      summary: "Higher ground clearance, roomy cabin & highway comfort",
+      voiceTag: "Sa kategoryang SUVs and Crossovers, bagay na bagay ito sa pamilya, mataas na ground clearance, at malalayong biyahe.",
+      voiceEn: "In the SUVs and Crossovers category, it is ideal for family comfort, higher ground clearance, and long highway road trips."
+    };
+  }
+  if (
+    /sedans?\s*&\s*coupes?|sedans?\s+and\s+coupes?/.test(explicitCategory) ||
+    /(sedan|coupe|mirage|g4|vios|city|almera|accent|civic|corolla|altis|dzire|soluto|mg5|mg 5|mazda 3|mazda3)/.test(text)
+  ) {
+    return {
+      category: "SEDANS & COUPES",
+      badge: "SEDANS & COUPES • BEST FOR DAILY CITY DRIVING",
+      summary: "Smooth ride, sleek profile & fuel-saving daily commute",
+      voiceTag: "Sa kategoryang Sedans and Coupes, komportable, tipid sa gas, at swak sa araw-araw na biyahe sa siyudad.",
+      voiceEn: "In the Sedans and Coupes category, it delivers a smooth ride, sleek styling, and fuel savings for daily commuting."
+    };
+  }
+  if (/(van|mpv|hiace|urvan|commuter|grandia|innova|xpander|ertiga|avanza|veloz|stargazer|xl7|livina|okavango)/.test(text)) {
+    return {
+      category: "MPV / VAN",
+      badge: "MPV / VAN • BEST FOR FAMILY & SHUTTLE USE",
+      summary: "Roomy cabin for group travel, school runs & shuttle service",
+      voiceTag: "Bilang isang MPV o van, perfect ito para sa malaking pamilya, hatid-sundo, o shuttle service.",
+      voiceEn: "As an MPV or van, it is great for big families, daily school runs, or shuttle service."
+    };
+  }
+  if (/(hatchback|hatch|wigo|brio|swift|picanto|spresso|s-presso|jazz|yaris|celerio)/.test(text)) {
+    return {
+      category: "HATCHBACK",
+      badge: "HATCHBACK • BEST FOR CITY & FIRST-TIME DRIVERS",
+      summary: "Compact size, tight-spot parking & low fuel cost",
+      voiceTag: "Bilang isang hatchback, madaling i-park, tipid sa gas, at swak sa masikip na daan sa siyudad.",
+      voiceEn: "As a hatchback, it is easy to park, fuel-saving, and ideal for tight city streets."
+    };
+  }
+
+  return {
+    category: "DAILY VEHICLE",
+    badge: "BEST FOR EVERYDAY DRIVING",
+    summary: "Reliable daily transport & weekend trips",
+    voiceTag: "Maaasahan ito sa araw-araw na lakad at weekend road trip.",
+    voiceEn: "A dependable choice for daily driving and weekend trips."
+  };
+};
+
+window.drawUseCaseBanner = function(ctx, w, h, theme, useCase) {
+  const isDark = theme === "dark";
+  ctx.save();
+
+  if (isDark) {
+    const y = h * 0.725;
+    ctx.fillStyle = "rgba(239, 68, 68, 0.16)";
+    ctx.strokeStyle = "rgba(239, 68, 68, 0.65)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(48, y, w - 96, 76, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#f87171";
+    ctx.font = "800 21px sans-serif";
+    ctx.fillText(useCase.badge, 68, y + 31);
+
+    ctx.fillStyle = "#e5e7eb";
+    ctx.font = "500 20px sans-serif";
+    ctx.fillText(useCase.summary, 68, y + 59);
+  } else {
+    const y = h * 0.235;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#b91c1c";
+    ctx.font = "800 21px sans-serif";
+    ctx.fillText(useCase.badge, w / 2, y);
+
+    ctx.fillStyle = "#3f3f46";
+    ctx.font = "500 20px sans-serif";
+    ctx.fillText(useCase.summary, w / 2, y + 30);
+  }
+
+  ctx.restore();
+}
 
     let selectedId = "marketplace";
     let selectedReelLang = "english";
@@ -10032,16 +10148,20 @@ function drawFpjWrappedText(ctx, text, cx, startY, maxWidth, lineHeight, maxLine
     ctx.fillText(line, cx, startY + i * lineHeight);
   });
 }
-function drawFpjDarkOutroFrame(ctx, W, H, progress, photos, logoImg) {
+function drawFpjDarkOutroFrame(ctx, W, H, progress, photos, logoImg, isLight = false) {
   const easeOut = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
   const p = Math.min(1, Math.max(0, progress));
+  const isLightOutro =
+    Boolean(isLight) ||
+    String(isLight).toLowerCase().includes("light") ||
+    Boolean(window.__fpjLastOutroIsLight);
 
-  ctx.fillStyle = "#0A0A0C";
+  ctx.fillStyle = isLightOutro ? "#F5F5EE" : "#0A0A0C";
   ctx.fillRect(0, 0, W, H);
 
   const glow = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.72);
-  glow.addColorStop(0, "rgba(239, 68, 68, 0.18)");
-  glow.addColorStop(1, "rgba(10, 10, 12, 0)");
+  glow.addColorStop(0, isLightOutro ? "rgba(185, 28, 28, 0.12)" : "rgba(239, 68, 68, 0.18)");
+glow.addColorStop(1, isLightOutro ? "rgba(245, 245, 238, 0)" : "rgba(10, 10, 12, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
@@ -10052,7 +10172,7 @@ function drawFpjDarkOutroFrame(ctx, W, H, progress, photos, logoImg) {
     ctx.save();
     ctx.globalAlpha = fadeOut;
 
-    ctx.fillStyle = "rgba(239, 68, 68, 0.75)";
+    ctx.fillStyle = isLightOutro ? "rgba(185, 28, 28, 0.65)" : "rgba(239, 68, 68, 0.75)";
     const stripeH = Math.max(4, Math.round(H * 0.0055));
     const stripeGap = stripeH * 2.2;
     for (let y = H * 0.08; y < H * 0.36; y += stripeGap) {
@@ -10063,7 +10183,7 @@ function drawFpjDarkOutroFrame(ctx, W, H, progress, photos, logoImg) {
       ctx.fillRect(W - sw, y, sw, stripeH);
     }
 
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.strokeStyle = isLightOutro ? "rgba(24, 24, 27, 0.14)" : "rgba(255, 255, 255, 0.16)";
     ctx.lineWidth = Math.max(4, Math.round(W * 0.008));
     for (let i = 0; i < 6; i++) {
       const cy = H * 0.11 + i * (H * 0.032);
@@ -10107,12 +10227,12 @@ function drawFpjDarkOutroFrame(ctx, W, H, progress, photos, logoImg) {
         const dh = img.naturalHeight * scale;
         ctx.drawImage(img, x + (cardW - dw) / 2, y + (cardH - dh) / 2, dw, dh);
       } else {
-        ctx.fillStyle = "#18181B";
+        ctx.fillStyle = isLightOutro ? "#EAE8DC" : "#181818";
         ctx.fillRect(x, y, cardW, cardH);
       }
       ctx.restore();
 
-      ctx.strokeStyle = "rgba(239, 68, 68, 0.55)";
+      ctx.strokeStyle = isLightOutro ? "rgba(185, 28, 28, 0.45)" : "rgba(239, 68, 68, 0.55)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.roundRect(x, y, cardW, cardH, 14);
@@ -10121,14 +10241,14 @@ function drawFpjDarkOutroFrame(ctx, W, H, progress, photos, logoImg) {
 
     const stripW = Math.round(W * 0.12);
     const stripX = Math.round((W - stripW) / 2);
-    ctx.fillStyle = "#141418";
+    ctx.fillStyle = isLightOutro ? "#EAE8DC" : "#141418";
     ctx.fillRect(stripX, H * 0.07, stripW, H * 0.86);
-    ctx.strokeStyle = "#EF4444";
+    ctx.strokeStyle = isLightOutro ? "#B91C1C" : "#EF4444";
     ctx.lineWidth = 3;
     ctx.strokeRect(stripX, H * 0.07, stripW, H * 0.86);
 
     const letters = ["F", "P", "J"];
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = isLightOutro ? "#18181B" : "#FFFFFF";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = `900 ${Math.round(W * 0.075)}px sans-serif`;
@@ -10156,12 +10276,14 @@ function drawFpjDarkOutroFrame(ctx, W, H, progress, photos, logoImg) {
       const s = Math.min(maxW / iw, maxH / ih);
       const dw = iw * s;
       const dh = ih * s;
-      ctx.globalCompositeOperation = "screen";
-      ctx.drawImage(logoImg, -dw / 2, -dh / 2 - H * 0.03, dw, dh);
-      ctx.globalCompositeOperation = "source-over";
+      ctx.globalCompositeOperation = isLightOutro ? "source-over" : "screen";
+ctx.filter = isLightOutro ? "brightness(0.18) saturate(1.4)" : "none";
+ctx.drawImage(logoImg, -dw / 2, -dh / 2 - H * 0.03, dw, dh);
+ctx.filter = "none";
+ctx.globalCompositeOperation = "source-over";
     } else {
       ctx.textAlign = "center";
-      ctx.fillStyle = "#FFFFFF";
+      ctx.fillStyle = isLightOutro ? "#18181B" : "#FFFFFF";
       ctx.font = `italic 900 ${Math.round(W * 0.12)}px sans-serif`;
       ctx.fillText("FPJ", 0, -18);
       ctx.fillStyle = "#EF4444";
@@ -10170,11 +10292,11 @@ function drawFpjDarkOutroFrame(ctx, W, H, progress, photos, logoImg) {
     }
 
     ctx.textAlign = "center";
-    ctx.fillStyle = "#F59E0B";
+    ctx.fillStyle = isLightOutro ? "#B91C1C" : "#F59E0B";
     ctx.font = `700 ${Math.round(W * 0.028)}px sans-serif`;
     ctx.fillText("Watusi St., Buhangin • Davao City", 0, H * 0.105);
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.fillStyle = isLightOutro ? "#3F3F46" : "rgba(255, 255, 255, 0.72)";
     ctx.font = `600 ${Math.round(W * 0.024)}px sans-serif`;
     ctx.fillText("fpjcardisplay.pages.dev", 0, H * 0.14);
 
@@ -10636,31 +10758,32 @@ async function generateFpjVehicleReel(car, { price, dp30, monthly36, checkSvg, b
   let voiceScript = "";
   let reelCaption = "";
 
-    if (reelLang === "tagalog") {
-      const spokenTitle = title
-        .replace(/\b4X4\b/gi, "four by four")
-        .replace(/\b4X2\b/gi, "four by two");
-      const specsParts = [
-        car.year ? `${car.year} model` : "",
-        car.transmission ? `${car.transmission}` : "",
-        (car.fuel || car.fuelType || car.fuel_type) ? `${car.fuel || car.fuelType || car.fuel_type}` : ""
-      ].filter(Boolean);
-      const pricePhrase = price > 0
-        ? `Presyo: ${price.toLocaleString()} pesos, o ${dp30.toLocaleString()} pesos lang na thirty percent down payment.`
-        : `Mag-message para sa kumpletong presyo at financing.`;
-      voiceScript = `Silipin itong ${spokenTitle}${specsParts.length ? ", " + specsParts.join(", ") : ""} dito sa FPJ Car Display, Buhangin, Davao City. ${pricePhrase} Malinis ang papeles at puwede ang cash, trade-in, o easy financing. Mag-comment ng PRICE para ipadala namin ang buong detalye sa Messenger mo. For new vehicle arrivals, exclusive showroom offers, and trade-in offers, just follow our facebook page.`;
-      reelCaption = `🚗 ${title} — WALKAROUND REEL\n💰 ${price > 0 ? "₱" + price.toLocaleString() : "Message for Price"}${dp30 > 0 ? ` (30% DP: ₱${dp30.toLocaleString()})` : ""}\n✅ Malinis ang papeles | FPJ Car Display, Buhangin, Davao City\n🌐 ${siteUrl}`;
-    } else {
-      const specsParts = [
-        car.year ? `${car.year} model` : "",
-        car.transmission ? `${car.transmission}` : "",
-        (car.fuel || car.fuelType || car.fuel_type) ? `${car.fuel || car.fuelType || car.fuel_type}` : ""
-      ].filter(Boolean);
-      const pricePhrase = price > 0
-        ? `Priced at ${price.toLocaleString()} pesos, or drive it home for ${dp30.toLocaleString()} pesos down payment.`
-        : `Message us for pricing and easy financing.`;
-      voiceScript = `Check out this ${title}${specsParts.length ? ", " + specsParts.join(", ") : ""}. ${pricePhrase} Clean papers at FPJ Car Display, Buhangin, Davao City. Comment PRICE for full details. For new vehicle arrivals, exclusive showroom offers, and trade-in offers, just follow our facebook page.`;
-      reelCaption = `🚗 ${title} — WALKAROUND REEL\n💰 ${price > 0 ? "₱" + price.toLocaleString() : "Message for Price"}${dp30 > 0 ? ` (30% DP: ₱${dp30.toLocaleString()})` : ""}\n✅ Clean papers | FPJ Car Display, Buhangin, Davao City\n🌐 ${siteUrl}`;
+    const useCase = detectVehicleUseCase({ ...car, fuel: car.fuel || car.fuelType || car.fuel_type || "" });
+if (reelLang === "tagalog") {
+  const spokenTitle = title
+    .replace(/\b4X4\b/gi, "four by four")
+    .replace(/\b4X2\b/gi, "four by two");
+  const specsParts = [
+    car.year ? `${car.year} model` : "",
+    car.transmission ? `${car.transmission}` : "",
+    (car.fuel || car.fuelType || car.fuel_type) ? `${car.fuel || car.fuelType || car.fuel_type}` : ""
+  ].filter(Boolean);
+  const pricePhrase = price > 0
+    ? `Presyo: ${price.toLocaleString()} pesos, o ${dp30.toLocaleString()} pesos lang na thirty percent down payment.`
+    : `Mag-message para sa kumpletong presyo at financing.`;
+    voiceScript = `Silipin itong ${spokenTitle}${specsParts.length ? ", " + specsParts.join(", ") : ""} dito sa FPJ Car Display, Buhangin, Davao City. ${useCase.voiceTag} ${pricePhrase} Malinis ang papeles at pwede ang cash, trade-in, o easy financing. Mag-comment ng price para ipadala namin ang buong detalye sa Messenger mo. For new vehicle arrivals, exclusive showroom offers, and trade-in updates, just follow our Facebook page.`;
+  reelCaption = `🚗 ${title} — WALKAROUND REEL\n💰 ${price > 0 ? "₱" + price.toLocaleString() : "Message for Price"}${dp30 > 0 ? ` (30% DP: ₱${dp30.toLocaleString()})` : ""}`;
+} else {
+  const specsParts = [
+    car.year ? `${car.year} model` : "",
+    car.transmission ? `${car.transmission}` : "",
+    (car.fuel || car.fuelType || car.fuel_type) ? `${car.fuel || car.fuelType || car.fuel_type}` : ""
+  ].filter(Boolean);
+  const pricePhrase = price > 0
+    ? `Priced at ${price.toLocaleString()} pesos, or drive it home for ${dp30.toLocaleString()} pesos down payment.`
+    : `Message us for pricing and easy financing.`;
+    voiceScript = `Check out this ${title}${specsParts.length ? ", " + specsParts.join(", ") : ""}. ${useCase.voiceEn} ${pricePhrase} Clean papers at FPJ Car Display, Buhangin, Davao City. For new vehicle arrivals, exclusive showroom offers, and trade-in updates, just follow our Facebook page.`;
+  reelCaption = `🚗 ${title} — WALKAROUND REEL\n💰 ${price > 0 ? "₱" + price.toLocaleString() : "Message for Price"}${dp30 > 0 ? ` (30% DP: ₱${dp30.toLocaleString()})` : ""}`;
 }
 
   try { await navigator.clipboard.writeText(reelCaption); } catch (e) {}
@@ -10766,6 +10889,7 @@ const cleanCar = car
       elapsedSec,
       durationSec,
     };
+    window.__fpjLastOutroIsLight = chosenStyle !== "classic";
 
     if (chosenStyle === "classic") {
       if (elapsedSec < darkIntroSec) {
@@ -10871,12 +10995,12 @@ const cleanCar = car
         audioEncoder.encode(audioData);
         audioData.close();
       }
-  ADMIN_PIN_HASH
+  
     const mainDurationSecMp4 = Math.max(durationSec, decodedAudio.duration);
     const mainFramesMp4 = Math.max(totalFrames, Math.ceil(mainDurationSecMp4 * fps));
-    const outroFramesMp4 = isDarkMp4 ? Math.round(outroSecMp4 * fps) : 0;
+    const outroFramesMp4 = Math.round(5.2 * fps);
     const totalFramesMp4 = mainFramesMp4 + outroFramesMp4;
-    const outroLogoMp4 = isDarkMp4 ? await loadFpjSoldLogo("fpj-logo.png?v=5") : null;
+    const outroLogoMp4 = await loadFpjSoldLogo("fpj-logo.png?v=5");
     const slideImgsMp4 =
       typeof loadedImages !== "undefined"
         ? loadedImages
@@ -10899,13 +11023,16 @@ const cleanCar = car
       } else {
         const outroProgress = (f - mainFramesMp4) / Math.max(1, outroFramesMp4 - 1);
         drawFpjDarkOutroFrame(
-          ctx,
-          canvas.width,
-          canvas.height,
-          outroProgress,
-          slideImgsMp4,
-          outroLogoMp4
-        );
+  ctx,
+  canvas.width,
+  canvas.height,
+  outroProgress,
+  slideImgsMp4,
+  outroLogoMp4,
+  (typeof reelTheme !== "undefined" && String(reelTheme).toLowerCase().includes("light")) ||
+    (typeof selectedReelTheme !== "undefined" && String(selectedReelTheme).toLowerCase().includes("light")) ||
+    (typeof theme !== "undefined" && String(theme).toLowerCase().includes("light"))
+);
       }
 
       const timestamp = Math.round((f / fps) * 1_000_000);
@@ -10971,7 +11098,7 @@ const cleanCar = car
 
     const stopPromise = new Promise(r => {
       recorder.onstop = r;
-      setTimeout(r, Math.ceil((durationSec + 3) * 1000));
+      setTimeout(r, Math.ceil((durationSec + 5.5) * 1000));
     });
 
     const totalMs = durationSec * 1000;
@@ -10989,10 +11116,10 @@ const cleanCar = car
     : typeof reelTheme !== "undefined"
     ? String(reelTheme).toLowerCase() === "dark"
     : true;
-const outroFrames = isDarkReel ? Math.round(3200 / frameIntervalMs) : 0;
+const outroFrames = Math.round(5200 / frameIntervalMs);
 const mainFrames = totalFrames;
 const grandTotalFrames = mainFrames + outroFrames;
-const outroLogoImg = isDarkReel ? await loadFpjSoldLogo("fpj-logo.png?v=5") : null;
+const outroLogoImg = await loadFpjSoldLogo("fpj-logo.png?v=5");
     await new Promise(resolve => {
       const timer = setInterval(() => {
             if (currentFrame < mainFrames) {
@@ -11013,7 +11140,15 @@ const outroLogoImg = isDarkReel ? await loadFpjSoldLogo("fpj-logo.png?v=5") : nu
             : typeof images !== "undefined"
             ? images
             : [];
-        drawFpjDarkOutroFrame(ctx, canvas.width, canvas.height, outroProgress, slideImgs, outroLogoImg);
+        drawFpjDarkOutroFrame(
+  ctx,
+  canvas.width,
+  canvas.height,
+  outroProgress,
+  slideImgs,
+  outroLogoImg,
+  !isDarkReel
+);
         return;
       }
       if (currentFrame >= grandTotalFrames) {
@@ -11029,7 +11164,7 @@ const outroLogoImg = isDarkReel ? await loadFpjSoldLogo("fpj-logo.png?v=5") : nu
         await stopPromise;
     try { await fbAudioCtx.close(); } catch (e) {}
         const rawBlob = new Blob(chunks, { type: recorder.mimeType || mimeType || "video/webm" });
-    videoBlob = await fixWebmDurationHeader(rawBlob, durationSec * 1000 + (outroFrames > 0 ? 3200 : 0));
+    videoBlob = await fixWebmDurationHeader(rawBlob, durationSec * 1000 + (outroFrames > 0 ? 5200 : 0));
   }
 
   if (!videoBlob || videoBlob.size < 1000) {
@@ -11670,6 +11805,13 @@ function drawFpjPosterHeroSplit(ctx, W, H, art, specs, dealer, images) {
   ctx.font = `italic 800 ${Math.round(W * 0.021)}px sans-serif`;
   ctx.fillText([dealer?.location || "WATUSI ST., BUHANGIN, DAVAO CITY", dealer?.phone || "MESSAGE FPJ CAR DISPLAY"].filter(Boolean).join("  •  "), W * 0.5, H * 0.96, W * 0.92);
   ctx.textAlign = "left";
+  const frameCar = (typeof car !== "undefined" && car) ? car : {};
+const frameUseCase = detectVehicleUseCase({
+  ...frameCar,
+  fuel: frameCar.fuel || frameCar.fuelType || frameCar.fuel_type || ""
+});
+const frameTheme = (typeof theme !== "undefined" && String(theme).toLowerCase().includes("light")) ? "light" : "dark";
+drawUseCaseBanner(ctx, W, H, frameTheme, frameUseCase);
 }
 
   function loadFpjSoldLogo(src = "fpj-logo.png?v=2") {
