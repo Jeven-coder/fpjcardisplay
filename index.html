@@ -12176,18 +12176,21 @@ async function generateAndDownloadVehiclePoster(art) {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
-    const posterStyle = await pickFpjPosterTheme();
+      const photoUrls = collectVehiclePhotos(art);
+  const gridPhotosPromise = Promise.all(photoUrls.map(loadFpjPosterImage));
+  const defaultPhotosPromise = Promise.all(photoUrls.map(loadPosterImage));
+
+  const posterStyle = await pickFpjPosterTheme();
   if (!posterStyle) return;
 
   if (posterStyle === "grid4" || posterStyle === "hero") {
-    const loaded = (await Promise.all(collectVehiclePhotos(art).map(loadFpjPosterImage))).filter(Boolean);
+    const loaded = (await gridPhotosPromise).filter(Boolean);
     if (posterStyle === "grid4") {
       drawFpjPosterGrid4(ctx, W, H, art, specs, dealer, loaded);
     } else {
       drawFpjPosterHeroSplit(ctx, W, H, art, specs, dealer, loaded);
     }
   } else {
-
   ctx.fillStyle = "#09090b";
   ctx.fillRect(0, 0, W, H);
 
@@ -12210,12 +12213,9 @@ async function generateAndDownloadVehiclePoster(art) {
   ctx.roundRect(24, 24, W - 48, H - 48, 28);
   ctx.stroke();
   ctx.restore();
-
   drawSkewBanner(ctx, -36, 20, 110, 10, 26, "#dc2626");
   drawSkewBanner(ctx, 956, 1048, 150, 10, -26, "#dc2626");
-
-  const photoUrls = collectVehiclePhotos(art);
-  const loaded = await Promise.all(photoUrls.map(loadPosterImage));
+     const loaded = await defaultPhotosPromise;
 
   drawCoverImage(ctx, loaded[0], 358, 144, 668, 336, 18);
   ctx.save();
