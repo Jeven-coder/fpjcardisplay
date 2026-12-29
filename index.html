@@ -12369,16 +12369,7 @@ async function generateAndDownloadVehiclePoster(art) {
   const fileName = `${specs.year ? `${specs.year}-` : ""}${safeName || "vehicle"}-fb-poster.png`;
   const file = new File([blob], fileName, { type: "image/png" });
 
-    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: "FPJ Car Display - Promo Poster" });
-      return;
-    } catch (err) {
-      if (err && err.name === "AbortError") return;
-    }
-  }
-
-  const url = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = fileName;
