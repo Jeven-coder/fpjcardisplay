@@ -12369,27 +12369,23 @@ async function generateAndDownloadVehiclePoster(art) {
   const fileName = `${specs.year ? `${specs.year}-` : ""}${safeName || "vehicle"}-fb-poster.png`;
   const file = new File([blob], fileName, { type: "image/png" });
 
-  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({
-        files: [file],
-        title: `${specs.year ? `${specs.year} ` : ""}${specs.cleanTitle}`
-      });
+      await navigator.share({ files: [file], title: "FPJ Car Display - Promo Poster" });
       return;
     } catch (err) {
       if (err && err.name === "AbortError") return;
     }
   }
 
-  const objectUrl = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = objectUrl;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 </script>
 
