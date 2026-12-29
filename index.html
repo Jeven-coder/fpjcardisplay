@@ -11877,14 +11877,7 @@ function drawFpjPosterHeroSplit(ctx, W, H, art, specs, dealer, images) {
   ctx.font = `italic 800 ${Math.round(W * 0.021)}px sans-serif`;
   ctx.fillText([dealer?.location || "WATUSI ST., BUHANGIN, DAVAO CITY", dealer?.phone || "MESSAGE FPJ CAR DISPLAY"].filter(Boolean).join("  •  "), W * 0.5, H * 0.96, W * 0.92);
   ctx.textAlign = "left";
-  const frameCar = (typeof car !== "undefined" && car) ? car : {};
-const frameUseCase = detectVehicleUseCase({
-  ...frameCar,
-  fuel: frameCar.fuel || frameCar.fuelType || frameCar.fuel_type || ""
-});
-const frameTheme = (typeof theme !== "undefined" && String(theme).toLowerCase().includes("light")) ? "light" : "dark";
-drawUseCaseBanner(ctx, W, H, frameTheme, frameUseCase);
-}
+  }
 
   function loadFpjSoldLogo(src = "fpj-logo.png?v=2") {
   const pageLogo = document.querySelector('img[src*="logo" i], img[src*="fpj" i]');
