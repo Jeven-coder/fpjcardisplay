@@ -7119,12 +7119,16 @@ if (aboutMapLink) {
       return Math.floor((Date.now() - listedTime) / 86400000);
     }
 
-    function getOneMonthOldVehicles() {
+   function getOneMonthOldVehicles() {
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const now = Date.now();
   return ARTWORKS.filter(art => {
-    if (art.sold) return false;
-    const days = getDaysSinceListed(art);
-    const isNewRelease = String(art.edition || "").toLowerCase() === "new release";
-        return (isNewRelease && days >= 0 && days <= 7) || (days >= 30 && days <= 44);
+    if (!art || art.sold) return false;
+    const promo = getShowroomPromoState(art);
+    if (!promo.valid) return false;
+    if (promo.active) return true;
+    const ageMs = now - promo.listedMs;
+    return ageMs >= 0 && ageMs < 7 * DAY_MS;
   });
 }
 
@@ -7152,16 +7156,23 @@ function getShowroomPromoState(art) {
     listedMs = new Date(rawDate).getTime();
   }
 
-  const DAY_MS = 24 * 60 * 60 * 1000;
+    const DAY_MS = 24 * 60 * 60 * 1000;
   const HOUR_MS = 60 * 60 * 1000;
-  const promoStartMs = listedMs + 30 * DAY_MS;
-  const promoEndMs = promoStartMs + 48 * HOUR_MS;
+  const CYCLE_MS = 30 * DAY_MS;
+  const OFFER_DURATION_MS = 48 * HOUR_MS;
   const now = Date.now();
   const valid = Number.isFinite(listedMs);
+
+  const cycleNumber = valid
+    ? Math.max(1, Math.floor((now - listedMs) / CYCLE_MS))
+    : 1;
+  const promoStartMs = listedMs + cycleNumber * CYCLE_MS;
+  const promoEndMs = promoStartMs + OFFER_DURATION_MS;
+
   const active = valid && !art.sold && now >= promoStartMs && now < promoEndMs;
   const expired = valid && now >= promoEndMs;
 
-  return { valid, active, expired, listedMs, promoStartMs, promoEndMs };
+  return { valid, active, expired, listedMs, promoStartMs, promoEndMs, cycleNumber };
 }
 
 function formatPromoCountdown(msLeft) {
@@ -7231,13 +7242,74 @@ function getShowroomPromoBadgeHtml(art) {
   }, 1000);
 }
 
-    function renderHomeFeaturedCarousel() {
+window.shouldShowInFeaturedShowroom = function(car, nowMs = Date.now()) {
+  if (!car || car.sold) return false;
+
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const OFFER_WINDOW_MS = 48 * 60 * 60 * 1000;
+  const NEW_RELEASE_WINDOW_MS = 7 * DAY_MS;
+
+    const rawPublished =
+    car.listedDate ||
+    car.listed_date ||
+    car.publishedAt ||
+    car.published_at ||
+    car.createdAt ||
+    car.created_at ||
+    car.dateAdded ||
+    car.date_added;
+
+  let publishedMs = NaN;
+  if (typeof rawPublished === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawPublished.trim())) {
+    const [y, m, d] = rawPublished.trim().split("-").map(Number);
+    publishedMs = new Date(y, m - 1, d).getTime();
+  } else if (rawPublished) {
+    publishedMs = new Date(rawPublished).getTime();
+  }
+
+  const rawOfferEnd =
+    car.offerEndsAt ||
+    car.offer_ends_at ||
+    car.promoEndsAt ||
+    car.promo_ends_at;
+  const rawOfferStart =
+    car.offerStartedAt ||
+    car.offer_started_at ||
+    car.promoStartedAt ||
+    car.promo_started_at;
+
+  const offerEndMs = rawOfferEnd
+    ? new Date(rawOfferEnd).getTime()
+    : rawOfferStart
+      ? new Date(rawOfferStart).getTime() + OFFER_WINDOW_MS
+      : !Number.isNaN(publishedMs) && (car.hasOffer || car.isLimitedOffer || car.discountPercent)
+        ? publishedMs + 30 * DAY_MS + OFFER_WINDOW_MS
+        : NaN;
+
+  if (!Number.isNaN(offerEndMs)) {
+    return nowMs < offerEndMs;
+  }
+
+  if (!Number.isNaN(publishedMs)) {
+    const ageMs = nowMs - publishedMs;
+    return ageMs >= 0 && ageMs < NEW_RELEASE_WINDOW_MS;
+  }
+
+  return false;
+};
+    
+function renderHomeFeaturedCarousel() {
       const container = document.getElementById("homeCarouselContainer");
       const dotsEl = document.getElementById("homeCarouselDots");
       const counterEl = document.getElementById("homeCarouselCounter");
       if (!container || !dotsEl || !counterEl) return;
 
       const items = getOneMonthOldVehicles();
+if (!window.__fpjFeaturedExpiryTimer) {
+  window.__fpjFeaturedExpiryTimer = setInterval(() => {
+    renderHomeFeaturedCarousel();
+  }, 60 * 1000);
+}
         if (items.length === 0) {
     counterEl.textContent = "0 Vehicles";
     dotsEl.innerHTML = "";
