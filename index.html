@@ -1025,13 +1025,14 @@ html:not(.dark) #testimonialsGrid > * h4 {
   -webkit-overflow-scrolling: touch;
   flex: 1 1 auto;
   min-height: 0;
-  padding: 2px;
+  padding: 12px 6px 6px 12px;
 }
 
 .fpj-style-opt.fpj-bot-card {
   --accent: #a855f7;
   --accent-soft: rgba(168, 85, 247, 0.28);
   position: relative;
+  overflow: visible;
   width: 100%;
   text-align: left;
   display: flex;
@@ -1075,29 +1076,31 @@ html:not(.dark) #testimonialsGrid > * h4 {
 
 .fpj-style-opt.fpj-bot-card .fpj-card-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   padding-right: 20px;
+  min-height: 68px;
 }
 
 .fpj-style-opt.fpj-bot-card .fpj-orb {
-  width: 52px;
-  height: 52px;
+  position: relative;
+  z-index: 3;
+  width: 68px;
+  height: 68px;
+  margin: 0;
   border-radius: 50%;
   flex-shrink: 0;
   overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  border: 2px solid #ffffff;
-  background: radial-gradient(circle at 38% 24%, #ffffff 0%, var(--accent) 52%, #0f172a 100%);
-  box-shadow: 0 0 0 2px var(--accent), 0 0 20px var(--accent-soft);
+  border: none;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: 439% 247%;
+  box-shadow: none;
+  mix-blend-mode: lighten;
 }
 
-.fpj-style-opt.fpj-bot-card .fpj-bot-svg {
-  width: 48px;
-  height: 48px;
-  display: block;
+.fpj-style-opt.fpj-bot-card:hover .fpj-orb {
+  transform: translateY(-2px) scale(1.06);
 }
 
 .fpj-style-opt.fpj-bot-card .fpj-bot-name {
@@ -10037,48 +10040,17 @@ window.drawUseCaseBanner = function(ctx, w, h, theme, useCase) {
       "style",
       "position:fixed; inset:0; z-index:2147483646; background:rgba(10, 8, 8, 0.78); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:16px;"
     );
-
-    const fpjBots = [
-  {
-    name: "HARVEY",
-    tag: "Marketplace",
-    svg: `<line x1="24" y1="5" x2="24" y2="10" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="4.5" r="2.2" fill="#f3e8ff"/><rect x="13" y="10" width="22" height="16" rx="8" fill="#c084fc" stroke="#fff" stroke-width="1.6"/><rect x="16" y="13.5" width="16" height="9" rx="4.5" fill="#0f172a"/><circle cx="20.5" cy="18" r="2.6" fill="#fff"/><circle cx="27.5" cy="18" r="2.6" fill="#fff"/><circle cx="21.3" cy="17.2" r="0.9" fill="#a855f7"/><circle cx="28.3" cy="17.2" r="0.9" fill="#a855f7"/><rect x="15" y="28" width="18" height="16" rx="7" fill="#a855f7" stroke="#fff" stroke-width="1.5"/><polygon points="22,34 36,34 34,42 20,42" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>`
-  },
-  {
-    name: "SONIA",
-    tag: "Installment",
-    svg: `<circle cx="12.5" cy="18" r="2.4" fill="#fbcfe8" stroke="#fff" stroke-width="1.2"/><circle cx="35.5" cy="18" r="2.4" fill="#fbcfe8" stroke="#fff" stroke-width="1.2"/><rect x="13" y="10" width="22" height="16" rx="8" fill="#f472b6" stroke="#fff" stroke-width="1.6"/><rect x="16" y="13.5" width="16" height="9" rx="4.5" fill="#0f172a"/><circle cx="20.5" cy="18" r="2.6" fill="#fff"/><circle cx="27.5" cy="18" r="2.6" fill="#fff"/><circle cx="21.3" cy="17.2" r="0.9" fill="#ec4899"/><circle cx="28.3" cy="17.2" r="0.9" fill="#ec4899"/><rect x="15" y="28" width="18" height="16" rx="7" fill="#ec4899" stroke="#fff" stroke-width="1.5"/><rect x="9" y="25" width="7" height="10" rx="2" fill="#fef08a" stroke="#fff" stroke-width="1.1"/><line x1="11" y1="28" x2="14" y2="28" stroke="#ec4899" stroke-width="1.2"/>`
-  },
-  {
-    name: "SASHA",
-    tag: "Reels Caption",
-    svg: `<line x1="24" y1="5" x2="24" y2="10" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="4.5" r="2.2" fill="#fef9c3"/><rect x="13" y="10" width="22" height="16" rx="8" fill="#fde047" stroke="#fff" stroke-width="1.6"/><rect x="16" y="13.5" width="16" height="9" rx="4.5" fill="#0f172a"/><circle cx="20.5" cy="18" r="2.6" fill="#fff"/><circle cx="27.5" cy="18" r="2.6" fill="#fff"/><circle cx="21.3" cy="17.2" r="0.9" fill="#eab308"/><circle cx="28.3" cy="17.2" r="0.9" fill="#eab308"/><rect x="15" y="28" width="18" height="16" rx="7" fill="#facc15" stroke="#fff" stroke-width="1.5"/><rect x="9" y="26" width="6" height="10" rx="1.6" fill="#0f172a" stroke="#fff" stroke-width="1.2"/>`
-  },
-  {
-    name: "RIO",
-    tag: "Messenger",
-    svg: `<rect x="13" y="10" width="22" height="16" rx="8" fill="#cbd5e1" stroke="#fff" stroke-width="1.6"/><rect x="16" y="13.5" width="16" height="9" rx="4.5" fill="#0f172a"/><circle cx="20.5" cy="18" r="2.6" fill="#fff"/><circle cx="27.5" cy="18" r="2.6" fill="#fff"/><circle cx="21.3" cy="17.2" r="0.9" fill="#64748b"/><circle cx="28.3" cy="17.2" r="0.9" fill="#64748b"/><path d="M35 18v5c0 2.5-2.5 3.5-6 3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="28" cy="26.5" r="1.8" fill="#38bdf8"/><rect x="15" y="28" width="18" height="16" rx="7" fill="#94a3b8" stroke="#fff" stroke-width="1.5"/>`
-  },
-  {
-    name: "VERA",
-    tag: "Video Reel",
-    svg: `<path d="M11 19v-2a13 13 0 0 1 26 0v2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><rect x="9.5" y="16" width="3.5" height="7" rx="1.6" fill="#fef3c7"/><rect x="35" y="16" width="3.5" height="7" rx="1.6" fill="#fef3c7"/><rect x="13" y="10" width="22" height="16" rx="8" fill="#fbbf24" stroke="#fff" stroke-width="1.6"/><rect x="16" y="13.5" width="16" height="9" rx="4.5" fill="#0f172a"/><circle cx="20.5" cy="18" r="2.6" fill="#fff"/><circle cx="27.5" cy="18" r="2.6" fill="#fff"/><circle cx="21.3" cy="17.2" r="0.9" fill="#f59e0b"/><circle cx="28.3" cy="17.2" r="0.9" fill="#f59e0b"/><rect x="15" y="28" width="18" height="16" rx="7" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/><rect x="27" y="33" width="10" height="7" rx="1.5" fill="#0f172a" stroke="#fff" stroke-width="1.1"/>`
-  },
-  {
-    name: "NOVA",
-    tag: "1080×1080 PNG",
-    svg: `<line x1="18" y1="5" x2="20" y2="10" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><line x1="30" y1="5" x2="28" y2="10" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="18" cy="4.5" r="1.8" fill="#cffafe"/><circle cx="30" cy="4.5" r="1.8" fill="#cffafe"/><rect x="13" y="10" width="22" height="16" rx="8" fill="#67e8f9" stroke="#fff" stroke-width="1.6"/><rect x="16" y="13.5" width="16" height="9" rx="4.5" fill="#0f172a"/><circle cx="20.5" cy="18" r="2.6" fill="#fff"/><circle cx="27.5" cy="18" r="2.6" fill="#fff"/><circle cx="21.3" cy="17.2" r="0.9" fill="#06b6d4"/><circle cx="28.3" cy="17.2" r="0.9" fill="#06b6d4"/><rect x="15" y="28" width="18" height="16" rx="7" fill="#22d3ee" stroke="#fff" stroke-width="1.5"/><rect x="26" y="33" width="11" height="8" rx="2" fill="#0f172a" stroke="#fff" stroke-width="1.1"/><circle cx="31.5" cy="37" r="2.1" fill="#67e8f9"/>`
-  },
-  {
-    name: "DIEGO",
-    tag: "Financing PNG",
-    svg: `<path d="M18 10l2.5-4.5 3.5 3.5 3.5-3.5L30 10" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" fill="#ffe4e6"/><rect x="13" y="10" width="22" height="16" rx="8" fill="#fda4af" stroke="#fff" stroke-width="1.6"/><rect x="16" y="13.5" width="16" height="9" rx="4.5" fill="#0f172a"/><circle cx="20.5" cy="18" r="2.6" fill="#fff"/><circle cx="27.5" cy="18" r="2.6" fill="#fff"/><circle cx="21.3" cy="17.2" r="0.9" fill="#f43f5e"/><circle cx="28.3" cy="17.2" r="0.9" fill="#f43f5e"/><rect x="15" y="28" width="18" height="16" rx="7" fill="#fb7185" stroke="#fff" stroke-width="1.5"/><rect x="8.5" y="27" width="8" height="10" rx="1.5" fill="#fff" stroke="#fb7185" stroke-width="1.1"/>`
-  },
-    {
-    name: "MARCO",
-    tag: "Sold Poster",
-    svg: `<line x1="24" y1="5" x2="24" y2="10" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="4.5" r="2.2" fill="#dcfce7"/><rect x="13" y="10" width="22" height="16" rx="8" fill="#4ade80" stroke="#fff" stroke-width="1.6"/><rect x="16" y="13.5" width="16" height="9" rx="4.5" fill="#0f172a"/><circle cx="20.5" cy="18" r="2.6" fill="#fff"/><circle cx="27.5" cy="18" r="2.6" fill="#fff"/><circle cx="21.3" cy="17.2" r="0.9" fill="#22c55e"/><circle cx="28.3" cy="17.2" r="0.9" fill="#22c55e"/><rect x="15" y="28" width="18" height="16" rx="7" fill="#22c55e" stroke="#fff" stroke-width="1.5"/><polygon points="26,33 36,33 38,37.5 36,42 26,42" fill="#f0fdf4" stroke="#15803d" stroke-width="1"/>`
-  }
+    
+    const FPJ_BOT_SHEET_URL = "image_3c59ba57.jpg";
+const fpjBots = [
+  { name: "HARVEY", tag: "Marketplace",   pos: "2.73% 12.18%" },
+  { name: "SONIA",  tag: "Installment",   pos: "34.20% 12.18%" },
+  { name: "SASHA",  tag: "Reels Caption", pos: "65.80% 12.18%" },
+  { name: "RIO",    tag: "Messenger",     pos: "97.27% 12.18%" },
+  { name: "VERA",   tag: "Video Reel",    pos: "2.73% 87.82%" },
+  { name: "NOVA",   tag: "1080×1080 PNG", pos: "34.20% 87.82%" },
+  { name: "DIEGO",  tag: "Financing PNG", pos: "65.80% 87.82%" },
+  { name: "MARCO",  tag: "Sold Poster",   pos: "97.27% 87.82%" }
 ];
 
 overlay.innerHTML = `
@@ -10112,8 +10084,10 @@ overlay.innerHTML = `
     <span class="fpj-radio-inner" style="background:${idx === 0 ? "var(--accent)" : "transparent"};"></span>
             </span>
             <span class="fpj-card-top">
-              <span class="fpj-orb" aria-hidden="true">
-                <svg class="fpj-bot-svg" viewBox="0 0 48 48" fill="none">${bot.svg}</svg>
+                            <span
+                class="fpj-orb"
+                aria-hidden="true"
+                style="background-image:url('${FPJ_BOT_SHEET_URL}'); background-position:${bot.pos};">
               </span>
               <span style="min-width:0;">
                 <span class="fpj-bot-name" style="display:block;">${bot.name}</span>
