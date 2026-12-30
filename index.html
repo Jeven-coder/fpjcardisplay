@@ -12413,24 +12413,27 @@ async function generateAndDownloadFpjFlyer7(art, logoSrc = "fpj-logo.png", photo
   const fullTitle = [yearStr, titleWithoutDupYear].filter(Boolean).join(" ").toUpperCase();
 
   const wrapLines = (text, maxWidth, maxLines = 2) => {
-    const words = text.split(/\s+/).filter(Boolean);
-    const lines = [];
-    let current = "";
-    for (const word of words) {
-      const next = current ? `${current} ${word}` : word;
-      if (!current || ctx.measureText(next).width <= maxWidth) {
-        current = next;
-      } else {
-        lines.push(current);
-        current = word;
-        if (lines.length === maxLines - 1) break;
-      }
+  const words = text.split(/\s+/).filter(Boolean);
+  const widthForLine = (idx) =>
+    Array.isArray(maxWidth) ? maxWidth[Math.min(idx, maxWidth.length - 1)] : maxWidth;
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    const limit = widthForLine(lines.length);
+    const next = current ? `${current} ${word}` : word;
+    if (!current || ctx.measureText(next).width <= limit) {
+      current = next;
+    } else {
+      lines.push(current);
+      current = word;
+      if (lines.length === maxLines - 1) break;
     }
-    const usedCount = lines.join(" ").split(/\s+/).filter(Boolean).length;
-    const rest = words.slice(usedCount).join(" ");
-    if (rest) lines.push(rest);
-    return lines.slice(0, maxLines);
-  };
+  }
+  const usedCount = lines.join(" ").split(/\s+/).filter(Boolean).length;
+  const rest = words.slice(usedCount).join(" ");
+  if (rest) lines.push(rest);
+  return lines.slice(0, maxLines);
+};
 
   const fitFontText = (text, startPx, minPx, maxWidth, stylePrefix = "italic 900") => {
     let size = startPx;
@@ -12627,18 +12630,22 @@ async function generateAndDownloadFpjFlyer7(art, logoSrc = "fpj-logo.png", photo
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#FFFFFF";
-  const titleLines = wrapLines(fullTitle, 492, 2);
-  if (titleLines.length === 1) {
-    const px = fitFontText(titleLines[0], 44, 26, 492);
+  const titleLineWidths = [492, 452];
+const titleLines = wrapLines(fullTitle, titleLineWidths, 2);
+if (titleLines.length === 1) {
+  const maxW = titleLineWidths[0];
+  const px = fitFontText(titleLines[0], 44, 24, maxW);
+  ctx.font = `italic 900 ${px}px Arial, sans-serif`;
+  ctx.fillText(titleLines[0], 46, 265, maxW);
+} else {
+  titleLines.forEach((line, i) => {
+    const maxW = titleLineWidths[Math.min(i, titleLineWidths.length - 1)];
+    const px = fitFontText(line, i === 0 ? 40 : 32, 14, maxW);
     ctx.font = `italic 900 ${px}px Arial, sans-serif`;
-    ctx.fillText(titleLines[0], 46, 265);
-  } else {
-    titleLines.forEach((line, i) => {
-      const px = fitFontText(line, 40, 24, 492);
-      ctx.font = `italic 900 ${px}px Arial, sans-serif`;
-      ctx.fillText(line, 46, 236 + i * 50);
-    });
-  }
+    ctx.fillText(line, 46, 236 + i * 50, maxW);
+  });
+}
+
   const engineVal = cleanText(art.engine || art.engineSize || art.engine_size || specs.engine);
   const fuelVal = cleanText(art.fuel_type || art.fuelType || art.fuel || specs.fuel);
   const engineFuel = [engineVal, fuelVal]
