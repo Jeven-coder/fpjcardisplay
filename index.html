@@ -5877,12 +5877,39 @@ function persistState() {
       const fromIdx = draggedMediaState.fromIdx;
       draggedMediaState = null;
       if (fromIdx === toIdx) return;
-      const list = getPhotoListForTarget(target);
-      const [moved] = list.splice(fromIdx, 1);
-      list.splice(toIdx, 0, moved);
-      saveStagedMediaToVault(target);
-      renderPhotoUploader(target);
-      showToast("Reordered media");
+        const list = getPhotoListForTarget(target);
+  const [moved] = list.splice(fromIdx, 1);
+  list.splice(toIdx, 0, moved);
+  saveStagedMediaToVault(target);
+
+  if (target !== "new") {
+    const orderedUrls = list
+      .map((item) => (typeof item === "string" ? item : item?.url))
+      .filter((u) => typeof u === "string" && u && !u.startsWith("data:") && !u.startsWith("blob:"));
+    const catalog =
+      typeof ARTWORKS !== "undefined" && Array.isArray(ARTWORKS)
+        ? ARTWORKS
+        : typeof products !== "undefined" && Array.isArray(products)
+        ? products
+        : [];
+    const vehicle = catalog.find((v) => String(v.id) === String(target));
+        if (vehicle && orderedUrls.length) {
+      vehicle.images = orderedUrls;
+      vehicle.imageUrl = orderedUrls[0];
+      vehicle.image = orderedUrls[0];
+      if (Array.isArray(vehicle.media)) {
+        const byUrl = new Map(
+          vehicle.media.map((m) => [typeof m === "string" ? m : m?.url, m])
+        );
+        vehicle.media = orderedUrls.map(
+          (u) => byUrl.get(u) || { type: "image", url: u, syncStatus: "synced" }
+        );
+      }
+      if (typeof persistState === "function") persistState();
+    }
+  }
+  renderPhotoUploader(target);
+  showToast("Reordered media");
     }
 
     function handleMediaTileDragEnd(event) {
@@ -11310,7 +11337,8 @@ const fetchVoicePromise = fetchTtsCached(workerTtsUrl, { text: voiceScript });
 
   const minSlideDuration = Math.max(12, slides.length * 2.5);
 const durationSec = Math.max(minSlideDuration, decodedAudio.duration + 0.6);
-const paddedLength = Math.ceil(durationSec * decodedAudio.sampleRate);
+    const totalExportSec = durationSec + 5.2;
+    const paddedLength = Math.ceil(totalExportSec * decodedAudio.sampleRate);
 if (paddedLength > decodedAudio.length) {
   const padCtx = new AudioCtx();
   const paddedBuf = padCtx.createBuffer(decodedAudio.numberOfChannels, paddedLength, decodedAudio.sampleRate);
