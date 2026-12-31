@@ -5911,6 +5911,96 @@ function persistState() {
   renderPhotoUploader(target);
   showToast("Reordered media");
     }
+function commitMediaOrder(target, list) {
+  saveStagedMediaToVault(target);
+
+  if (target !== "new") {
+    const orderedUrls = list
+      .map((item) => (typeof item === "string" ? item : item?.url))
+      .filter(
+        (u) =>
+          typeof u === "string" &&
+          u &&
+          !u.startsWith("data:") &&
+          !u.startsWith("blob:")
+      );
+    const vehicle = (Array.isArray(ARTWORKS) ? ARTWORKS : []).find(
+      (v) => String(v.id) === String(target)
+    );
+    if (vehicle && orderedUrls.length) {
+      vehicle.images = orderedUrls;
+      vehicle.imageUrl = orderedUrls[0];
+      vehicle.image = orderedUrls[0];
+      if (Array.isArray(vehicle.media)) {
+        const byUrl = new Map(
+          vehicle.media.map((m) => [typeof m === "string" ? m : m?.url, m])
+        );
+        vehicle.media = orderedUrls.map(
+          (u) => byUrl.get(u) || { type: "image", url: u, syncStatus: "synced" }
+        );
+      }
+      if (typeof persistState === "function") persistState();
+    }
+  }
+
+  renderPhotoUploader(target);
+  showToast("Reordered media");
+}
+
+let __fpjTouchDrag = null;
+
+function handleMediaTileTouchStart(e, target, fromIdx) {
+  if (e.target && e.target.closest("button, a, input, select")) return;
+  const touch = e.touches && e.touches[0];
+  if (!touch) return;
+  __fpjTouchDrag = {
+    target,
+    fromIdx: Number(fromIdx),
+    startX: touch.clientX,
+    startY: touch.clientY,
+    moved: false,
+  };
+}
+
+function handleMediaTileTouchMove(e) {
+  if (!__fpjTouchDrag) return;
+  const touch = e.touches && e.touches[0];
+  if (!touch) return;
+  const dx = Math.abs(touch.clientX - __fpjTouchDrag.startX);
+  const dy = Math.abs(touch.clientY - __fpjTouchDrag.startY);
+  if (dx > 10 || dy > 10) {
+    __fpjTouchDrag.moved = true;
+    if (e.cancelable) e.preventDefault();
+  }
+}
+
+function handleMediaTileTouchEnd(e) {
+  const drag = __fpjTouchDrag;
+  __fpjTouchDrag = null;
+  if (!drag || !drag.moved) return;
+
+  const touch = e.changedTouches && e.changedTouches[0];
+  if (!touch) return;
+  const el = document.elementFromPoint(touch.clientX, touch.clientY);
+  const dropTile = el && el.closest("[data-media-idx]");
+  if (!dropTile) return;
+
+  const toIdx = Number(dropTile.getAttribute("data-media-idx"));
+  if (Number.isNaN(toIdx) || toIdx === drag.fromIdx) return;
+
+  const list = getPhotoListForTarget(drag.target);
+  if (
+    drag.fromIdx < 0 ||
+    drag.fromIdx >= list.length ||
+    toIdx < 0 ||
+    toIdx >= list.length
+  ) {
+    return;
+  }
+  const [moved] = list.splice(drag.fromIdx, 1);
+  list.splice(toIdx, 0, moved);
+  commitMediaOrder(drag.target, list);
+}
 
     function handleMediaTileDragEnd(event) {
       draggedMediaState = null;
@@ -5994,7 +6084,7 @@ function persistState() {
           : `<img src="${m.url}" alt="Media ${idx + 1}" class="w-full h-full object-cover" />`;
 
         return `
-        <div draggable="true" ondragstart="handleMediaTileDragStart(event, ${targetArg}, ${idx})" ondragover="handleMediaTileDragOver(event)" ondragleave="handleMediaTileDragLeave(event)" ondrop="handleMediaTileDrop(event, ${targetArg}, ${idx})" ondragend="handleMediaTileDragEnd(event)" title="Drag to reorder" class="relative w-24 h-24 rounded-lg overflow-hidden border ${idx === 0 ? 'border-crimson ring-1 ring-crimson/50' : 'theme-border'} bg-[#121011] group shrink-0 cursor-grab active:cursor-grabbing transition-transform">
+        ondragstart="handleMediaTileDragStart(event, ${targetArg}, ${idx})" ondragover="handleMediaTileDragOver(event)" ondragleave="handleMediaTileDragLeave(event)" ondrop="handleMediaTileDrop(event, ${targetArg}, ${idx})" data-media-idx="${idx}" ontouchstart="handleMediaTileTouchStart(event, ${targetArg}, ${idx})" ontouchmove="handleMediaTileTouchMove(event)" ontouchend="handleMediaTileTouchEnd(event)">
           ${previewHtml}
           ${m.type === "video"
             ? `<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-burgundy text-white text-[9px] font-bold uppercase tracking-wider">▶ Video</span>`
