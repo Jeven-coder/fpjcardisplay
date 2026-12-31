@@ -1053,8 +1053,9 @@ html:not(.dark) #testimonialsGrid > * h4 {
 .fpj-style-opt.fpj-bot-card[data-slot="4"] { --accent: #94a3b8; --accent-soft: rgba(148, 163, 184, 0.24); }
 .fpj-style-opt.fpj-bot-card[data-slot="5"] { --accent: #f59e0b; --accent-soft: rgba(245, 158, 11, 0.26); }
 .fpj-style-opt.fpj-bot-card[data-slot="6"] { --accent: #22d3ee; --accent-soft: rgba(34, 211, 238, 0.26); }
-.fpj-style-opt.fpj-bot-card[data-slot="7"] { --accent: #fb7185; --accent-soft: rgba(251, 113, 133, 0.28); }
+.fpj-style-opt.fpj-bot-card[data-slot="7"] { --accent: #ef4444; --accent-soft: rgba(239, 68, 68, 0.30); }
 .fpj-style-opt.fpj-bot-card[data-slot="8"] { --accent: #22c55e; --accent-soft: rgba(34, 197, 94, 0.30); }
+.fpj-style-opt.fpj-bot-card[data-slot="9"] { --accent: #3b82f6; --accent-soft: rgba(59, 130, 246, 0.30); }
 
 .fpj-style-opt.fpj-bot-card .fpj-radio-outer {
   position: absolute;
@@ -1084,19 +1085,25 @@ html:not(.dark) #testimonialsGrid > * h4 {
 
 .fpj-style-opt.fpj-bot-card .fpj-orb {
   position: relative;
-  z-index: 3;
-  width: 68px;
-  height: 68px;
-  margin: 0;
+  z-index: 999;
+  width: 72px;
+  height: 72px;
+  margin: -18px 0 0 -18px;
   border-radius: 50%;
   flex-shrink: 0;
-  overflow: hidden;
+  overflow: visible;
   border: none;
   background-color: transparent;
   background-repeat: no-repeat;
-  background-size: 439% 247%;
+  background-size: 300% 300%;
   box-shadow: none;
-  mix-blend-mode: lighten;
+  -webkit-mask-image: none;
+  mask-image: none;
+  filter:
+    drop-shadow(0 10px 14px rgba(0, 0, 0, 0.92))
+    drop-shadow(0 0 14px var(--accent-soft));
+  transform: translate3d(0, 0, 0);
+  pointer-events: none;
 }
 
 .fpj-style-opt.fpj-bot-card:hover .fpj-orb {
@@ -1167,7 +1174,7 @@ html:not(.dark) #testimonialsGrid > * h4 {
   color: rgba(203, 213, 225, 0.72);
 }
 
-@media (max-width: 560px) {
+  @media (max-width: 560px) {
   .fpj-bot-shell {
     width: 99vw;
     max-height: 95dvh;
@@ -1178,6 +1185,14 @@ html:not(.dark) #testimonialsGrid > * h4 {
   #fpjStyleOptionsList.fpj-bot-grid {
     grid-template-columns: 1fr;
     gap: 10px;
+  }
+
+  .fpj-style-opt.fpj-bot-card .fpj-orb {
+    background-size: 300% 300%;
+    clip-path: none;
+    -webkit-clip-path: none;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 </style>
@@ -1199,6 +1214,7 @@ html:not(.dark) #testimonialsGrid > * h4 {
   fbq('init', '1492083252362092');
   fbq('track', 'PageView');
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
 </head>
 
 <body class="antialiased selection:bg-crimson/30 selection:text-crimson">
@@ -9913,6 +9929,11 @@ Include:
     id: "sold_poster",
     label: "#8: Sold Poster (Client Story)",
     desc: "Opens the exact same Sold Poster generator used in Client Stories"
+  },
+    {
+    id: "download_photos",
+    label: "#9: Download Gallery Photos",
+    desc: "Downloads all photos of this vehicle in one click, skipping the COVER photo"
   }
 ];
 window.detectVehicleUseCase = function(car) {
@@ -10044,14 +10065,15 @@ window.drawUseCaseBanner = function(ctx, w, h, theme, useCase) {
     
     const FPJ_BOT_SHEET_URL = "image_3c59ba57.jpg";
 const fpjBots = [
-  { name: "HARVEY", tag: "Marketplace",   pos: "2.73% 12.18%" },
-  { name: "SONIA",  tag: "Installment",   pos: "34.20% 12.18%" },
-  { name: "SASHA",  tag: "Reels Caption", pos: "65.80% 12.18%" },
-  { name: "RIO",    tag: "Messenger",     pos: "97.27% 12.18%" },
-  { name: "VERA",   tag: "Video Reel",    pos: "2.73% 87.82%" },
-  { name: "NOVA",   tag: "1080×1080 PNG", pos: "34.20% 87.82%" },
-  { name: "DIEGO",  tag: "Financing PNG", pos: "65.80% 87.82%" },
-  { name: "MARCO",  tag: "Sold Poster",   pos: "97.27% 87.82%" }
+  { name: "HARVEY", tag: "Marketplace",   pos: "0% 0%" },
+  { name: "SONIA",  tag: "Installment",   pos: "50% 0%" },
+  { name: "SASHA",  tag: "Reels Caption", pos: "100% 0%" },
+  { name: "RIO",    tag: "Messenger",     pos: "0% 50%" },
+  { name: "VERA",   tag: "Video Reel",    pos: "50% 50%" },
+  { name: "NOVA",   tag: "1080×1080 PNG", pos: "100% 50%" },
+  { name: "DIEGO",  tag: "Financing PNG", pos: "0% 100%" },
+  { name: "MARCO",  tag: "Sold Poster",   pos: "50% 100%" },
+  { name: "KAI",    tag: "Photo Pack",    pos: "100% 100%" }
 ];
 
 overlay.innerHTML = `
@@ -10197,6 +10219,10 @@ overlay.querySelectorAll(".fpj-poster-layout").forEach((pBtn) => {
         document.getElementById("fpjConfirmGeneratePostBtn").addEventListener("click", async () => {
       overlay.remove();
           if (selectedId === "sold_poster") {
+                if (selectedId === "download_photos") {
+      await downloadVehicleGalleryPhotos(car);
+      return;
+    }
       const soldInput = document.getElementById("fpjSoldBuyerPhotoInput");
       if (soldInput) soldInput.click();
       return;
@@ -10209,9 +10235,68 @@ overlay.querySelectorAll(".fpj-poster-layout").forEach((pBtn) => {
       await generateAndDownloadFpjFlyer7(car);
       return;
     }
+        if (selectedId === "download_photos") {
+      await downloadVehicleGalleryPhotos(car);
+      return;
+    }
       await runFpjPostGeneration(car, selectedId, btnEl || document.getElementById(`fbGenBtn_${productId}`), selectedReelLang);
     });
   };
+  async function downloadVehicleGalleryPhotos(car) {
+  const fromHelper = typeof collectVehiclePhotos === "function" ? collectVehiclePhotos(car) : [];
+  const rawArrays = [
+    ...(Array.isArray(fromHelper) ? fromHelper : []),
+    ...(Array.isArray(car?.photos) ? car.photos : []),
+    ...(Array.isArray(car?.images) ? car.images : []),
+    ...(Array.isArray(car?.gallery) ? car.gallery : []),
+    ...(Array.isArray(car?.media) ? car.media : [])
+  ];
+
+  const extractUrl = (item) => {
+    if (!item) return "";
+    if (typeof item === "string") return item.trim();
+    return String(item.url || item.src || item.publicUrl || "").trim();
+  };
+
+  const uniqueMedia = [...new Set(rawArrays.map(extractUrl).filter(Boolean))];
+  const isVideoUrl = (u) => /\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(u);
+  const galleryPhotos = uniqueMedia.slice(1).filter((u) => !isVideoUrl(u));
+
+  if (!galleryPhotos.length) {
+    alert("No extra gallery photos found (only the cover photo or videos exist).");
+    return;
+  }
+
+  const slug = String(car?.title || "vehicle")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "vehicle";
+
+  if (typeof JSZip === "function") {
+    const zip = new JSZip();
+    for (let i = 0; i < galleryPhotos.length; i++) {
+      const url = galleryPhotos[i];
+      const num = String(i + 2).padStart(2, "0");
+      const res = await fetch(url, { mode: "cors" });
+      if (!res.ok) continue;
+      const blob = await res.blob();
+      const ext = (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
+      zip.file(`${slug}-photo-${num}.${ext}`, blob);
+    }
+    const zipBlob = await zip.generateAsync({ type: "blob" });
+    const objUrl = URL.createObjectURL(zipBlob);
+    const a = document.createElement("a");
+    a.href = objUrl;
+    a.download = `${slug}-photos.zip`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(objUrl), 3000);
+    return;
+  }
+
+  alert("JSZip did not load. Refresh the page and try again.");
+}
   async function runFpjPostGeneration(car, styleMode, btn, reelLang = "english") {
     const checkSvg = `
       <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
