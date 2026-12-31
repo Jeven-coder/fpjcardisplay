@@ -1056,6 +1056,43 @@ html:not(.dark) #testimonialsGrid > * h4 {
 .fpj-style-opt.fpj-bot-card[data-slot="7"] { --accent: #ef4444; --accent-soft: rgba(239, 68, 68, 0.30); }
 .fpj-style-opt.fpj-bot-card[data-slot="8"] { --accent: #22c55e; --accent-soft: rgba(34, 197, 94, 0.30); }
 .fpj-style-opt.fpj-bot-card[data-slot="9"] { --accent: #3b82f6; --accent-soft: rgba(59, 130, 246, 0.30); }
+.fpj-style-opt.fpj-bot-card[data-selected="true"] {
+  z-index: 40;
+  transform: translateY(-3px) scale(1.015);
+  border-color: var(--accent) !important;
+  background: linear-gradient(180deg, var(--accent-soft), rgba(11, 13, 20, 0.98)) !important;
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.65),
+    0 0 0 1px var(--accent),
+    0 0 24px var(--accent-soft);
+}
+
+.fpj-style-opt.fpj-bot-card[data-selected="true"] .fpj-orb {
+  transform: translate3d(0, -2px, 0) scale(1.07);
+  transition: transform 0.2s ease;
+}
+
+.fpj-style-opt.fpj-bot-card:active {
+  transform: scale(0.985);
+}
+
+@keyframes fpjBotWave {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  18%  { transform: translate3d(0, -6px, 0) rotate(-14deg) scale(1.14); }
+  36%  { transform: translate3d(0, -7px, 0) rotate(13deg) scale(1.16); }
+  54%  { transform: translate3d(0, -6px, 0) rotate(-11deg) scale(1.14); }
+  72%  { transform: translate3d(0, -4px, 0) rotate(8deg) scale(1.11); }
+  88%  { transform: translate3d(0, -2px, 0) rotate(-3deg) scale(1.08); }
+  100% { transform: translate3d(0, -2px, 0) rotate(0deg) scale(1.07); }
+}
+
+.fpj-style-opt.fpj-bot-card .fpj-orb {
+  transform-origin: 50% 82%;
+}
+
+.fpj-style-opt.fpj-bot-card.is-waving .fpj-orb {
+  animation: fpjBotWave 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 .fpj-style-opt.fpj-bot-card .fpj-radio-outer {
   position: absolute;
@@ -1142,36 +1179,6 @@ html:not(.dark) #testimonialsGrid > * h4 {
   line-height: 1.45;
   color: rgba(203, 213, 225, 0.86);
   overflow-wrap: anywhere;
-}
-
-.fpj-style-opt.fpj-bot-card .fpj-meter {
-  margin-top: auto;
-  width: 100%;
-  padding-top: 4px;
-}
-
-.fpj-style-opt.fpj-bot-card .fpj-meter-track {
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
-}
-
-.fpj-style-opt.fpj-bot-card .fpj-meter-fill {
-  height: 100%;
-  width: 45%;
-  border-radius: 999px;
-  background: var(--accent);
-}
-
-.fpj-style-opt.fpj-bot-card .fpj-meter-meta {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  color: rgba(203, 213, 225, 0.72);
 }
 
   @media (max-width: 560px) {
@@ -10102,6 +10109,7 @@ overlay.innerHTML = `
             data-opt-id="${opt.id}"
             data-slot="${slot}"
             class="fpj-style-opt fpj-bot-card"
+            data-selected="${idx === 0 ? "true" : "false"}"
             style="background:${idx === 0 ? "linear-gradient(180deg, var(--accent-soft), rgba(11, 13, 20, 0.98))" : "linear-gradient(180deg, rgba(22, 26, 38, 0.94), rgba(11, 13, 20, 0.98))"}; border:1px solid ${idx === 0 ? "var(--accent)" : "rgba(255,255,255,0.14)"}; box-shadow:${idx === 0 ? "0 0 0 1px var(--accent), 0 0 24px var(--accent-soft)" : "none"};">
   <span class="fpj-radio-outer" style="border:2px solid ${idx === 0 ? "var(--accent)" : "#52525b"};">
     <span class="fpj-radio-inner" style="background:${idx === 0 ? "var(--accent)" : "transparent"};"></span>
@@ -10180,7 +10188,12 @@ overlay.innerHTML = `
         : "none";
       b.querySelector(".fpj-radio-outer").style.borderColor = isSel ? "var(--accent)" : "#52525b";
       b.querySelector(".fpj-radio-inner").style.background = isSel ? "var(--accent)" : "transparent";
+      b.setAttribute("data-selected", isSel ? "true" : "false");
     });
+        const orbEl = optBtn.querySelector(".fpj-orb");
+    optBtn.classList.remove("is-waving");
+    if (orbEl) void orbEl.offsetWidth;
+    optBtn.classList.add("is-waving");
     const langBox = document.getElementById("fpjReelLangBox");
     if (langBox) langBox.style.display = selectedId === "reel" ? "block" : "none";
       const soldBox = document.getElementById("fpjSoldPosterBox");
