@@ -10034,6 +10034,7 @@ window.drawUseCaseBanner = function(ctx, w, h, theme, useCase) {
 
     let selectedId = "marketplace";
     let selectedReelLang = "english";
+    let selectedPosterLayout = "classic";
     const overlay = document.createElement("div");
     overlay.id = "fpjPostStyleModal";
     overlay.setAttribute(
@@ -10113,6 +10114,15 @@ overlay.innerHTML = `
         <button type="button" class="fpj-reel-lang" data-lang="tagalog" style="flex:1; padding:7px 8px; border-radius:10px; font-size:12px; font-weight:700; background:#141822; border:1px solid rgba(255,255,255,0.1); color:#d4d4d8;">Tagalog</button>
       </div>
     </div>
+        <div id="fpjPosterLayoutBox" style="display:none; margin-bottom:14px; padding:10px 12px; border-radius:14px; background:linear-gradient(180deg, rgba(34, 211, 238, 0.14), rgba(11, 13, 20, 0.96)); border:1px solid rgba(34, 211, 238, 0.55); box-shadow:0 0 18px rgba(34, 211, 238, 0.22); flex-shrink:0;">
+      <div style="font-size:11px; font-weight:700; color:#a5f3fc; margin-bottom:8px;">Promo Poster Layout:</div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="fpj-poster-layout" data-layout="classic" style="flex:1; padding:7px 8px; border-radius:10px; font-size:12px; font-weight:700; background:rgba(34, 211, 238, 0.22); border:1px solid #22d3ee; color:#fff;">Classic</button>
+        <button type="button" class="fpj-poster-layout" data-layout="grid4" style="flex:1; padding:7px 8px; border-radius:10px; font-size:12px; font-weight:700; background:#141822; border:1px solid rgba(255,255,255,0.1); color:#d4d4d8;">Grid 4</button>
+        <button type="button" class="fpj-poster-layout" data-layout="hero" style="flex:1; padding:7px 8px; border-radius:10px; font-size:12px; font-weight:700; background:#141822; border:1px solid rgba(255,255,255,0.1); color:#d4d4d8;">Hero Split</button>
+      </div>
+    </div>
+
             <div id="fpjSoldPosterBox" style="display:none; margin-bottom:14px; padding:10px 12px; border-radius:14px; background:linear-gradient(180deg, rgba(34, 197, 94, 0.14), rgba(11, 13, 20, 0.96)); border:1px solid rgba(34, 197, 94, 0.55); box-shadow:0 0 18px rgba(34, 197, 94, 0.24); flex-shrink:0;">
       <div style="font-size:11px; font-weight:700; color:#bbf7d0; margin-bottom:8px;">Sold Buyer Photo Poster:</div>
       <button
@@ -10157,6 +10167,8 @@ overlay.innerHTML = `
     if (langBox) langBox.style.display = selectedId === "reel" ? "block" : "none";
       const soldBox = document.getElementById("fpjSoldPosterBox");
     if (soldBox) soldBox.style.display = selectedId === "sold_poster" ? "block" : "none";
+        const posterBox = document.getElementById("fpjPosterLayoutBox");
+    if (posterBox) posterBox.style.display = selectedId === "poster" ? "block" : "none";
   });
 });
   overlay.querySelectorAll(".fpj-reel-lang").forEach((lBtn) => {
@@ -10170,6 +10182,17 @@ overlay.innerHTML = `
     });
   });
 });
+overlay.querySelectorAll(".fpj-poster-layout").forEach((pBtn) => {
+  pBtn.addEventListener("click", () => {
+    selectedPosterLayout = pBtn.getAttribute("data-layout");
+    overlay.querySelectorAll(".fpj-poster-layout").forEach((b) => {
+      const active = b.getAttribute("data-layout") === selectedPosterLayout;
+      b.style.background = active ? "rgba(34, 211, 238, 0.22)" : "#141822";
+      b.style.borderColor = active ? "#22d3ee" : "rgba(255,255,255,0.1)";
+      b.style.color = active ? "#ffffff" : "#a1a1aa";
+    });
+  });
+});
 
         document.getElementById("fpjConfirmGeneratePostBtn").addEventListener("click", async () => {
       overlay.remove();
@@ -10178,10 +10201,10 @@ overlay.innerHTML = `
       if (soldInput) soldInput.click();
       return;
     }
-      if (selectedId === "poster") {
-        await generateAndDownloadVehiclePoster(car);
-        return;
-      }
+       if (selectedId === "poster") {
+   await generateAndDownloadVehiclePoster(car, selectedPosterLayout);
+   return;
+ }
           if (selectedId === "poster7") {
       await generateAndDownloadFpjFlyer7(car);
       return;
@@ -11847,52 +11870,6 @@ function getAccuratePosterSpecs(art) {
   return { year, cleanTitle, pills, priceLabel };
 }
 
-function pickFpjPosterTheme() {
-  return new Promise((resolve) => {
-    const existing = document.getElementById("fpjPosterThemeMenu");
-    if (existing) existing.remove();
-
-    const menu = document.createElement("div");
-    menu.id = "fpjPosterThemeMenu";
-    menu.className = "fixed z-[9999] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-52 rounded-xl bg-zinc-900 border border-zinc-700/80 shadow-2xl overflow-hidden text-xs font-semibold text-zinc-100 divide-y divide-zinc-800";
-
-    const choices = [
-      { label: "Classic", value: "classic", dot: "bg-red-500" },
-      { label: "Grid 4", value: "grid4", dot: "bg-amber-400" },
-      { label: "Hero Split", value: "hero", dot: "bg-[#F4F1EA]" }
-    ];
-
-    const cleanup = (val) => {
-      document.removeEventListener("click", onOutside, true);
-      document.removeEventListener("keydown", onEsc, true);
-      menu.remove();
-      resolve(val);
-    };
-
-    const onOutside = (e) => {
-      if (!menu.contains(e.target)) cleanup(null);
-    };
-    const onEsc = (e) => {
-      if (e.key === "Escape") cleanup(null);
-    };
-
-    choices.forEach(({ label, value, dot }) => {
-      const item = document.createElement("button");
-      item.type = "button";
-      item.className = "w-full px-4 py-3.5 flex items-center justify-between hover:bg-zinc-800 transition-colors text-left";
-      item.innerHTML = `<span>${label}</span><span class="w-2.5 h-2.5 rounded-full ${dot}"></span>`;
-      item.onclick = () => cleanup(value);
-      menu.appendChild(item);
-    });
-
-    document.body.appendChild(menu);
-    setTimeout(() => {
-      document.addEventListener("click", onOutside, true);
-      document.addEventListener("keydown", onEsc, true);
-    }, 0);
-  });
-}
-
 function loadFpjPosterImage(url) {
   return new Promise((resolve) => {
     if (!url) return resolve(null);
@@ -12407,7 +12384,7 @@ function drawFpjPosterBackdrop(ctx, W, H) {
   ctx.restore();
 }
 
-async function generateAndDownloadVehiclePoster(art) {
+async function generateAndDownloadVehiclePoster(art, forcedLayout = null) {
   if (!art) return;
 
   const dealer = getLiveDealerInfo();
@@ -12423,7 +12400,7 @@ async function generateAndDownloadVehiclePoster(art) {
   const gridPhotosPromise = Promise.all(photoUrls.map(loadFpjPosterImage));
   const defaultPhotosPromise = Promise.all(photoUrls.map(loadPosterImage));
 
-  const posterStyle = await pickFpjPosterTheme();
+    const posterStyle = forcedLayout || "classic";
   if (!posterStyle) return;
 
   if (posterStyle === "grid4" || posterStyle === "hero") {
