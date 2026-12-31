@@ -5870,48 +5870,7 @@ function persistState() {
     }
 
     function handleMediaTileDrop(event, target, toIdx) {
-      event.currentTarget.classList.remove("ring-2", "ring-crimson", "scale-105");
-      if (!draggedMediaState || draggedMediaState.target !== target) return;
-      event.preventDefault();
-      event.stopPropagation();
-      const fromIdx = draggedMediaState.fromIdx;
-      draggedMediaState = null;
-      if (fromIdx === toIdx) return;
-        const list = getPhotoListForTarget(target);
-  const [moved] = list.splice(fromIdx, 1);
-  list.splice(toIdx, 0, moved);
-  saveStagedMediaToVault(target);
-
-  if (target !== "new") {
-    const orderedUrls = list
-      .map((item) => (typeof item === "string" ? item : item?.url))
-      .filter((u) => typeof u === "string" && u && !u.startsWith("data:") && !u.startsWith("blob:"));
-    const catalog =
-      typeof ARTWORKS !== "undefined" && Array.isArray(ARTWORKS)
-        ? ARTWORKS
-        : typeof products !== "undefined" && Array.isArray(products)
-        ? products
-        : [];
-    const vehicle = catalog.find((v) => String(v.id) === String(target));
-        if (vehicle && orderedUrls.length) {
-      vehicle.images = orderedUrls;
-      vehicle.imageUrl = orderedUrls[0];
-      vehicle.image = orderedUrls[0];
-      if (Array.isArray(vehicle.media)) {
-        const byUrl = new Map(
-          vehicle.media.map((m) => [typeof m === "string" ? m : m?.url, m])
-        );
-        vehicle.media = orderedUrls.map(
-          (u) => byUrl.get(u) || { type: "image", url: u, syncStatus: "synced" }
-        );
-      }
-      if (typeof persistState === "function") persistState();
-    }
-  }
-  renderPhotoUploader(target);
-  showToast("Reordered media");
-    }
-function commitMediaOrder(target, list) {
+      function commitMediaOrder(target, list) {
   saveStagedMediaToVault(target);
 
   if (target !== "new") {
@@ -5989,18 +5948,53 @@ function handleMediaTileTouchEnd(e) {
   if (Number.isNaN(toIdx) || toIdx === drag.fromIdx) return;
 
   const list = getPhotoListForTarget(drag.target);
-  if (
-    drag.fromIdx < 0 ||
-    drag.fromIdx >= list.length ||
-    toIdx < 0 ||
-    toIdx >= list.length
-  ) {
-    return;
-  }
+  if (drag.fromIdx < 0 || drag.fromIdx >= list.length || toIdx < 0 || toIdx >= list.length) return;
   const [moved] = list.splice(drag.fromIdx, 1);
   list.splice(toIdx, 0, moved);
   commitMediaOrder(drag.target, list);
 }
+
+      event.currentTarget.classList.remove("ring-2", "ring-crimson", "scale-105");
+      if (!draggedMediaState || draggedMediaState.target !== target) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const fromIdx = draggedMediaState.fromIdx;
+      draggedMediaState = null;
+      if (fromIdx === toIdx) return;
+        const list = getPhotoListForTarget(target);
+  const [moved] = list.splice(fromIdx, 1);
+  list.splice(toIdx, 0, moved);
+  saveStagedMediaToVault(target);
+
+  if (target !== "new") {
+    const orderedUrls = list
+      .map((item) => (typeof item === "string" ? item : item?.url))
+      .filter((u) => typeof u === "string" && u && !u.startsWith("data:") && !u.startsWith("blob:"));
+    const catalog =
+      typeof ARTWORKS !== "undefined" && Array.isArray(ARTWORKS)
+        ? ARTWORKS
+        : typeof products !== "undefined" && Array.isArray(products)
+        ? products
+        : [];
+    const vehicle = catalog.find((v) => String(v.id) === String(target));
+        if (vehicle && orderedUrls.length) {
+      vehicle.images = orderedUrls;
+      vehicle.imageUrl = orderedUrls[0];
+      vehicle.image = orderedUrls[0];
+      if (Array.isArray(vehicle.media)) {
+        const byUrl = new Map(
+          vehicle.media.map((m) => [typeof m === "string" ? m : m?.url, m])
+        );
+        vehicle.media = orderedUrls.map(
+          (u) => byUrl.get(u) || { type: "image", url: u, syncStatus: "synced" }
+        );
+      }
+      if (typeof persistState === "function") persistState();
+    }
+  }
+  renderPhotoUploader(target);
+  showToast("Reordered media");
+    }
 
     function handleMediaTileDragEnd(event) {
       draggedMediaState = null;
@@ -6084,7 +6078,7 @@ function handleMediaTileTouchEnd(e) {
           : `<img src="${m.url}" alt="Media ${idx + 1}" class="w-full h-full object-cover" />`;
 
         return `
-        ondragstart="handleMediaTileDragStart(event, ${targetArg}, ${idx})" ondragover="handleMediaTileDragOver(event)" ondragleave="handleMediaTileDragLeave(event)" ondrop="handleMediaTileDrop(event, ${targetArg}, ${idx})" data-media-idx="${idx}" ontouchstart="handleMediaTileTouchStart(event, ${targetArg}, ${idx})" ontouchmove="handleMediaTileTouchMove(event)" ontouchend="handleMediaTileTouchEnd(event)">
+        <div draggable="true" ondragstart="handleMediaTileDragStart(event, ${targetArg}, ${idx})" ondragover="handleMediaTileDragOver(event)" ondragleave="handleMediaTileDragLeave(event)" ondrop="handleMediaTileDrop(event, ${targetArg}, ${idx})" ondragend="handleMediaTileDragEnd(event)" title="Drag to reorder" class="relative w-24 h-24 rounded-lg overflow-hidden border ${idx === 0 ? 'border-crimson ring-1 ring-crimson/50' : 'theme-border'} bg-[#121011] group shrink-0 cursor-grab active:cursor-grabbing transition-transform">
           ${previewHtml}
           ${m.type === "video"
             ? `<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-burgundy text-white text-[9px] font-bold uppercase tracking-wider">▶ Video</span>`
