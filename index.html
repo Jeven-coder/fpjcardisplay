@@ -4607,7 +4607,7 @@ function renderAdminSalesChart() {
   const isDesktop = window.innerWidth >= 640;
   const now = new Date();
   const items = Array.isArray(ARTWORKS) ? ARTWORKS : new Array();
-  const soldItems = items.filter(a => a.sold);
+  const soldItems = items.filter(a => a && (a.sold === true || String(a.status || "").toLowerCase() === "sold"));
 
   populateSalesMonthSelector(soldItems);
 
@@ -4625,29 +4625,53 @@ function renderAdminSalesChart() {
   const lastYear = lastMonthDate.getFullYear();
   const lastMonth = lastMonthDate.getMonth();
 
-  const buckets = Array.of("1-5", "6-10", "11-15", "16-20", "21-25", "26-30");
-  const thisMonthSeries = new Array(6).fill(0);
-  const lastMonthSeries = new Array(6).fill(0);
+  const daysInThisMonth = new Date(thisYear, thisMonth + 1, 0).getDate();
+  const lastDay = String(daysInThisMonth);
+  const rangeLabelsByDay = {
+    3: "1-5",
+    8: "6-10",
+    13: "11-15",
+    18: "16-20",
+    23: "21-25",
+    28: `26-${lastDay}`,
+  };
+  const buckets = Array.from(
+    { length: daysInThisMonth },
+    (_, i) => rangeLabelsByDay[i + 1] || ""
+  );
+const thisMonthSeries = new Array(daysInThisMonth).fill(0);
+const lastMonthSeries = new Array(daysInThisMonth).fill(0);
 
-  let thisMonthTotal = 0, thisMonthUnits = 0;
-  let lastMonthTotal = 0, lastMonthUnits = 0;
+let thisMonthTotal = 0, thisMonthUnits = 0;
+let lastMonthTotal = 0, lastMonthUnits = 0;
 
-  soldItems.forEach(car => {
-    const price = Number(car.basePrice || 0);
-    const rawDate = car.soldAt || car.soldDate || car.updated_at || car.created_at;
-    const d = rawDate ? new Date(rawDate) : now;
-    const bucketIdx = Math.min(5, Math.floor((d.getDate() - 1) / 5));
+soldItems.forEach(car => {
+  const rawPrice = car.soldPrice ?? car.basePrice ?? car.price ?? 0;
+  const price = typeof rawPrice === "number"
+    ? rawPrice
+    : Number(String(rawPrice).replace(/[^\d.-]/g, "")) || 0;
 
-    if (d.getFullYear() === thisYear && d.getMonth() === thisMonth) {
-      thisMonthTotal += price;
-      thisMonthUnits += 1;
-      thisMonthSeries.splice(bucketIdx, 1, thisMonthSeries.at(bucketIdx) + price);
-    } else if (d.getFullYear() === lastYear && d.getMonth() === lastMonth) {
-      lastMonthTotal += price;
-      lastMonthUnits += 1;
-      lastMonthSeries.splice(bucketIdx, 1, lastMonthSeries.at(bucketIdx) + price);
-    }
-  });
+  const rawDate = car.soldAt || car.sold_at || car.soldDate || car.updatedAt || car.updated_at || car.created_at;
+  const numDate = Number(rawDate);
+  const d = rawDate
+    ? (Number.isFinite(numDate) && numDate > 0
+        ? new Date(numDate < 1e12 ? numDate * 1000 : numDate)
+        : new Date(rawDate))
+   : null;
+  if (!d || Number.isNaN(d.getTime())) return;
+
+  const dayIdx = Math.min(daysInThisMonth - 1, Math.max(0, d.getDate() - 1));
+
+  if (d.getFullYear() === thisYear && d.getMonth() === thisMonth) {
+    thisMonthTotal += price;
+    thisMonthUnits += 1;
+    thisMonthSeries[dayIdx] += price;
+  } else if (d.getFullYear() === lastYear && d.getMonth() === lastMonth) {
+    lastMonthTotal += price;
+    lastMonthUnits += 1;
+    lastMonthSeries[dayIdx] += price;
+  }
+});
 
   const elThisTotal = document.getElementById("adminThisMonthTotal");
   const elThisUnits = document.getElementById("adminThisMonthUnits");
@@ -4729,9 +4753,10 @@ function renderAdminSalesChart() {
     `;
   }).join("");
 
-  const xTicks = thisPts.map(p => `
-    <text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="${tickColor}" font-size="13.5" font-weight="600">${isDesktop ? `Day ${p.label}` : p.label}</text>
-  `).join("");
+    const xTicks = thisPts.map((p, idx) => {
+    const label = buckets[idx] || "";
+    return label ? `<text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="${tickColor}" font-size="13.5" font-weight="600">${label}</text>` : "";
+  }).join("");
 
   wrap.innerHTML = `
     <div class="flex items-center justify-end gap-4 mb-2 text-xs sm:text-sm font-semibold" style="color:${tickColor}">
@@ -4776,7 +4801,11 @@ function renderAdminSalesChart() {
     const yPct = (pt.y / H) * 100;
 
     tooltipVal.textContent = formatY(pt.val);
-    tooltipSub.textContent = `${monthShort} ${pt.label}`;
+    const hoverDayNum = idx + 1;
+    const hoverDate = new Date(thisYear, thisMonth, hoverDayNum);
+    const hoverMonthShort = hoverDate.toLocaleString("en-US", { month: "short" });
+    const dayInitials = hoverDate.toLocaleString("en-US", { weekday: "short" });
+    tooltipSub.textContent = `${hoverMonthShort} ${hoverDayNum} · ${dayInitials}`;
     tooltip.style.left = `${Math.min(92, Math.max(12, xPct))}%`;
     tooltip.style.top = `${Math.max(22, yPct)}%`;
     tooltip.classList.remove("hidden");
@@ -4821,6 +4850,89 @@ function renderAdminSalesChart() {
     svg.addEventListener("touchmove", e => {
       if (e.touches.length) handlePointer(e.touches[0].clientX);
     }, { passive: true });
+  }
+
+    const modelMap = new Map();
+  const typeMap = new Map();
+
+  soldItems.forEach((car) => {
+    const rawPrice = car.soldPrice ?? car.basePrice ?? car.price ?? 0;
+    const price =
+      typeof rawPrice === "number"
+        ? rawPrice
+        : Number(String(rawPrice).replace(/[^\d.-]/g, "")) || 0;
+
+    const rawDate =
+      car.soldAt ||
+      car.sold_at ||
+      car.soldDate ||
+      car.updatedAt ||
+      car.updated_at ||
+      car.created_at;
+    const numDate = Number(rawDate);
+    const d = rawDate
+      ? Number.isFinite(numDate) && numDate > 0
+        ? new Date(numDate < 1e12 ? numDate * 1000 : numDate)
+        : new Date(rawDate)
+      : now;
+    if (Number.isNaN(d.getTime())) return;
+    if (d.getFullYear() !== thisYear || d.getMonth() !== thisMonth) return;
+
+    const modelName = String(
+      car.model || car.title || car.name || "Unknown Model"
+    ).trim();
+    const typeName = String(
+      car.category ||
+        car.bodyType ||
+        car.vehicleType ||
+        car.type ||
+        (typeof detectVehicleUseCase === "function"
+          ? detectVehicleUseCase(car)?.category
+          : "") ||
+        "Uncategorized"
+    ).trim();
+
+    const m = modelMap.get(modelName) || { name: modelName, total: 0, count: 0 };
+    m.total += price;
+    m.count += 1;
+    modelMap.set(modelName, m);
+
+    const t = typeMap.get(typeName) || { name: typeName, total: 0, count: 0 };
+    t.total += price;
+    t.count += 1;
+    typeMap.set(typeName, t);
+  });
+
+  const pickTop = (map) =>
+    Array.from(map.values()).sort(
+      (a, b) => b.total - a.total || b.count - a.count
+    )[0] || null;
+
+  const topModel = pickTop(modelMap);
+  const topType = pickTop(typeMap);
+
+  let summaryBar = document.getElementById("adminSalesTopSummary");
+  if (!summaryBar && wrap.parentElement) {
+    summaryBar = document.createElement("div");
+    summaryBar.id = "adminSalesTopSummary";
+    summaryBar.className = "grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3";
+    wrap.insertAdjacentElement("afterend", summaryBar);
+  }
+  if (summaryBar) {
+    const renderCard = (label, item) =>
+      item
+        ? `<div class="rounded-xl border theme-border theme-surface px-3.5 py-2.5">
+             <div class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">${label}</div>
+             <div class="text-xs sm:text-sm font-extrabold theme-text-primary truncate mt-0.5">${item.name}</div>
+             <div class="text-[11px] text-crimson font-bold mt-0.5">₱${item.total.toLocaleString("en-PH")} • ${item.count} sold</div>
+           </div>`
+        : `<div class="rounded-xl border theme-border theme-surface px-3.5 py-2.5">
+             <div class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">${label}</div>
+             <div class="text-xs font-semibold theme-text-muted mt-0.5">No sold units this month</div>
+           </div>`;
+    summaryBar.innerHTML =
+      renderCard("Top Selling Model", topModel) +
+      renderCard("Top Selling Car Type", topType);
   }
 }
 
@@ -5315,6 +5427,7 @@ function persistState() {
         bestseller: Boolean(row.bestseller),
         reserved: Boolean(row.reserved),
         sold: Boolean(row.sold),
+        soldAt: row.sold_at ? String(row.sold_at).slice(0, 10) : "",
         posted: Boolean(row.posted),
         listedAt: row.listed_at || "",
         adminNote: row.admin_note || "",
@@ -5382,6 +5495,7 @@ function persistState() {
         edition: p.edition || "New Release",
         bestseller: Boolean(p.bestseller),
         sold: Boolean(p.sold),
+        sold_at: p.soldAt ? String(p.soldAt).slice(0, 10) : null,
         reserved: Boolean(p.reserved),
         posted: Boolean(p.posted),
         listed_at: p.listedAt || "",
@@ -6116,24 +6230,83 @@ function handleMediaTileTouchEnd(e) {
       return true;
     }
 
-    async function toggleSoldVehicle(id) {
-      if (!(await requireLocalAdminSession())) return;
-      const prod = ARTWORKS.find(p => p.id === id);
-      if (!prod) return;
-      const nextSold = !prod.sold;
-      const nextSoldAt = nextSold ? new Date().toISOString().slice(0, 10) : null;
+    async function updateVehicleSoldDate(id, newDate) {
+  if (!(await requireLocalAdminSession())) return;
+  const prod = ARTWORKS.find((p) => String(p.id) === String(id));
+  if (!prod) return;
 
-      prod.sold = nextSold;
-      if (nextSold) {
-        prod.soldAt = nextSoldAt;
-        if (editingProductId === id) editingProductId = null;
-      } else {
-        delete prod.soldAt;
-      }
-      persistState();
-      if (typeof renderAdminSalesChart === "function") renderAdminSalesChart();
-      showToast(prod.sold ? `Moved "${prod.title}" to Sold Vehicles Catalog` : `Restored "${prod.title}" to Active Catalog`);
+  const clean = newDate ? String(newDate).slice(0, 10) : null;
+  if (clean) {
+    prod.soldAt = clean;
+  } else {
+    delete prod.soldAt;
+  }
+
+  localStorage.setItem("fpjCarDisplayProducts", JSON.stringify(ARTWORKS));
+
+  const client =
+    typeof getSupabaseClientInstance === "function"
+      ? getSupabaseClientInstance(false)
+      : null;
+  if (client) {
+    const { error } = await client
+      .from("vehicles")
+      .update({ sold_at: clean })
+      .eq("id", Number(id));
+    if (error) {
+      console.error("Supabase sold_at update error:", error);
+      showToast(`Supabase error: ${error.message}`);
+      return;
     }
+  }
+
+  if (typeof renderAdminSalesChart === "function") renderAdminSalesChart();
+  showToast(`Saved to Supabase: ${clean || "cleared"}`);
+}
+    async function toggleSoldVehicle(id) {
+  if (!(await requireLocalAdminSession())) return;
+  const prod = ARTWORKS.find(p => String(p.id) === String(id));
+  if (!prod) return;
+  const nextSold = !prod.sold;
+  const today = new Date();
+  const nextSoldAt = nextSold
+    ? `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`
+    : null;
+
+  prod.sold = nextSold;
+  let savedSoldAt = null;
+  if (nextSold) {
+    savedSoldAt = prod.soldAt || nextSoldAt;
+    prod.soldAt = savedSoldAt;
+    if (editingProductId === id) editingProductId = null;
+  } else {
+    delete prod.soldAt;
+  }
+
+  persistState();
+
+  const client =
+    typeof getSupabaseClientInstance === "function"
+      ? getSupabaseClientInstance(false)
+      : null;
+  if (client) {
+    const { error } = await client
+      .from("vehicles")
+      .update({ sold: nextSold, sold_at: savedSoldAt })
+      .eq("id", Number(id));
+    if (error) {
+      console.error("Supabase mark sold date error:", error);
+      showToast(`Supabase error: ${error.message}`);
+    }
+  }
+
+  if (typeof renderAdminSalesChart === "function") renderAdminSalesChart();
+  showToast(
+    prod.sold
+      ? `Moved "${prod.title}" to Sold Vehicles Catalog (${savedSoldAt})`
+      : `Restored "${prod.title}" to Active Catalog`
+  );
+}
 function toggleStatusDropdown(event, id) {
   event.stopPropagation();
   const targetMenu = document.getElementById(`statusMenu-${id}`);
@@ -6442,6 +6615,12 @@ async function setVehicleQuickStatus(id, choice) {
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
+                        <input
+            type="date"
+            value="${String(p.soldAt || "").slice(0, 10)}"
+            onchange="updateVehicleSoldDate(${p.id}, this.value)"
+            class="px-2 py-1.5 rounded-lg theme-surface border theme-border theme-text-primary text-xs focus:outline-none focus:border-crimson"
+          />
               <button type="button" onclick="toggleSoldVehicle(${p.id})" class="px-3 py-1.5 rounded-lg theme-surface border theme-border hover:border-crimson font-bold theme-text-primary hover:text-crimson transition-colors">
                 Restore Available
               </button>
