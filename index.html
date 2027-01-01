@@ -6614,24 +6614,36 @@ async function setVehicleQuickStatus(id, choice) {
                 <p class="theme-text-muted text-[11px] mt-0.5 truncate"><span class="text-crimson font-semibold">${p.category}</span> • ${p.artist || p.brand || p.edition || "Showroom Unit"}${p.soldAt ? ` • Sold ${p.soldAt}` : ""}</p>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                        <input
+                    <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+          <input
             type="date"
             value="${String(p.soldAt || "").slice(0, 10)}"
             onchange="updateVehicleSoldDate(${p.id}, this.value)"
-            class="px-2 py-1.5 rounded-lg theme-surface border theme-border theme-text-primary text-xs focus:outline-none focus:border-crimson"
+            class="flex-1 min-w-0 sm:flex-none px-2 py-1.5 rounded-lg theme-surface border theme-border theme-text-primary text-xs [color-scheme:dark] focus:outline-none focus:border-crimson"
           />
-              <button type="button" onclick="toggleSoldVehicle(${p.id})" class="px-3 py-1.5 rounded-lg theme-surface border theme-border hover:border-crimson font-bold theme-text-primary hover:text-crimson transition-colors">
-                Restore Available
-              </button>
-              <button type="button" onclick="adminDeleteProduct(${p.id})" class="px-3 py-1.5 rounded-lg bg-crimson/15 text-crimson font-bold hover:bg-crimson hover:text-white transition-colors">
-                Remove
-              </button>
-            </div>
+          <select
+            aria-label="Sold vehicle actions"
+            onchange="handleSoldVehicleAction(${p.id}, this)"
+            class="shrink-0 px-2.5 py-1.5 rounded-lg theme-surface border theme-border theme-text-primary text-xs font-semibold focus:outline-none focus:border-crimson"
+          >
+            <option value="" selected disabled hidden>Actions</option>
+            <option value="restore">Restore Available</option>
+            <option value="remove">Remove</option>
+          </select>
+        </div>
           </div>
         `;
       }).join("");
     }
+    function handleSoldVehicleAction(id, selectEl) {
+  const action = selectEl ? selectEl.value : "";
+  if (selectEl) selectEl.value = "";
+  if (action === "restore") {
+    toggleSoldVehicle(id);
+  } else if (action === "remove") {
+    adminDeleteProduct(id);
+  }
+}
 
        async function adminAddProduct(event) {
       event.preventDefault();
