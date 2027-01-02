@@ -10245,6 +10245,292 @@ Include:
     desc: "Downloads all photos of this vehicle in one click, skipping the COVER photo"
   }
 ];
+  window.renderFpjMarcoSoldPoster = async function(canvas, photoSrc, options = {}) {
+  const width = options.width || 1200;
+  const height = options.height || 900;
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext('2d');
+  const footerText = options.footerText || 'SALAMAT SA TIWALA! • BUHANGIN, DAVAO CITY';
+  const logoSrc = options.logoSrc || 'fpj-logo.png?v=5';
+
+  const loadImg = (src) => new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+
+  const drawCover = (img, x, y, w, h, focusY = 0.42) => {
+    if (!img) {
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(x, y, w, h);
+      return;
+    }
+    const imgRatio = img.width / img.height;
+    const boxRatio = w / h;
+    let sx = 0;
+    let sy = 0;
+    let sw = img.width;
+    let sh = img.height;
+    if (imgRatio > boxRatio) {
+      sw = img.height * boxRatio;
+      sx = (img.width - sw) * 0.5;
+    } else {
+      sh = img.width / boxRatio;
+      sy = (img.height - sh) * focusY;
+    }
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  };
+
+  const drawChecker = (cells, cellSize, originX, originY) => {
+    ctx.save();
+    ctx.fillStyle = '#E11D2E';
+    cells.forEach((cell) => {
+      ctx.globalAlpha = cell.a;
+      ctx.fillRect(
+        originX + cell.c * cellSize,
+        originY + cell.r * cellSize,
+        cellSize - 1,
+        cellSize - 1
+      );
+    });
+    ctx.restore();
+  };
+
+  const [ photoImg, logoImg ] = await Promise.all([
+    loadImg(photoSrc),
+    loadImg(logoSrc)
+  ]);
+
+  const headerLeftY = Math.round(height * 0.198);
+  const headerRightY = Math.round(height * 0.162);
+  const botH = Math.round(height * 0.080);
+
+  // 1. Center photo (also pick your actual buyer photo instead of the wood wall)
+  drawCover(
+    photoImg,
+    0,
+    headerRightY - 14,
+    width,
+    height - headerRightY - botH + 18,
+    0.42
+  );
+
+  // 2. Crimson angled ribbon tucked beneath left side of header (matches pic 2)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, headerLeftY - 4);
+  ctx.lineTo(width * 0.72, headerRightY + 4);
+  ctx.lineTo(0, headerLeftY + Math.round(height * 0.044));
+  ctx.closePath();
+  const ribbonGrad = ctx.createLinearGradient(0, headerLeftY, width * 0.70, headerRightY);
+  ribbonGrad.addColorStop(0, '#9E0E1B');
+  ribbonGrad.addColorStop(0.45, '#DC1C2E');
+  ribbonGrad.addColorStop(1, 'rgba(158, 14, 27, 0)');
+  ctx.fillStyle = ribbonGrad;
+  ctx.fill();
+  ctx.restore();
+
+  // 3. Dark top banner sloping gently upward from left to right
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(width, 0);
+  ctx.lineTo(width, headerRightY);
+  ctx.lineTo(0, headerLeftY);
+  ctx.closePath();
+  const topGrad = ctx.createLinearGradient(0, 0, width, headerLeftY);
+  topGrad.addColorStop(0, '#060608');
+  topGrad.addColorStop(0.55, '#121216');
+  topGrad.addColorStop(1, '#08080A');
+  ctx.fillStyle = topGrad;
+  ctx.fill();
+
+  const warmGlow = ctx.createRadialGradient(
+    width * 0.56, headerRightY * 0.5, 10,
+    width * 0.56, headerRightY * 0.5, width * 0.30
+  );
+  warmGlow.addColorStop(0, 'rgba(245, 193, 66, 0.16)');
+  warmGlow.addColorStop(1, 'rgba(245, 193, 66, 0)');
+  ctx.fillStyle = warmGlow;
+  ctx.fill();
+
+  const goldEdge = ctx.createLinearGradient(0, headerLeftY, width, headerRightY);
+  goldEdge.addColorStop(0, '#E11D2E');
+  goldEdge.addColorStop(0.32, '#F5C142');
+  goldEdge.addColorStop(0.75, '#FFF0A6');
+  goldEdge.addColorStop(1, '#C88918');
+  ctx.strokeStyle = goldEdge;
+  ctx.lineWidth = Math.max(3, height * 0.0042);
+  ctx.beginPath();
+  ctx.moveTo(0, headerLeftY);
+  ctx.lineTo(width, headerRightY);
+  ctx.stroke();
+  ctx.restore();
+
+  // 4. Staggered red checkerboard squares on top-left and top-right
+  const cell = Math.round(height * 0.025);
+  drawChecker(
+    [
+      { c: 0, r: 0, a: 0.95 },
+      { c: 1, r: 1, a: 0.95 },
+      { c: 0, r: 2, a: 0.85 },
+      { c: 2, r: 2, a: 0.7 },
+      { c: 1, r: 3, a: 0.9 },
+      { c: 0, r: 4, a: 0.8 }
+    ],
+    cell,
+    Math.round(width * 0.005),
+    Math.round(height * 0.006)
+  );
+  drawChecker(
+    [
+      { c: 1, r: 0, a: 0.9 },
+      { c: 3, r: 0, a: 0.95 },
+      { c: 0, r: 1, a: 0.9 },
+      { c: 2, r: 1, a: 1 },
+      { c: 1, r: 2, a: 0.9 },
+      { c: 3, r: 2, a: 0.95 },
+      { c: 0, r: 3, a: 0.75 },
+      { c: 2, r: 3, a: 0.95 },
+      { c: 1, r: 4, a: 0.85 },
+      { c: 3, r: 4, a: 0.7 }
+    ],
+    cell,
+    width - cell * 4.25,
+    Math.round(height * 0.004)
+  );
+
+     // 5. FPJ emblem + white CAR DISPLAY label
+  const logoCx = width * 0.19;
+  if (logoImg) {
+    const maxH = headerLeftY * 0.95;
+    const sc = maxH / logoImg.height;
+    const lw = logoImg.width * sc;
+    const lh = logoImg.height * sc;
+    ctx.drawImage(logoImg, logoCx - lw * 0.5, Math.round(height * -0.01), lw, lh);
+  }
+  ctx.save();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `900 ${Math.round(height * 0.025)}px "Space Grotesk", "Arial Black", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('CAR DISPLAY', logoCx, headerLeftY * 0.81);
+  ctx.restore();
+
+  // 6. Edge-to-edge double red diagonal slash clipped strictly inside the header
+  const headerBottomAt = (x) => headerLeftY + (headerRightY - headerLeftY) * (x / width);
+  const clipPad = Math.max(2, Math.round(height * 0.0025));
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(width, 0);
+  ctx.lineTo(width, headerRightY - clipPad);
+  ctx.lineTo(0, headerLeftY - clipPad);
+  ctx.closePath();
+  ctx.clip();
+
+  ctx.lineCap = 'butt';
+  ctx.strokeStyle = 'rgba(175, 16, 30, 0.78)';
+  ctx.lineWidth = Math.max(12, width * 0.012);
+  ctx.beginPath();
+  ctx.moveTo(width * 0.376, 0);
+  ctx.lineTo(width * 0.318, headerBottomAt(width * 0.318));
+  ctx.stroke();
+
+  ctx.strokeStyle = '#FF1F33';
+  ctx.lineWidth = Math.max(5, width * 0.005);
+  ctx.shadowColor = 'rgba(255, 31, 51, 0.9)';
+  ctx.shadowBlur = 14;
+  ctx.beginPath();
+  ctx.moveTo(width * 0.398, 0);
+  ctx.lineTo(width * 0.340, headerBottomAt(width * 0.340));
+  ctx.stroke();
+  ctx.restore();
+
+  // 7. Bold metallic gold SOLD! headline matching pic 2
+  ctx.save();
+  const soldPx = Math.round(height * 0.158);
+  ctx.font = `italic 900 ${soldPx}px "Arial Black", Impact, sans-serif`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.translate(width * 0.405, headerRightY * 0.56);
+  ctx.scale(1.04, 0.98);
+
+  const soldGrad = ctx.createLinearGradient(0, -soldPx * 0.45, 0, soldPx * 0.45);
+  soldGrad.addColorStop(0, '#FFF5BC');
+  soldGrad.addColorStop(0.45, '#F5C142');
+  soldGrad.addColorStop(0.82, '#C88918');
+  soldGrad.addColorStop(1, '#F7D269');
+
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 4;
+  ctx.lineWidth = Math.max(4, soldPx * 0.04);
+  ctx.strokeStyle = '#2B1A00';
+  ctx.strokeText('SOLD!', 0, 0);
+  ctx.fillStyle = soldGrad;
+  ctx.fillText('SOLD!', 0, 0);
+  ctx.restore();
+
+  // 8. Dark bottom bar with thin gold-red top trim
+  const botY = height - botH;
+  ctx.save();
+  ctx.fillStyle = '#09090B';
+  ctx.fillRect(0, botY, width, botH);
+
+  const botTrim = ctx.createLinearGradient(0, botY, width, botY);
+  botTrim.addColorStop(0, '#E11D2E');
+  botTrim.addColorStop(0.5, '#F5C142');
+  botTrim.addColorStop(1, '#E11D2E');
+  ctx.strokeStyle = botTrim;
+  ctx.lineWidth = Math.max(3, height * 0.0038);
+  ctx.beginPath();
+  ctx.moveTo(0, botY);
+  ctx.lineTo(width, botY);
+  ctx.stroke();
+  ctx.restore();
+
+  const bCell = Math.round(height * 0.022);
+  drawChecker(
+    [
+      { c: 0, r: 1, a: 0.95 },
+      { c: 1, r: 0, a: 0.9 },
+      { c: 2, r: 1, a: 1 },
+      { c: 3, r: 0, a: 0.85 }
+    ],
+    bCell,
+    Math.round(width * 0.012),
+    botY + Math.round(botH * 0.25)
+  );
+  drawChecker(
+    [
+      { c: 0, r: 0, a: 0.85 },
+      { c: 1, r: 1, a: 1 },
+      { c: 2, r: 0, a: 0.9 },
+      { c: 3, r: 1, a: 0.95 }
+    ],
+    bCell,
+    width - bCell * 4.4,
+    botY + Math.round(botH * 0.25)
+  );
+
+  ctx.save();
+  ctx.font = `italic 800 ${Math.round(height * 0.031)}px "Space Grotesk", Arial, sans-serif`;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(footerText, width * 0.5, botY + botH * 0.53);
+  ctx.restore();
+
+  return canvas;
+};
+
 window.detectVehicleUseCase = function(car) {
   const explicitCategory = `${car.body || ""} ${car.category || ""} ${car.type || ""} ${car.bodyType || ""} ${car.body_type || ""}`.toLowerCase();
   const modelText = `${car.title || ""} ${car.model || ""} ${car.name || ""} ${car.fuel || ""} ${car.fuelType || ""} ${car.fuel_type || ""} ${car.engine || ""}`.toLowerCase();
@@ -12546,172 +12832,37 @@ function drawFpjPosterHeroSplit(ctx, W, H, art, specs, dealer, images) {
 }
 
 async function generateFpjSoldBuyerPoster(input) {
-  const file = input && input.files && input.files[0];
+  const file = input?.files?.[0];
   if (!file) return;
 
-  const dataUrl = await new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => resolve(null);
-    reader.readAsDataURL(file);
-  });
-  input.value = "";
-  if (!dataUrl) return;
-
-  const photo = await new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = dataUrl;
-  });
-  if (!photo || !photo.naturalWidth) return;
-
-  const W = 1080;
-  const H = 864;
-  const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext("2d");
-
-  ctx.fillStyle = "#09090B";
-  ctx.fillRect(0, 0, W, H);
-
-  const bgScale = Math.max(W / photo.naturalWidth, H / photo.naturalHeight) * 1.06;
-  const bgW = photo.naturalWidth * bgScale;
-  const bgH = photo.naturalHeight * bgScale;
-  ctx.save();
-  ctx.filter = "blur(20px) brightness(0.45)";
-  ctx.drawImage(photo, (W - bgW) / 2, (H - bgH) / 2, bgW, bgH);
-  ctx.filter = "none";
-  ctx.restore();
-
-  const frameY = Math.round(H * 0.165);
-  const frameH = Math.round(H * 0.768);
-  const fit = Math.min(W / photo.naturalWidth, frameH / photo.naturalHeight);
-  const dw = photo.naturalWidth * fit;
-  const dh = photo.naturalHeight * fit;
-  ctx.drawImage(photo, (W - dw) / 2, frameY + (frameH - dh) / 2, dw, dh);
-  const topH = Math.round(H * 0.185);
-  const topGrad = ctx.createLinearGradient(0, 0, 0, topH);
-  topGrad.addColorStop(0, "#09090B");
-  topGrad.addColorStop(0.84, "#14080A");
-  topGrad.addColorStop(1, "#2A0A0E");
-  ctx.fillStyle = topGrad;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(W, 0);
-  ctx.lineTo(W, topH - 22);
-  ctx.lineTo(0, topH);
-  ctx.closePath();
-  ctx.fill();
-
-  const drawCheckers = (startX, startY, cols, rows, size, colorA) => {
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        if ((r + c) % 2 !== 0) continue;
-        ctx.fillStyle = colorA;
-        ctx.fillRect(startX + c * size - r * 8, startY + r * size, size - 2, size - 2);
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      let logoSrc = 'fpj-logo.png?v=5';
+      if (typeof loadFpjSoldLogo === 'function') {
+        const logoImg = await loadFpjSoldLogo('fpj-logo.png?v=5');
+        if (logoImg) {
+          logoSrc = logoImg.currentSrc || logoImg.src || 'fpj-logo.png?v=5';
+        }
       }
+
+      const canvas = document.createElement('canvas');
+      await window.renderFpjMarcoSoldPoster(canvas, reader.result, {
+        width: 1200,
+        height: 900,
+        logoSrc,
+        footerText: 'SALAMAT SA TIWALA! • BUHANGIN, DAVAO CITY'
+      });
+
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `fpj-sold-${Date.now()}.png`;
+      a.click();
+    } finally {
+      input.value = '';
     }
   };
-  drawCheckers(W - 96, 10, 4, 4, 22, "#EF4444");
-
-  ctx.strokeStyle = "#EF4444";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(W * 0.43, 18);
-  ctx.lineTo(W * 0.38, topH - 18);
-  ctx.stroke();
-
-  ctx.strokeStyle = "#FACC15";
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(0, topH);
-  ctx.lineTo(W, topH - 22);
-  ctx.stroke();
-
-           const brandLogo = await loadFpjSoldLogo("fpj-logo.png?v=5");
-  if (brandLogo) {
-    const iw = brandLogo.naturalWidth;
-    const ih = brandLogo.naturalHeight;
-
-    // Keep the full top arc and bottom text visible
-    const sx = Math.round(iw * 0.08);
-    const sy = Math.round(ih * 0.18);
-    const sw = Math.round(iw * 0.84);
-    const sh = Math.round(ih * 0.62);
-
-    // Slightly smaller and centered in the left box (0..395)
-    const boxLeft = 16;
-    const boxWidth = 375;
-    const boxHeight = 148;
-    const scale = Math.min(boxWidth / sw, (boxHeight - 28) / sh);
-    const drawW = Math.round(sw * scale);
-    const drawH = Math.round(sh * scale);
-    const logoX = Math.round(boxLeft + (boxWidth - drawW) / 2);
-    const logoY = Math.round((boxHeight - drawH) / 2);
-
-    ctx.save();
-    ctx.globalCompositeOperation = "screen";
-    ctx.drawImage(brandLogo, sx, sy, sw, sh, logoX, logoY, drawW, drawH);
-    ctx.restore();
-  }
-
-  ctx.save();
-  ctx.textAlign = "left";
-  ctx.font = "italic 900 124px sans-serif";
-  ctx.lineWidth = 10;
-  ctx.strokeStyle = "#000000";
-  ctx.strokeText("SOLD!", W * 0.44, 128, W * 0.46);
-  const soldGrad = ctx.createLinearGradient(0, 28, 0, 134);
-  soldGrad.addColorStop(0, "#FEF08A");
-  soldGrad.addColorStop(1, "#F59E0B");
-  ctx.fillStyle = soldGrad;
-  ctx.fillText("SOLD!", W * 0.44, 128, W * 0.46);
-  ctx.restore();
-
-  const botH = 58;
-  const botY = H - botH;
-  ctx.fillStyle = "#09090B";
-  ctx.fillRect(0, botY, W, botH);
-  ctx.strokeStyle = "#FACC15";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(0, botY);
-  ctx.lineTo(W, botY);
-  ctx.stroke();
-
-  drawCheckers(18, botY + 10, 4, 2, 19, "#EF4444");
-  drawCheckers(W - 98, botY + 10, 4, 2, 19, "#EF4444");
-
-  ctx.fillStyle = "#FFFFFF";
-  ctx.textAlign = "center";
-  ctx.font = "italic 900 27px sans-serif";
-  ctx.fillText("SALAMAT SA TIWALA! • BUHANGIN, DAVAO CITY", W / 2, botY + 39, W - 240);
-
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png", 1));
-  if (!blob) return;
-
-  const fileName = `fpj-sold-buyer-${Date.now()}.png`;
-  const outFile = new File([blob], fileName, { type: "image/png" });
-
-  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [outFile] })) {
-    try {
-      await navigator.share({ files: [outFile], title: "FPJ Car Display — SOLD!" });
-      return;
-    } catch (err) {
-      if (err && err.name === "AbortError") return;
-    }
-  }
-
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  reader.readAsDataURL(file);
 }
 
 function drawFittedTitle(ctx, text, opts) {
