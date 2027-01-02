@@ -938,6 +938,24 @@ html:not(.dark) #testimonialsGrid > * h4 {
 </style>
 
 <style>
+  /* Keep "SOLD" badges styled the same red as dark mode */
+html:not(.dark) span.rounded-full[class*="px-2.5"][class*="py-1"][class*="red"],
+html:not(.dark) span.rounded-full[class*="px-2.5"][class*="py-1"][class*="rose"],
+html:not(.dark) span.rounded-full[class*="px-2.5"][class*="py-1"][class*="crimson"] {
+  color: #f87171 !important;
+  background-color: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(239, 68, 68, 0.42) !important;
+  font-weight: 700 !important;
+}
+
+  /* Light-mode fix for Shop All card status badges ("New Release" & "Used") */
+html:not(.dark) span.rounded-full[class*="px-2.5"][class*="py-1"] {
+  color: #1e293b !important;
+  background-color: rgba(15, 23, 42, 0.08) !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  font-weight: 700 !important;
+}
+
   /* 1. Smooth Page Switch Transition (Blur-Fade + Slide Up) */
   @keyframes fpjPageReveal {
     0% {
