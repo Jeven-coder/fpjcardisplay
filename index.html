@@ -938,6 +938,28 @@ html:not(.dark) #testimonialsGrid > * h4 {
 </style>
 
 <style>
+  ::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Keep the shrinking dark snapshot above the light page when turning light */
+html.fpj-vt-to-light::view-transition-old(root) {
+  z-index: 99999;
+}
+html.fpj-vt-to-light::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* Keep the expanding dark snapshot above the light page when turning dark */
+html.fpj-vt-to-dark::view-transition-new(root) {
+  z-index: 99999;
+}
+html.fpj-vt-to-dark::view-transition-old(root) {
+  z-index: 1;
+}
+
   /* Keep "SOLD" badges styled the same red as dark mode */
 html:not(.dark) span.rounded-full[class*="px-2.5"][class*="py-1"][class*="red"],
 html:not(.dark) span.rounded-full[class*="px-2.5"][class*="py-1"][class*="rose"],
@@ -3085,6 +3107,68 @@ html:not(.dark) span.rounded-full[class*="px-2.5"][class*="py-1"] {
       syncThemeUI();
       showToast(willBeDark ? "Dark Obsidian Theme Active" : "Light Alabaster Theme Active");
     }
+(function fpjAttachBlackHoleThemeTransition() {
+  if (typeof window.toggleTheme !== 'function' || window.toggleTheme.__fpjBlackHole) {
+    return;
+  }
+
+  const originalToggleTheme = window.toggleTheme;
+
+  const wrappedToggle = function (...args) {
+    const btn = document.getElementById('themeToggleBtn');
+    const rect = btn ? btn.getBoundingClientRect() : null;
+    const x = rect ? rect.left + rect.width * 0.5 : window.innerWidth - 40;
+    const y = rect ? rect.top + rect.height * 0.5 : 44;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const wasDark = document.documentElement.classList.contains('dark');
+    const goingToLight = wasDark;
+
+    if (!document.startViewTransition) {
+      originalToggleTheme.apply(this, args);
+      return;
+    }
+
+    const root = document.documentElement;
+    root.classList.remove('fpj-vt-to-light', 'fpj-vt-to-dark');
+    root.classList.add(goingToLight ? 'fpj-vt-to-light' : 'fpj-vt-to-dark');
+
+    const transition = document.startViewTransition(() => {
+      originalToggleTheme.apply(this, args);
+    });
+
+    transition.ready
+      .then(() => {
+        const clipPath = goingToLight
+          ? [`circle(${endRadius}px at ${x}px ${y}px)`, `circle(0px at ${x}px ${y}px)`]
+          : [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`];
+
+        root.animate(
+          { clipPath },
+          {
+            duration: 620,
+            easing: goingToLight
+              ? 'cubic-bezier(0.55, 0.05, 0.68, 0.19)'
+              : 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: goingToLight
+              ? '::view-transition-old(root)'
+              : '::view-transition-new(root)'
+          }
+        );
+      })
+      .catch(() => {});
+
+    transition.finished.finally(() => {
+      root.classList.remove('fpj-vt-to-light', 'fpj-vt-to-dark');
+    });
+  };
+
+  wrappedToggle.__fpjBlackHole = true;
+  window.toggleTheme = wrappedToggle;
+})();
 
     function getActiveAdminBundle() {
       return BUNDLES.find(b => b.id === activeAdminBundleId) || BUNDLES[0];
